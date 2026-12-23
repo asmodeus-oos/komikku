@@ -83,6 +83,11 @@ data object HistoryTab : Tab {
 
     @Composable
     override fun Content() {
+        Content(headerContent = null)
+    }
+
+    @Composable
+    fun Content(headerContent: (@Composable () -> Unit)? = null) {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
         val screenModel = rememberScreenModel { HistoryScreenModel() }
@@ -109,6 +114,7 @@ data object HistoryTab : Tab {
             hasActiveFilters = state.hasActiveFilters,
             usePanoramaCover = usePanoramaCover,
             // KMK <--
+            header = headerContent,
         )
 
         val onDismissRequest = { screenModel.setDialog(null) }

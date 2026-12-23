@@ -85,6 +85,10 @@ class UiPreferences(
 
     val showNavHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_show_history_button", true)
 
+    // MaHwa -->
+    val mergeUpdatesHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_merge_updates_history", false)
+    // MaHwa <--
+
     // SY <--
 
     companion object {

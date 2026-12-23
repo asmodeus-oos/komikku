@@ -42,6 +42,9 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
+import androidx.compose.material.icons.filled.PlayArrow
+import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.motion.MotionPreviewScreen
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
@@ -268,5 +271,12 @@ object SettingsMainScreen : Screen() {
             icon = Icons.Outlined.Info,
             screen = AboutScreen(),
         ),
-    )
+    ) + if (BuildConfig.DEBUG) listOf(
+        Item(
+            titleRes = MR.strings.pref_motion_preview,
+            subtitleRes = MR.strings.pref_motion_preview_summary,
+            icon = Icons.Filled.PlayArrow,
+            screen = MotionPreviewScreen,
+        ),
+    ) else emptyList()
 }

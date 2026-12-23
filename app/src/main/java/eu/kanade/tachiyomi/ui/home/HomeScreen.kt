@@ -3,39 +3,53 @@ package eu.kanade.tachiyomi.ui.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabNavigator
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import eu.kanade.core.preference.asState
+import soup.compose.material.motion.animation.materialFadeThroughIn
+import soup.compose.material.motion.animation.materialFadeThroughOut
+import eu.kanade.tachiyomi.motion.LocalMotionReduced
+import eu.kanade.tachiyomi.motion.MotionTokens
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.util.Screen
@@ -53,12 +67,11 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
+
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.NavigationBar
 import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -93,9 +106,26 @@ object HomeScreen : Screen() {
 
         // SY -->
         val scope = rememberCoroutineScope()
+        val uiPreferences = remember { Injekt.get<UiPreferences>() }
         val alwaysShowLabel by remember {
-            Injekt.get<UiPreferences>().bottomBarLabels.asState(scope)
+            uiPreferences.bottomBarLabels.asState(scope)
         }
+        // MaHwa: optional merged Updates + History tab
+        val mergeUpdatesHistory by remember {
+            uiPreferences.mergeUpdatesHistory.asState(scope)
+        }
+        val tabs = remember(mergeUpdatesHistory) {
+            if (mergeUpdatesHistory) {
+                listOf(LibraryTab, UpdatesHistoryTab, BrowseTab, MoreTab)
+            } else {
+                listOf(LibraryTab, UpdatesTab, HistoryTab, BrowseTab, MoreTab)
+            }
+        }
+        // MaHwa: state for the floating liquid-glass bottom bar
+        val hazeState = remember { HazeState() }
+        val activeTabs = tabs.fastFilter { it.isEnabled() }
+        val bottomBarPadding = rememberHomeBottomBarPadding(alwaysShowLabel)
+        val reducedMotion = LocalMotionReduced.current
         // SY <--
 
         TabNavigator(
@@ -108,7 +138,7 @@ object HomeScreen : Screen() {
                     startBar = {
                         if (isTabletUi()) {
                             NavigationRail {
-                                TABS
+                                tabs
                                     // SY -->
                                     .fastFilter { it.isEnabled() }
                                     // SY <--
@@ -118,46 +148,60 @@ object HomeScreen : Screen() {
                             }
                         }
                     },
-                    bottomBar = {
+                    contentWindowInsets = WindowInsets(0),
+                ) { contentPadding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding)
+                            .consumeWindowInsets(contentPadding),
+                    ) {
+                        // MaHwa: content scrolls behind the floating pill
+                        CompositionLocalProvider(LocalHomeBottomBarPadding provides bottomBarPadding, LocalHomeHazeState provides hazeState) {
+                            AnimatedContent(
+                                targetState = tabNavigator.current,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .hazeSource(state = hazeState),
+                                transitionSpec = {
+                                    materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
+                                        materialFadeThroughOut(durationMillis = TabFadeDuration)
+                                },
+                                label = "tabContent",
+                                contentKey = { it.key },
+                            ) {
+                                tabNavigator.saveableState(key = "currentTab", it) {
+                                    it.Content()
+                                }
+                            }
+                        }
+
                         if (!isTabletUi()) {
                             val bottomNavVisible by produceState(initialValue = true) {
                                 showBottomNavEvent.receiveAsFlow().collectLatest { value = it }
                             }
                             AnimatedVisibility(
                                 visible = bottomNavVisible,
-                                enter = expandVertically(),
-                                exit = shrinkVertically(),
+                                enter = slideInVertically { it } + fadeIn(),
+                                exit = slideOutVertically { it } + fadeOut(),
+                                modifier = Modifier.align(Alignment.BottomCenter),
                             ) {
-                                NavigationBar {
-                                    TABS
-                                        // SY -->
-                                        .fastFilter { it.isEnabled() }
-                                        // SY <--
-                                        .fastForEach {
-                                            NavigationBarItem(it/* SY --> */, alwaysShowLabel/* SY <-- */)
+                                MaHwaNavigationBar(
+                                    hazeState = hazeState,
+                                    tabs = activeTabs,
+                                    selectedKey = tabNavigator.current.key,
+                                    indicatorPosition = { activeTabs.indexOfFirst { it.key == tabNavigator.current.key }.coerceAtLeast(0).toFloat() },
+                                    alwaysShowLabel = alwaysShowLabel,
+                                    scrolling = false,
+                                    onTabClick = { tab ->
+                                        if (tabNavigator.current.key != tab.key) {
+                                            tabNavigator.current = tab
+                                        } else {
+                                            scope.launch { tab.onReselect(navigator) }
                                         }
-                                }
-                            }
-                        }
-                    },
-                    contentWindowInsets = WindowInsets(0),
-                ) { contentPadding ->
-                    Box(
-                        modifier = Modifier
-                            .padding(contentPadding)
-                            .consumeWindowInsets(contentPadding),
-                    ) {
-                        AnimatedContent(
-                            targetState = tabNavigator.current,
-                            transitionSpec = {
-                                materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
-                                    materialFadeThroughOut(durationMillis = TabFadeDuration)
-                            },
-                            label = "tabContent",
-                            contentKey = { it.key },
-                        ) {
-                            tabNavigator.saveableState(key = "currentTab", it) {
-                                it.Content()
+                                    },
+                                    icon = { tab -> NavigationIconItem(tab) },
+                                )
                             }
                         }
                     }
@@ -165,6 +209,18 @@ object HomeScreen : Screen() {
             }
 
             val goToLibraryTab = { tabNavigator.current = LibraryTab }
+
+            // MaHwa: keep the selected tab valid when the merge setting changes
+            LaunchedEffect(mergeUpdatesHistory, tabNavigator.current) {
+                val current = tabNavigator.current
+                if (mergeUpdatesHistory) {
+                    if (current == UpdatesTab || current == HistoryTab) {
+                        tabNavigator.current = UpdatesHistoryTab
+                    }
+                } else if (current == UpdatesHistoryTab) {
+                    tabNavigator.current = UpdatesTab
+                }
+            }
 
             BackHandler(enabled = tabNavigator.current != LibraryTab, onBack = goToLibraryTab)
 
@@ -179,8 +235,8 @@ object HomeScreen : Screen() {
                     openTabEvent.receiveAsFlow().collectLatest {
                         tabNavigator.current = when (it) {
                             is Tab.Library -> LibraryTab
-                            Tab.Updates -> UpdatesTab
-                            Tab.History -> HistoryTab
+                            Tab.Updates -> if (uiPreferences.mergeUpdatesHistory.get()) UpdatesHistoryTab else UpdatesTab
+                            Tab.History -> if (uiPreferences.mergeUpdatesHistory.get()) UpdatesHistoryTab else HistoryTab
                             is Tab.Browse -> {
                                 if (it.toExtensions) {
                                     BrowseTab.showExtension()
@@ -208,39 +264,6 @@ object HomeScreen : Screen() {
                 }
             }
         }
-    }
-
-    @Composable
-    private fun RowScope.NavigationBarItem(
-        tab: eu.kanade.presentation.util.Tab,
-        // SY -->
-        alwaysShowLabel: Boolean,
-        // SY <--
-    ) {
-        val tabNavigator = LocalTabNavigator.current
-        val navigator = LocalNavigator.currentOrThrow
-        val scope = rememberCoroutineScope()
-        val selected = tabNavigator.current::class == tab::class
-        NavigationBarItem(
-            selected = selected,
-            onClick = {
-                if (!selected) {
-                    tabNavigator.current = tab
-                } else {
-                    scope.launch { tab.onReselect(navigator) }
-                }
-            },
-            icon = { NavigationIconItem(tab) },
-            label = {
-                Text(
-                    text = tab.options.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            alwaysShowLabel = /* SY --> */alwaysShowLabel, /* SY <-- */
-        )
     }
 
     @Composable

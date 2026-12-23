@@ -28,10 +28,10 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.komikku"
+        applicationId = "app.mahwa"
 
         versionCode = 82
-        versionName = "1.14.2"
+        versionName = "1.14.2-mahwa"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
@@ -40,6 +40,15 @@ android {
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("mahwa") {
+            storeFile = file(System.getenv("MAHWA_KEYSTORE") ?: "/home/vlad/mihon/mahwa-release.jks")
+            storePassword = System.getenv("MAHWA_KEYSTORE_PASSWORD") ?: "mahwa123"
+            keyAlias = System.getenv("MAHWA_KEY_ALIAS") ?: "mahwa"
+            keyPassword = System.getenv("MAHWA_KEY_PASSWORD") ?: "mahwa123"
+        }
     }
 
     buildTypes {
@@ -51,6 +60,7 @@ android {
         val release = getByName("release") {
             isMinifyEnabled = Config.enableCodeShrink
             isShrinkResources = Config.enableCodeShrink
+            signingConfig = signingConfigs.getByName("mahwa")
 
             proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Komikku</string>
+    <string name="app_name" translatable="false">MaHwa</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>
@@ -1047,4 +1047,8 @@
     <string name="migrationListScreen.migrateDialog.cancelLabel">Cancel</string>
     <string name="migrationListScreen.progressDialog.cancelLabel">Cancel</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No chapters found, this entry cannot be used for migration</string>
+    <string name="pref_merge_updates_history">Merge Updates and History</string>
+    <string name="pref_merge_updates_history_summary">Show a single tab with Updates and History</string>
+    <string name="pref_motion_preview">Motion preview</string>
+    <string name="pref_motion_preview_summary">Debug: play every motion component</string>
 </resources>

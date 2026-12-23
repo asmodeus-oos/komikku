@@ -343,6 +343,11 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mergeUpdatesHistory,
+                    title = stringResource(MR.strings.pref_merge_updates_history),
+                    subtitle = stringResource(MR.strings.pref_merge_updates_history_summary),
+                ),
             ),
         )
     }

@@ -40,6 +40,7 @@ import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.ui.home.withHomeBottomBarPadding
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import exh.pref.DelegateSourcePreferences
@@ -88,9 +89,11 @@ fun MoreScreen(
     // SY <--
 
     Scaffold { contentPadding ->
+        // MaHwa: keep list content clear of the floating bottom bar
+        val tabContentPadding = contentPadding.withHomeBottomBarPadding()
         ScrollbarLazyColumn(
             // KMK: use contentPadding as preferable padding for ScrollbarLazyColumn when not using stickyHeader
-            contentPadding = contentPadding,
+            contentPadding = tabContentPadding,
         ) {
             item {
                 LogoHeader()

@@ -1,6 +1,7 @@
 package eu.kanade.presentation.history
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -30,6 +31,7 @@ import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.history.HistoryScreenModel
 import eu.kanade.tachiyomi.ui.history.HistoryScreenModel.HistorySelectionOptions
+import eu.kanade.tachiyomi.ui.home.withHomeBottomBarPadding
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
@@ -60,6 +62,7 @@ fun HistoryScreen(
     hasActiveFilters: Boolean,
     usePanoramaCover: Boolean,
     // KMK <--
+    header: (@Composable () -> Unit)? = null,
 ) {
     // KMK -->
     BackHandler(enabled = state.selectionMode, onBack = toggleSelectionMode)
@@ -67,52 +70,60 @@ fun HistoryScreen(
 
     Scaffold(
         topBar = { scrollBehavior ->
-            // KMK -->
-            when {
-                state.selectionMode -> HistorySelectionToolbar(
-                    selectedCount = state.selection.size,
-                    onCancelActionMode = toggleSelectionMode,
-                    onClickSelectAll = { onSelectAll(true) },
-                    onClickInvertSelection = onInvertSelection,
-                    onClickClearHistory = { onDialogChange(HistoryScreenModel.Dialog.Delete(state.selected)) },
-                )
-                // KMK <--
-                else -> SearchToolbar(
-                    titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
-                    searchQuery = state.searchQuery,
-                    onChangeSearchQuery = onSearchQueryChange,
-                    actions = {
-                        AppBarActions(
-                            persistentListOf(
-                                // KMK -->
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_filter),
-                                    icon = Icons.Outlined.FilterList,
-                                    iconTint = if (hasActiveFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
-                                    onClick = onFilterClicked,
-                                ),
-                                // KMK <--
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.pref_clear_history),
+            Column {
+                // KMK -->
+                when {
+                    state.selectionMode -> HistorySelectionToolbar(
+                        selectedCount = state.selection.size,
+                        onCancelActionMode = toggleSelectionMode,
+                        onClickSelectAll = { onSelectAll(true) },
+                        onClickInvertSelection = onInvertSelection,
+                        onClickClearHistory = { onDialogChange(HistoryScreenModel.Dialog.Delete(state.selected)) },
+                    )
+                    // KMK <--
+                    else -> SearchToolbar(
+                        titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
+                        searchQuery = state.searchQuery,
+                        onChangeSearchQuery = onSearchQueryChange,
+                        actions = {
+                            AppBarActions(
+                                persistentListOf(
                                     // KMK -->
-                                    icon = Icons.Outlined.Checklist,
-                                    onClick = toggleSelectionMode,
+                                    AppBar.Action(
+                                        title = stringResource(MR.strings.action_filter),
+                                        icon = Icons.Outlined.FilterList,
+                                        iconTint = if (hasActiveFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
+                                        onClick = onFilterClicked,
+                                    ),
                                     // KMK <--
+                                    AppBar.Action(
+                                        title = stringResource(MR.strings.pref_clear_history),
+                                        // KMK -->
+                                        icon = Icons.Outlined.Checklist,
+                                        onClick = toggleSelectionMode,
+                                        // KMK <--
+                                    ),
                                 ),
-                            ),
-                        )
-                    },
-                    scrollBehavior = scrollBehavior,
-                )
+                            )
+                        },
+                        scrollBehavior = scrollBehavior,
+                    )
+                }
+                // MaHwa: optional secondary tab row (merged Updates + History tab)
+                if (!state.selectionMode) {
+                    header?.invoke()
+                }
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
+        // MaHwa: keep list content clear of the floating bottom bar
+        val tabContentPadding = contentPadding.withHomeBottomBarPadding()
         state.list.let {
             // KMK -->
             if (state.isLoading) {
                 // KMK <--
-                LoadingScreen(Modifier.padding(contentPadding))
+                LoadingScreen(Modifier.padding(tabContentPadding))
             } else if (it.isEmpty()) {
                 val msg = if (!state.searchQuery.isNullOrEmpty()) {
                     MR.strings.no_results_found
@@ -121,7 +132,7 @@ fun HistoryScreen(
                 }
                 EmptyScreen(
                     stringRes = msg,
-                    modifier = Modifier.padding(contentPadding),
+                    modifier = Modifier.padding(tabContentPadding),
                 )
             } else {
                 // KMK -->
@@ -132,7 +143,7 @@ fun HistoryScreen(
                     state = state,
                     history = uiModels,
                     // KMK <--
-                    contentPadding = contentPadding,
+                    contentPadding = tabContentPadding,
                     onClickCover = { history -> onClickCover(history.mangaId) },
                     onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
                     onClickDelete = { item -> onDialogChange(HistoryScreenModel.Dialog.Delete(item)) },

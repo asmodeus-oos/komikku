@@ -74,6 +74,11 @@ data object UpdatesTab : Tab {
 
     @Composable
     override fun Content() {
+        Content(headerContent = null)
+    }
+
+    @Composable
+    fun Content(headerContent: (@Composable () -> Unit)? = null) {
         val context = LocalContext.current
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = rememberScreenModel { UpdatesScreenModel() }
@@ -116,6 +121,7 @@ data object UpdatesTab : Tab {
             usePanoramaCover = usePanoramaCover,
             collapseToggle = screenModel::toggleExpandedState,
             // KMK <--
+            header = headerContent,
         )
 
         val onDismissDialog = { screenModel.setDialog(null) }

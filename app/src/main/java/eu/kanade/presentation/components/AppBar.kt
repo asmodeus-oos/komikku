@@ -48,6 +48,12 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.background
+import dev.chrisbanes.haze.HazeDefaults
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.hazeEffect
+import eu.kanade.tachiyomi.ui.home.LocalHomeHazeState
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
@@ -140,10 +146,26 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val hazeState = LocalHomeHazeState.current
+    val hazeModifier = if (hazeState != null) {
+        Modifier
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = Color.Transparent,
+                    tint = HazeDefaults.tint(MaterialTheme.colorScheme.surface.copy(alpha = 0.35f)),
+                    blurRadius = 30.dp,
+                ),
+            )
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.70f))
+    } else {
+        Modifier
+    }
     Column(
         modifier = modifier,
     ) {
         TopAppBar(
+            modifier = hazeModifier,
             navigationIcon = {
                 if (isActionMode) {
                     IconButton(onClick = onCancelActionMode) {
@@ -174,11 +196,14 @@ fun AppBar(
             title = titleContent,
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
+                containerColor = if (hazeState != null) Color.Transparent else (backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
                     elevation = if (isActionMode) 3.dp else 0.dp,
+                )),
+                scrolledContainerColor = if (hazeState != null) Color.Transparent else MaterialTheme.colorScheme.surfaceColorAtElevation(
+                    elevation = if (isActionMode) 3.dp else 2.dp,
                 ),
             ),
-            scrollBehavior = scrollBehavior,
+            scrollBehavior = if (hazeState != null) null else scrollBehavior,
         )
     }
 }
