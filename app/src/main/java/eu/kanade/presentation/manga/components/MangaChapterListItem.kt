@@ -5,16 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkRemove
 import androidx.compose.material.icons.outlined.Delete
@@ -23,23 +22,19 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FileDownloadOff
 import androidx.compose.material.icons.outlined.RemoveDone
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -49,7 +44,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.tabular
 import tachiyomi.presentation.core.util.selectedBackground
@@ -80,45 +75,12 @@ fun MangaChapterListItem(
     // KMK -->
     val kmk = KmkTheme.colors
     val swipeBackground = kmk.accentSoft
-    val swipeStart = remember(chapterSwipeStartAction, read, bookmark, downloadStateProvider()) {
-        // KMK <--
-        getSwipeAction(
-            action = chapterSwipeStartAction,
-            read = read,
-            bookmark = bookmark,
-            downloadState = downloadStateProvider(),
-            background = swipeBackground,
-            onSwipe = { onChapterSwipe(chapterSwipeStartAction) },
-        )
-    }
-    // KMK -->
-    val swipeEnd = remember(chapterSwipeEndAction, read, bookmark, downloadStateProvider()) {
-        // KMK <--
-        getSwipeAction(
-            action = chapterSwipeEndAction,
-            read = read,
-            bookmark = bookmark,
-            downloadState = downloadStateProvider(),
-            background = swipeBackground,
-            onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
-        )
-    }
+    val cardShape = KmkShapeTokens.Tile
+    val downloadState = downloadStateProvider()
+    val hasSwipeActions = chapterSwipeStartAction != LibraryPreferences.ChapterSwipeAction.Disabled ||
+        chapterSwipeEndAction != LibraryPreferences.ChapterSwipeAction.Disabled
 
-    // KMK -->
-    val cardShape = RoundedCornerShape(KmkRadii.Tile)
-    SwipeableActionsBox(
-        modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(cardShape)
-            .border(
-                if (selected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
-                cardShape,
-            ),
-        startActions = listOfNotNull(swipeStart),
-        endActions = listOfNotNull(swipeEnd),
-        swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = kmk.well,
-    ) {
+    val rowContent: @Composable () -> Unit = {
         Row(
             modifier = Modifier
                 .background(if (selected) kmk.accentSoft else kmk.card)
@@ -126,43 +88,39 @@ fun MangaChapterListItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(start = 14.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
+                .padding(start = 12.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Box(
+                modifier = Modifier
+                    .padding(end = 10.dp)
+                    .width(3.dp)
+                    .height(28.dp)
+                    .clip(KmkShapeTokens.Pill)
+                    .background(if (!read) kmk.accent else Color.Transparent),
+            )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    var textHeight by remember { mutableIntStateOf(0) }
-                    if (!read) {
-                        Icon(
-                            imageVector = Icons.Filled.Circle,
-                            contentDescription = stringResource(MR.strings.unread),
-                            modifier = Modifier
-                                .height(8.dp)
-                                .padding(end = 2.dp),
-                            tint = kmk.accent,
-                        )
-                    }
                     if (bookmark) {
                         Icon(
                             imageVector = Icons.Filled.Bookmark,
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
-                            modifier = Modifier
-                                .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
+                            modifier = Modifier.size(14.dp),
                             tint = kmk.accent,
                         )
                     }
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleSmall.tabular(),
+                        fontWeight = if (read) FontWeight.Normal else FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        onTextLayout = { textHeight = it.size.height },
                         color = if (read) kmk.textTertiary else kmk.textPrimary,
                     )
                 }
@@ -223,6 +181,49 @@ fun MangaChapterListItem(
                 downloadProgressProvider = downloadProgressProvider,
                 onClick = { onDownloadClick?.invoke(it) },
             )
+        }
+    }
+
+    val outerModifier = modifier
+        .padding(horizontal = 20.dp, vertical = 4.dp)
+        .clip(cardShape)
+        .border(
+            if (selected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
+            cardShape,
+        )
+
+    if (hasSwipeActions) {
+        val swipeStart = remember(chapterSwipeStartAction, read, bookmark, downloadState) {
+            getSwipeAction(
+                action = chapterSwipeStartAction,
+                read = read,
+                bookmark = bookmark,
+                downloadState = downloadState,
+                background = swipeBackground,
+                onSwipe = { onChapterSwipe(chapterSwipeStartAction) },
+            )
+        }
+        val swipeEnd = remember(chapterSwipeEndAction, read, bookmark, downloadState) {
+            getSwipeAction(
+                action = chapterSwipeEndAction,
+                read = read,
+                bookmark = bookmark,
+                downloadState = downloadState,
+                background = swipeBackground,
+                onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
+            )
+        }
+        SwipeableActionsBox(
+            modifier = outerModifier,
+            startActions = listOfNotNull(swipeStart),
+            endActions = listOfNotNull(swipeEnd),
+            swipeThreshold = swipeActionThreshold,
+            backgroundUntilSwipeThreshold = kmk.well,
+            content = { rowContent() },
+        )
+    } else {
+        Box(modifier = outerModifier) {
+            rowContent()
         }
     }
     // KMK <--

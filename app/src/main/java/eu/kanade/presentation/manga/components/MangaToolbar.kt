@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import dev.chrisbanes.haze.HazeInputScale
-import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.hazeEffect
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
@@ -98,8 +97,7 @@ fun MangaToolbar(
     val toolbarModifier = if (!isActionMode && bgAlpha > 0.02f && topBarHazeState != null) {
         modifier.hazeEffect(state = topBarHazeState, style = hazeStyle) {
             alpha = bgAlpha
-            inputScale = HazeInputScale.Fixed(0.5f)
-            progressive = HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0.72f)
+            inputScale = HazeInputScale.Fixed(0.35f)
         }
     } else {
         modifier
@@ -118,6 +116,7 @@ fun MangaToolbar(
             topBarHazeState != null -> Color.Transparent
             else -> kmk.canvas.copy(alpha = bgAlpha)
         },
+        overlayOverHero = !isActionMode && bgAlpha < 0.35f,
         // KMK <--
         // KMK -->
         goHome = { onHomeClicked() }.takeIf {

@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +35,9 @@ fun ChapterHeader(
     missingChapterCount: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // KMK -->
+    hasFilters: Boolean = false,
+    // KMK <--
 ) {
     // KMK -->
     val kmk = KmkTheme.colors
@@ -51,22 +58,36 @@ fun ChapterHeader(
             Text(
                 text = stringResource(MR.strings.chapters),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 color = kmk.textPrimary,
             )
             MissingChaptersWarning(missingChapterCount)
         }
         if (chapterCount != null) {
-            Text(
-                text = pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount),
-                style = MaterialTheme.typography.labelMedium.tabular(),
-                color = kmk.textSecondary,
+            Row(
                 modifier = Modifier
                     .clip(KmkShapeTokens.Pill)
-                    .background(kmk.well)
-                    .border(KmkTheme.borderStroke, KmkShapeTokens.Pill)
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            )
+                    .background(if (hasFilters) kmk.accentSoft else kmk.well)
+                    .border(
+                        if (hasFilters) KmkTheme.accentBorderStroke(1.dp) else KmkTheme.borderStroke,
+                        KmkShapeTokens.Pill,
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.FilterList,
+                    contentDescription = null,
+                    tint = if (hasFilters) kmk.accent else kmk.textSecondary,
+                    modifier = Modifier.size(14.dp),
+                )
+                Text(
+                    text = pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount),
+                    style = MaterialTheme.typography.labelMedium.tabular(),
+                    color = if (hasFilters) kmk.accent else kmk.textSecondary,
+                )
+            }
         }
     }
     // KMK <--

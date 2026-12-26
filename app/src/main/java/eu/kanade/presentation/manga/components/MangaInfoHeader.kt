@@ -169,6 +169,8 @@ fun MangaInfoBox(
     coverRatio: MutableFloatState,
     onContinueReading: (() -> Unit)? = null,
     lastUpdateDate: String? = null,
+    readCount: Int = 0,
+    totalCount: Int = 0,
     scrollOffsetProvider: () -> Int = { 0 },
     // KMK <--
 ) {
@@ -181,17 +183,17 @@ fun MangaInfoBox(
     val context = LocalContext.current
     val isPanoramic = usePanoramaCover || coverRatio.floatValue <= RatioSwitchToPanorama
     val heroHeight = if (isTabletUi) {
-        320.dp
+        324.dp
     } else if (isPanoramic) {
-        270.dp + appBarPadding
+        276.dp + appBarPadding
     } else {
-        336.dp + appBarPadding
+        356.dp + appBarPadding
     }
     val heroHazeState = remember { HazeState() }
     val ctaHazeStyle = remember(kmk) {
         HazeStyle(
             backgroundColor = kmk.accentSoft,
-            tint = HazeDefaults.tint(kmk.accentSoft.copy(alpha = if (kmk.isDark) 0.72f else 0.80f)),
+            tint = HazeDefaults.tint(kmk.accentSoft.copy(alpha = if (kmk.isDark) 0.74f else 0.84f)),
             blurRadius = 18.dp,
         )
     }
@@ -316,15 +318,16 @@ fun MangaInfoBox(
 
             // Layer 4: Signature smooth diagonal curved sweep matching the reference image
             val sweepColor = kmk.canvas
+            val cutLineColor = if (kmk.isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.06f)
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(74.dp)
+                    .height(78.dp)
                     .align(Alignment.BottomCenter),
             ) {
                 val w = size.width
                 val h = size.height
-                val path = Path().apply {
+                val curve = Path().apply {
                     moveTo(0f, h * 0.04f)
                     cubicTo(
                         w * 0.28f,
@@ -334,31 +337,39 @@ fun MangaInfoBox(
                         w,
                         h * 0.94f,
                     )
+                }
+                val fillPath = Path().apply {
+                    addPath(curve)
                     lineTo(w, h)
                     lineTo(0f, h)
                     close()
                 }
-                drawPath(path = path, color = sweepColor)
+                drawPath(path = fillPath, color = sweepColor)
+                drawPath(
+                    path = curve,
+                    color = cutLineColor,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+                )
             }
 
             // Layer 5: Floating circular frosted book/read CTA straddling the diagonal curve
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 24.dp, bottom = 10.dp)
+                    .padding(end = 24.dp, bottom = 12.dp)
                     .graphicsLayer {
                         val s = entranceScale.value * ctaPressScale
                         scaleX = s
                         scaleY = s
                     }
-                    .size(58.dp)
+                    .size(62.dp)
                     .clip(CircleShape)
                     .hazeEffect(state = heroHazeState, style = ctaHazeStyle) {
-                        inputScale = HazeInputScale.Fixed(0.5f)
+                        inputScale = HazeInputScale.Fixed(0.35f)
                     }
                     .border(
                         width = 1.5.dp,
-                        color = kmk.accent.copy(alpha = 0.55f),
+                        color = kmk.accent.copy(alpha = 0.65f),
                         shape = CircleShape,
                     )
                     .combinedClickable(
@@ -373,7 +384,7 @@ fun MangaInfoBox(
                     imageVector = Icons.AutoMirrored.Outlined.MenuBook,
                     contentDescription = stringResource(MR.strings.action_start),
                     tint = kmk.accent,
-                    modifier = Modifier.size(25.dp),
+                    modifier = Modifier.size(27.dp),
                 )
             }
         }
@@ -383,7 +394,7 @@ fun MangaInfoBox(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 4.dp, bottom = 10.dp)
+                .padding(top = 6.dp, bottom = 10.dp)
                 .graphicsLayer {
                     alpha = entranceAlpha.value
                     translationY = (1f - entranceAlpha.value) * 20f
@@ -396,6 +407,8 @@ fun MangaInfoBox(
                 artist = manga.artist,
                 status = manga.status,
                 lastUpdateDate = lastUpdateDate,
+                readCount = readCount,
+                totalCount = totalCount,
                 sourceName = sourceName,
                 isStubSource = isStubSource,
                 isSourceIncognito = isSourceIncognito,
@@ -416,6 +429,8 @@ private fun ColumnScope.MangaEditorialContentInfo(
     artist: String?,
     status: Long,
     lastUpdateDate: String?,
+    readCount: Int,
+    totalCount: Int,
     sourceName: String,
     isStubSource: Boolean,
     isSourceIncognito: Boolean,
@@ -456,10 +471,11 @@ private fun ColumnScope.MangaEditorialContentInfo(
 
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineLarge,
         fontWeight = FontWeight.ExtraBold,
         color = kmk.textPrimary,
-        letterSpacing = (-0.5).sp,
+        letterSpacing = (-0.6).sp,
+        lineHeight = 32.sp,
         modifier = Modifier.clickableNoIndication(
             onLongClick = {
                 if (title.isNotBlank()) {
@@ -489,7 +505,7 @@ private fun ColumnScope.MangaEditorialContentInfo(
             ),
         ) {
             Text(
-                text = "By:",
+                text = "Written By:",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
                 color = kmk.textPrimary,
@@ -635,6 +651,27 @@ private fun ColumnScope.MangaEditorialContentInfo(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+
+        if (totalCount > 0) {
+            Row(
+                modifier = Modifier
+                    .clip(KmkShapeTokens.Pill)
+                    .background(if (readCount > 0) kmk.accentSoft else kmk.well)
+                    .border(
+                        if (readCount > 0) KmkTheme.accentBorderStroke(1.dp) else KmkTheme.borderStroke,
+                        KmkShapeTokens.Pill,
+                    )
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "$readCount / $totalCount",
+                    style = MaterialTheme.typography.labelSmall.tabular(),
+                    color = if (readCount > 0) kmk.accent else kmk.textSecondary,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
 // KMK <--
@@ -687,78 +724,127 @@ fun MangaActionRow(
     }
 
     // KMK -->
-    // Squircle quick-action tiles modeled on reference pin #14
-    Row(
+    // Sleek unified capsule action bar replacing heavy standalone boxes
+    KmkSurfaceContainer(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 20.dp, vertical = 6.dp),
+        shape = KmkShapeTokens.CardLarge,
     ) {
-        KmkActionTile(
-            modifier = Modifier.weight(1f),
-            title = if (favorite) {
-                stringResource(MR.strings.in_library)
-            } else {
-                stringResource(MR.strings.add_to_library)
-            },
-            icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            active = favorite,
-            accentActive = true,
-            onClick = onAddToLibraryClicked,
-            onLongClick = onEditCategory,
-        )
-        KmkActionTile(
-            modifier = Modifier.weight(1f),
-            title = when (nextUpdateDays) {
-                null -> stringResource(MR.strings.not_applicable)
-                0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
-                FetchInterval.MANUAL_DISABLE -> stringResource(MR.strings.disabled)
-                else -> pluralStringResource(
-                    MR.plurals.day,
-                    count = nextUpdateDays,
-                    nextUpdateDays,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            MangaSleekActionItem(
+                modifier = Modifier.weight(1f),
+                title = if (favorite) {
+                    stringResource(MR.strings.in_library)
+                } else {
+                    stringResource(MR.strings.add_to_library)
+                },
+                icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                active = favorite,
+                onClick = onAddToLibraryClicked,
+                onLongClick = onEditCategory,
+            )
+            MangaSleekActionItem(
+                modifier = Modifier.weight(1f),
+                title = when (nextUpdateDays) {
+                    null -> stringResource(MR.strings.not_applicable)
+                    0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
+                    FetchInterval.MANUAL_DISABLE -> stringResource(MR.strings.disabled)
+                    else -> pluralStringResource(
+                        MR.plurals.day,
+                        count = nextUpdateDays,
+                        nextUpdateDays,
+                    )
+                },
+                icon = Icons.Default.HourglassEmpty
+                    .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
+                    ?: Icons.Default.HourglassDisabled,
+                active = isUserIntervalMode || nextUpdateDays?.let { it <= 1 } == true,
+                onClick = { onEditIntervalClicked?.invoke() },
+            )
+            MangaSleekActionItem(
+                modifier = Modifier.weight(1f),
+                title = if (trackingCount == 0) {
+                    stringResource(MR.strings.manga_tracking_tab)
+                } else {
+                    pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
+                },
+                icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                active = trackingCount > 0,
+                onClick = onTrackingClicked,
+            )
+            if (onWebViewClicked != null) {
+                MangaSleekActionItem(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(MR.strings.action_web_view),
+                    icon = Icons.Outlined.Public,
+                    onClick = onWebViewClicked,
+                    onLongClick = onWebViewLongClicked,
                 )
-            },
-            icon = Icons.Default.HourglassEmpty
-                .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
-                ?: Icons.Default.HourglassDisabled,
-            active = isUserIntervalMode || nextUpdateDays?.let { it <= 1 } == true,
-            accentActive = true,
-            onClick = { onEditIntervalClicked?.invoke() },
-        )
-        KmkActionTile(
-            modifier = Modifier.weight(1f),
-            title = if (trackingCount == 0) {
-                stringResource(MR.strings.manga_tracking_tab)
-            } else {
-                pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
-            },
-            icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
-            active = trackingCount > 0,
-            onClick = onTrackingClicked,
-        )
-        if (onWebViewClicked != null) {
-            KmkActionTile(
-                modifier = Modifier.weight(1f),
-                title = stringResource(MR.strings.action_web_view),
-                icon = Icons.Outlined.Public,
-                onClick = onWebViewClicked,
-                onLongClick = onWebViewLongClicked,
-            )
+            }
+            // SY -->
+            if (onMergeClicked != null) {
+                MangaSleekActionItem(
+                    modifier = Modifier.weight(1f),
+                    title = stringResource(SYMR.strings.merge),
+                    icon = Icons.AutoMirrored.Outlined.CallMerge,
+                    onClick = onMergeClicked,
+                )
+            }
+            // SY <--
         }
-        // SY -->
-        if (onMergeClicked != null) {
-            KmkActionTile(
-                modifier = Modifier.weight(1f),
-                title = stringResource(SYMR.strings.merge),
-                icon = Icons.AutoMirrored.Outlined.CallMerge,
-                onClick = onMergeClicked,
-            )
-        }
-        // SY <--
     }
     // KMK <--
 }
+
+// KMK -->
+@Composable
+private fun MangaSleekActionItem(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    active: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+) {
+    val kmk = KmkTheme.colors
+    val tint = if (active) kmk.accent else kmk.textSecondary
+    val bg = if (active) kmk.accentSoft else Color.Transparent
+    Column(
+        modifier = modifier
+            .clip(KmkShapeTokens.Tile)
+            .background(bg)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+            .padding(horizontal = 4.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = title,
+            tint = tint,
+            modifier = Modifier.size(19.dp),
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (active) kmk.textPrimary else kmk.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+// KMK <--
 
 @Composable
 fun ExpandableMangaDescription(

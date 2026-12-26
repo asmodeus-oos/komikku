@@ -459,6 +459,9 @@ private fun MangaScreenSmallImpl(
     }
 
     Scaffold(
+        // KMK -->
+        containerColor = KmkTheme.colors.canvas,
+        // KMK <--
         topBar = {
             val selectedChapterCount: Int = remember(chapters) {
                 chapters.count { it.selected }
@@ -531,8 +534,11 @@ private fun MangaScreenSmallImpl(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            val isFABVisible = remember(chapters) {
-                chapters.fastAny { !it.chapter.read } && !isAnySelected
+            val isScrolledPastHero by remember {
+                derivedStateOf { chapterListState.firstVisibleItemIndex > 0 }
+            }
+            val isFABVisible = remember(chapters, isAnySelected, isScrolledPastHero) {
+                isScrolledPastHero && chapters.fastAny { !it.chapter.read } && !isAnySelected
             }
             SmallExtendedFloatingActionButton(
                 text = {
@@ -632,6 +638,9 @@ private fun MangaScreenSmallImpl(
                                         .toString()
                                 }
                         }
+                        val readCount = remember(state.chapters) {
+                            state.chapters.count { it.chapter.read }
+                        }
                         MangaInfoBox(
                             isTabletUi = false,
                             appBarPadding = topPadding,
@@ -650,6 +659,8 @@ private fun MangaScreenSmallImpl(
                             coverRatio = coverRatio,
                             onContinueReading = onContinueReading,
                             lastUpdateDate = lastUpdateDate,
+                            readCount = readCount,
+                            totalCount = state.chapters.size,
                             scrollOffsetProvider = {
                                 if (chapterListState.firstVisibleItemIndex == 0) {
                                     chapterListState.firstVisibleItemScrollOffset
@@ -808,6 +819,9 @@ private fun MangaScreenSmallImpl(
                             chapterCount = chapters.size,
                             missingChapterCount = missingChapterCount,
                             onClick = onFilterClicked,
+                            // KMK -->
+                            hasFilters = state.filterActive,
+                            // KMK <--
                         )
                     }
 
@@ -946,6 +960,9 @@ private fun MangaScreenLargeImpl(
     }
 
     Scaffold(
+        // KMK -->
+        containerColor = KmkTheme.colors.canvas,
+        // KMK <--
         topBar = {
             val selectedChapterCount = remember(chapters) {
                 chapters.count { it.selected }
@@ -1010,8 +1027,11 @@ private fun MangaScreenLargeImpl(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
-            val isFABVisible = remember(chapters) {
-                chapters.fastAny { !it.chapter.read } && !isAnySelected
+            val isScrolledPastHero by remember {
+                derivedStateOf { chapterListState.firstVisibleItemIndex > 0 }
+            }
+            val isFABVisible = remember(chapters, isAnySelected, isScrolledPastHero) {
+                isScrolledPastHero && chapters.fastAny { !it.chapter.read } && !isAnySelected
             }
             SmallExtendedFloatingActionButton(
                 text = {
@@ -1107,6 +1127,9 @@ private fun MangaScreenLargeImpl(
                                         .toString()
                                 }
                         }
+                        val readCount = remember(state.chapters) {
+                            state.chapters.count { it.chapter.read }
+                        }
                         MangaInfoBox(
                             isTabletUi = true,
                             appBarPadding = contentPadding.calculateTopPadding(),
@@ -1125,6 +1148,8 @@ private fun MangaScreenLargeImpl(
                             coverRatio = coverRatio,
                             onContinueReading = onContinueReading,
                             lastUpdateDate = lastUpdateDate,
+                            readCount = readCount,
+                            totalCount = state.chapters.size,
                             // KMK <--
                         )
                         MangaActionRow(
