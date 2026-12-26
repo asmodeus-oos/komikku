@@ -2,12 +2,14 @@ package eu.kanade.presentation.browse.components
 
 // KMK -->
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,12 +24,10 @@ import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.FlagEmoji
-import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
 fun BaseSourceItem(
@@ -54,7 +54,19 @@ fun BaseSourceItem(
 }
 
 private val defaultIcon: @Composable RowScope.(Source) -> Unit = { source ->
-    SourceIcon(source = source)
+    // KMK -->
+    Box(
+        modifier = Modifier
+            .size(42.dp)
+            .clip(KmkShapeTokens.CoverSmall)
+            .background(KmkTheme.colors.well)
+            .border(KmkTheme.borderStroke, KmkShapeTokens.CoverSmall)
+            .padding(4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        SourceIcon(source = source)
+    }
+    // KMK <--
 }
 
 private val defaultContent: @Composable RowScope.(
@@ -64,28 +76,26 @@ private val defaultContent: @Composable RowScope.(
     String,
     // KMK <--
 ) -> Unit = { source, sourceLangString, /* KMK --> */ lang /* KMK <-- */ ->
+    // KMK -->
     Column(
         modifier = Modifier
-            .padding(horizontal = MaterialTheme.padding.medium)
+            .padding(horizontal = 12.dp)
             .weight(1f),
+        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(
             text = source.name +
-                // KMK -->
                 (
                     source.installedExtension?.let { extension ->
                         " (${extension.name})".takeIf { extension.name != source.name }
                     } ?: ""
                     ),
-            // KMK <--
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            // KMK -->
             color = KmkTheme.colors.textPrimary,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleSmall,
-            // KMK <--
         )
-        // KMK -->
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -109,12 +119,12 @@ private val defaultContent: @Composable RowScope.(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(KmkRadii.Pill))
+                        .clip(KmkShapeTokens.Pill)
                         .background(MaterialTheme.colorScheme.errorContainer)
-                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                        .padding(horizontal = 7.dp, vertical = 1.dp),
                 )
             }
         }
-        // KMK <--
     }
+    // KMK <--
 }

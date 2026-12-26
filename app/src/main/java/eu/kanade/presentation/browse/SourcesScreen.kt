@@ -2,21 +2,24 @@ package eu.kanade.presentation.browse
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,8 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
 import eu.kanade.domain.source.model.installedExtension
@@ -50,14 +55,15 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCircleIconButton
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
-import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.theme.KmkShapeTokens
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 
@@ -112,7 +118,7 @@ fun SourcesScreen(
                                 SourceHeader(
                                     modifier = Modifier
                                         .animateItemFastScroll()
-                                        .background(MaterialTheme.colorScheme.background)
+                                        .background(KmkTheme.colors.canvas)
                                         .fillMaxWidth(),
                                     language = model.language,
                                     // SY -->
@@ -150,14 +156,11 @@ fun SourcesScreen(
                 onChangeSearchQuery = onChangeSearchQuery,
                 placeholderText = stringResource(KMR.strings.action_search_for_source),
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
-                    )
+                    .background(KmkTheme.colors.canvas.copy(alpha = 0.92f))
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .align(Alignment.TopCenter),
                 onGloballyPositioned = { layoutCoordinates ->
-                    searchBoxHeight = with(density) { layoutCoordinates.size.height.toDp() + 2 * MaterialTheme.padding.small }
+                    searchBoxHeight = with(density) { layoutCoordinates.size.height.toDp() + 16.dp }
                 },
             )
             // KMK <--
@@ -173,19 +176,32 @@ private fun SourceHeader(
     // SY <--
     modifier: Modifier = Modifier,
 ) {
+    // KMK -->
     val context = LocalContext.current
-    Text(
-        // SY -->
-        text = if (!isCategory) {
-            LocaleHelper.getSourceDisplayName(language, context)
-        } else {
-            language
-        },
-        // SY <--
-        modifier = modifier
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
-        style = MaterialTheme.typography.header,
-    )
+    val kmk = KmkTheme.colors
+    Row(
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(kmk.accent),
+        )
+        Text(
+            text = if (!isCategory) {
+                LocaleHelper.getSourceDisplayName(language, context)
+            } else {
+                language
+            },
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = kmk.textSecondary,
+        )
+    }
+    // KMK <--
 }
 
 @Composable
@@ -200,32 +216,46 @@ private fun SourceItem(
     onClickPin: (Source) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     BaseSourceItem(
         modifier = modifier,
         source = source,
         onClickItem = { onClickItem(source, Listing.Popular) },
         onLongClickItem = { onLongClickItem(source) },
         action = {
-            if (source.supportsLatest /* SY --> */ && showLatest /* SY <-- */) {
-                TextButton(onClick = { onClickItem(source, Listing.Latest) }) {
-                    Text(
-                        text = stringResource(MR.strings.latest),
-                        style = LocalTextStyle.current.copy(
-                            color = MaterialTheme.colorScheme.primary,
-                        ),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (source.supportsLatest && showLatest) {
+                    Box(
+                        modifier = Modifier
+                            .clip(KmkShapeTokens.Pill)
+                            .background(kmk.accentSoft)
+                            .border(KmkTheme.accentBorderStroke(1.dp), KmkShapeTokens.Pill)
+                            .clickable { onClickItem(source, Listing.Latest) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(MR.strings.latest),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = kmk.accent,
+                        )
+                    }
+                }
+                if (showPin) {
+                    SourcePinButton(
+                        isPinned = Pin.Pinned in source.pin,
+                        onClick = { onClickPin(source) },
                     )
                 }
             }
-            // SY -->
-            if (showPin) {
-                SourcePinButton(
-                    isPinned = Pin.Pinned in source.pin,
-                    onClick = { onClickPin(source) },
-                )
-            }
-            // SY <--
         },
     )
+    // KMK <--
 }
 
 @Composable
@@ -233,22 +263,24 @@ private fun SourcePinButton(
     isPinned: Boolean,
     onClick: () -> Unit,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     val icon = if (isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin
-    val tint = if (isPinned) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onBackground.copy(
-            alpha = SECONDARY_ALPHA,
-        )
-    }
     val description = if (isPinned) MR.strings.action_unpin else MR.strings.action_pin
-    IconButton(onClick = onClick) {
+    KmkCircleIconButton(
+        onClick = onClick,
+        size = 34.dp,
+        containerColor = if (isPinned) kmk.accentSoft else kmk.well,
+        contentColor = if (isPinned) kmk.accent else kmk.textSecondary,
+        border = if (isPinned) KmkTheme.accentBorderStroke(1.dp) else KmkTheme.borderStroke,
+    ) {
         Icon(
             imageVector = icon,
-            tint = tint,
             contentDescription = stringResource(description),
+            modifier = Modifier.size(16.dp),
         )
     }
+    // KMK <--
 }
 
 @Composable

@@ -47,8 +47,8 @@ fun GlobalSearchCardRow(
     }
 
     LazyRow(
-        contentPadding = PaddingValues(MaterialTheme.padding.small),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(titles) {
             val title by getManga(it)
@@ -85,7 +85,7 @@ internal fun MangaItem(
     Box(
         modifier = Modifier.width(
             // KMK -->
-            if (panoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama) 205.dp else 96.dp,
+            if (panoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama) 210.dp else 114.dp,
             // KMK <--
         ),
     ) {
