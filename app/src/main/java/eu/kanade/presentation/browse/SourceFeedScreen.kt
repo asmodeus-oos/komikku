@@ -15,6 +15,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
@@ -162,6 +163,7 @@ fun SourceFeedScreen(
         },
         floatingActionButton = {
             // KMK -->
+            val kmk = tachiyomi.presentation.core.theme.KmkTheme.colors
             SmallExtendedFloatingActionButton(
                 text = {
                     Text(
@@ -174,6 +176,10 @@ fun SourceFeedScreen(
                 },
                 icon = { Icon(Icons.Outlined.FilterList, contentDescription = "") },
                 onClick = onFabClick,
+                shape = tachiyomi.presentation.core.theme.KmkShapeTokens.Pill,
+                containerColor = kmk.inkPill,
+                contentColor = kmk.onInkPill,
+                elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             )
             // KMK <--
         },

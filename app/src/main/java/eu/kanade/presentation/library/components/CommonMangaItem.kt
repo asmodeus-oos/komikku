@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
@@ -26,7 +25,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableFloatState
@@ -36,15 +34,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeInputScale
+import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.manga.components.MangaCoverHide
 import eu.kanade.presentation.manga.components.RatioSwitchToPanorama
@@ -53,13 +54,15 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
-import tachiyomi.presentation.core.util.selectedBackground
+import tachiyomi.presentation.core.theme.kmkBadgeHazeStyle
+import tachiyomi.presentation.core.theme.kmkCoverTitleHazeStyle
 import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 
 object CommonMangaItemDefaults {
-    val GridHorizontalSpacer = 4.dp
-    val GridVerticalSpacer = 4.dp
+    val GridHorizontalSpacer = 6.dp
+    val GridVerticalSpacer = 6.dp
 
     @Suppress("ConstPropertyName")
     const val BrowseFavoriteCoverAlpha = 0.34f
@@ -77,7 +80,7 @@ private val ContinueReadingButtonListSpacing = 8.dp
 internal const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
 /**
- * Layout of grid list item with title overlaying the cover.
+ * Layout of grid list item with frosted haze blurred title overlay & frosted chapter badges.
  * Accepts null [title] for a cover-only view.
  */
 @Composable
@@ -98,6 +101,9 @@ fun MangaCompactGridItem(
     // KMK -->
     val bgColor = coverData.dominantCoverColors?.first?.let { Color(it) }.takeIf { libraryColored }
     val onBgColor = coverData.dominantCoverColors?.second.takeIf { libraryColored }
+    val coverHazeState = remember { HazeState() }
+    val innerRadius = KmkRadii.concentric(16.dp, 4.dp)
+    val innerShape = remember { RoundedCornerShape(innerRadius) }
     // KMK <--
     GridItemSelectable(
         isSelected = isSelected,
@@ -105,28 +111,30 @@ fun MangaCompactGridItem(
         onLongClick = onLongClick,
     ) {
         MangaGridCover(
+            hazeState = coverHazeState,
             cover = {
-                // KMK -->
-                if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-                    MangaCoverHide.Book(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
-                        tint = onBgColor,
-                    )
-                } else {
-                    // KMK <--
-                    MangaCover.Book(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        data = coverData,
-                        // KMK -->
-                        shape = RoundedCornerShape(KmkRadii.concentric(16.dp, 5.dp)),
-                        alpha = coverAlpha,
-                        bgColor = bgColor ?: KmkTheme.colors.well,
-                        tint = onBgColor,
-                        // KMK <--
-                    )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(innerShape)
+                        .hazeSource(state = coverHazeState),
+                ) {
+                    if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
+                        MangaCoverHide.Book(
+                            modifier = Modifier.fillMaxWidth(),
+                            bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                            tint = onBgColor,
+                        )
+                    } else {
+                        MangaCover.Book(
+                            modifier = Modifier.fillMaxWidth(),
+                            data = coverData,
+                            shape = innerShape,
+                            alpha = coverAlpha,
+                            bgColor = bgColor ?: KmkTheme.colors.well,
+                            tint = onBgColor,
+                        )
+                    }
                 }
             },
             badgesStart = coverBadgeStart,
@@ -135,6 +143,10 @@ fun MangaCompactGridItem(
                 if (title != null) {
                     CoverTextOverlay(
                         title = title,
+                        hazeState = coverHazeState,
+                        bottomRadius = innerRadius,
+                        minLines = 1,
+                        maxLines = 2,
                         onClickContinueReading = onClickContinueReading,
                     )
                 } else if (onClickContinueReading != null) {
@@ -153,50 +165,74 @@ fun MangaCompactGridItem(
 }
 
 /**
- * Title overlay for [MangaCompactGridItem]
+ * Frosted haze blurred glass title footer over manga cover artwork.
+ * Zero solid opaque plaque — artwork gently blurs behind crisp white typography.
  */
 @Composable
 private fun BoxScope.CoverTextOverlay(
     title: String,
+    hazeState: HazeState,
+    bottomRadius: Dp,
+    minLines: Int = 1,
+    maxLines: Int = 2,
     onClickContinueReading: (() -> Unit)? = null,
 ) {
     // KMK -->
-    // 100% solid opaque plaque (zero translucent scrims, zero text shadow blur)
     val kmk = KmkTheme.colors
-    val bottomRadius = KmkRadii.concentric(16.dp, 5.dp)
-    Row(
+    val footerShape = remember(bottomRadius) {
+        RoundedCornerShape(bottomStart = bottomRadius, bottomEnd = bottomRadius)
+    }
+    val titleHazeStyle = remember(kmk.isDark) { kmkCoverTitleHazeStyle(kmk.isDark, blurRadius = 15.dp) }
+    Box(
         modifier = Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = bottomRadius, bottomEnd = bottomRadius))
-            .background(kmk.plaque)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .clip(footerShape)
+            .hazeEffect(state = hazeState, style = titleHazeStyle) {
+                inputScale = HazeInputScale.Fixed(0.5f)
+                progressive = HazeProgressive.verticalGradient(startIntensity = 0.35f, endIntensity = 1f)
+            },
     ) {
-        GridItemTitle(
+        // Subtle top frosted glass rim highlight
+        Box(
             modifier = Modifier
-                .weight(1f)
-                .padding(end = if (onClickContinueReading != null) 6.dp else 0.dp),
-            title = title,
-            style = MaterialTheme.typography.labelMedium.copy(
-                color = kmk.onPlaque,
-            ),
-            minLines = 1,
-            maxLines = 2,
+                .fillMaxWidth()
+                .height(0.5.dp)
+                .align(Alignment.TopCenter)
+                .background(Color.White.copy(alpha = 0.22f)),
         )
-        if (onClickContinueReading != null) {
-            ContinueReadingButton(
-                size = ContinueReadingButtonSizeSmall,
-                iconSize = ContinueReadingButtonIconSizeSmall,
-                onClick = onClickContinueReading,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GridItemTitle(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = if (onClickContinueReading != null) 6.dp else 0.dp),
+                title = title,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    color = Color.White,
+                ),
+                minLines = minLines,
+                maxLines = maxLines,
             )
+            if (onClickContinueReading != null) {
+                ContinueReadingButton(
+                    size = ContinueReadingButtonSizeSmall,
+                    iconSize = ContinueReadingButtonIconSizeSmall,
+                    onClick = onClickContinueReading,
+                )
+            }
         }
     }
     // KMK <--
 }
 
 /**
- * Layout of grid list item with title below the cover.
+ * Layout of grid list item with uniform card height and frosted haze blurred title overlay.
+ * Used across Home/Library, Browse, Global Search, Feed, and Related Manga tabs.
  */
 @Composable
 fun MangaComfortableGridItem(
@@ -221,108 +257,92 @@ fun MangaComfortableGridItem(
     val coverIsWide = coverRatio.floatValue <= RatioSwitchToPanorama
     val bgColor = coverData.dominantCoverColors?.first?.let { Color(it) }.takeIf { libraryColored }
     val onBgColor = coverData.dominantCoverColors?.second.takeIf { libraryColored }
+    val coverHazeState = remember { HazeState() }
+    val innerRadius = KmkRadii.concentric(16.dp, 4.dp)
+    val innerShape = remember { RoundedCornerShape(innerRadius) }
     // KMK <--
     GridItemSelectable(
         isSelected = isSelected,
         onClick = onClick,
         onLongClick = onLongClick,
     ) {
-        Column {
-            MangaGridCover(
-                cover = {
-                    // KMK -->
+        MangaGridCover(
+            hazeState = coverHazeState,
+            cover = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(innerShape)
+                        .hazeSource(state = coverHazeState),
+                ) {
                     if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
                         MangaCoverHide.Book(
-                            modifier = Modifier
-                                .fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth(),
                             bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
                             tint = onBgColor,
                         )
+                    } else if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
+                        MangaCover.Panorama(
+                            modifier = Modifier.fillMaxWidth(),
+                            data = coverData,
+                            shape = innerShape,
+                            alpha = coverAlpha,
+                            bgColor = bgColor ?: KmkTheme.colors.well,
+                            tint = onBgColor,
+                            onCoverLoaded = { _, result ->
+                                val image = result.result.image
+                                coverRatio.floatValue = image.height.toFloat() / image.width
+                            },
+                        )
                     } else {
-                        if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
-                            MangaCover.Panorama(
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                data = coverData,
-                                // KMK -->
-                                shape = RoundedCornerShape(KmkRadii.concentric(16.dp, 5.dp)),
-                                alpha = coverAlpha,
-                                bgColor = bgColor ?: KmkTheme.colors.well,
-                                tint = onBgColor,
-                                onCoverLoaded = { _, result ->
-                                    val image = result.result.image
-                                    coverRatio.floatValue = image.height.toFloat() / image.width
-                                },
-                                // KMK <--
-                            )
-                        } else {
-                            // KMK <--
-                            MangaCover.Book(
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                data = coverData,
-                                // KMK -->
-                                shape = RoundedCornerShape(KmkRadii.concentric(16.dp, 5.dp)),
-                                alpha = coverAlpha,
-                                bgColor = bgColor ?: KmkTheme.colors.well,
-                                tint = onBgColor,
-                                onCoverLoaded = { _, result ->
-                                    val image = result.result.image
-                                    coverRatio.floatValue = image.height.toFloat() / image.width
-                                },
-                                scale = if (usePanoramaCover && coverIsWide) {
-                                    ContentScale.Fit
-                                } else {
-                                    ContentScale.Crop
-                                },
-                                // KMK <--
-                            )
-                        }
-                    }
-                },
-                // KMK -->
-                ratio = if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
-                    MangaCover.Panorama.ratio
-                } else {
-                    MangaCover.Book.ratio
-                },
-                // KMK <--
-                badgesStart = coverBadgeStart,
-                badgesEnd = coverBadgeEnd,
-                content = {
-                    if (onClickContinueReading != null) {
-                        ContinueReadingButton(
-                            size = ContinueReadingButtonSizeLarge,
-                            iconSize = ContinueReadingButtonIconSizeLarge,
-                            onClick = onClickContinueReading,
-                            modifier = Modifier
-                                .padding(ContinueReadingButtonGridPadding)
-                                .align(Alignment.BottomEnd),
+                        MangaCover.Book(
+                            modifier = Modifier.fillMaxWidth(),
+                            data = coverData,
+                            shape = innerShape,
+                            alpha = coverAlpha,
+                            bgColor = bgColor ?: KmkTheme.colors.well,
+                            tint = onBgColor,
+                            onCoverLoaded = { _, result ->
+                                val image = result.result.image
+                                coverRatio.floatValue = image.height.toFloat() / image.width
+                            },
+                            scale = if (usePanoramaCover && coverIsWide) {
+                                ContentScale.Fit
+                            } else {
+                                ContentScale.Crop
+                            },
                         )
                     }
-                },
-            )
-            GridItemTitle(
-                // KMK -->
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-                title = title,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    color = KmkTheme.colors.textPrimary,
-                ),
-                // KMK <--
-                minLines = 2,
-                maxLines = titleMaxLines,
-            )
-        }
+                }
+            },
+            ratio = if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
+                MangaCover.Panorama.ratio
+            } else {
+                MangaCover.Book.ratio
+            },
+            badgesStart = coverBadgeStart,
+            badgesEnd = coverBadgeEnd,
+            content = {
+                CoverTextOverlay(
+                    title = title,
+                    hazeState = coverHazeState,
+                    bottomRadius = innerRadius,
+                    minLines = 2,
+                    maxLines = titleMaxLines,
+                    onClickContinueReading = onClickContinueReading,
+                )
+            },
+        )
     }
 }
 
 /**
- * Common cover layout to add contents to be drawn on top of the cover.
+ * Common cover layout to add frosted haze badges and title overlays on top of the cover.
  */
 @Composable
 private fun MangaGridCover(
     modifier: Modifier = Modifier,
+    hazeState: HazeState? = null,
     cover: @Composable BoxScope.() -> Unit = {},
     // KMK -->
     ratio: Float = MangaCover.Book.ratio,
@@ -331,6 +351,19 @@ private fun MangaGridCover(
     badgesEnd: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable (BoxScope.() -> Unit)? = null,
 ) {
+    // KMK -->
+    val badgeHazeStyle = remember { kmkBadgeHazeStyle(Color(0xFF101014).copy(alpha = 0.46f), blurRadius = 10.dp) }
+    val badgeHazeModifier = if (hazeState != null) {
+        Modifier
+            .clip(KmkShapeTokens.Badge)
+            .hazeEffect(state = hazeState, style = badgeHazeStyle) {
+                inputScale = HazeInputScale.Fixed(0.5f)
+            }
+            .border(0.5.dp, Color.White.copy(alpha = 0.24f), KmkShapeTokens.Badge)
+    } else {
+        Modifier
+    }
+    // KMK <--
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -341,8 +374,9 @@ private fun MangaGridCover(
         if (badgesStart != null) {
             BadgeGroup(
                 modifier = Modifier
-                    .padding(4.dp)
-                    .align(Alignment.TopStart),
+                    .padding(6.dp)
+                    .align(Alignment.TopStart)
+                    .then(badgeHazeModifier),
                 content = badgesStart,
             )
         }
@@ -350,8 +384,9 @@ private fun MangaGridCover(
         if (badgesEnd != null) {
             BadgeGroup(
                 modifier = Modifier
-                    .padding(4.dp)
-                    .align(Alignment.TopEnd),
+                    .padding(6.dp)
+                    .align(Alignment.TopEnd)
+                    .then(badgeHazeModifier),
                 content = badgesEnd,
             )
         }
@@ -370,7 +405,7 @@ private fun GridItemTitle(
         modifier = modifier,
         text = title,
         fontSize = 12.sp,
-        lineHeight = 18.sp,
+        lineHeight = 16.sp,
         minLines = minLines,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
@@ -390,9 +425,8 @@ private fun GridItemSelectable(
     content: @Composable () -> Unit,
 ) {
     // KMK -->
-    // Concentric framed solid studio card modeled on reference pins #29, #32, #33, #67
     val kmk = KmkTheme.colors
-    val cardShape = RoundedCornerShape(16.dp)
+    val cardShape = remember { RoundedCornerShape(16.dp) }
     val cardColor = if (isSelected) kmk.accentSoft else kmk.card
     val cardBorder = if (isSelected) KmkTheme.accentBorderStroke(2.dp) else KmkTheme.borderStroke
     Box(
@@ -404,10 +438,9 @@ private fun GridItemSelectable(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(5.dp),
+            .padding(4.dp),
     ) {
-        val contentColor = kmk.textPrimary
-        CompositionLocalProvider(LocalContentColor provides contentColor) {
+        CompositionLocalProvider(LocalContentColor provides kmk.textPrimary) {
             content()
         }
     }
@@ -441,19 +474,17 @@ fun MangaListItem(
 ) {
     // KMK -->
     val kmk = KmkTheme.colors
-    val cardShape = RoundedCornerShape(KmkRadii.Card)
     val bgColor = coverData.dominantCoverColors?.first?.let { Color(it) }.takeIf { libraryColored }
     val onBgColor = coverData.dominantCoverColors?.second.takeIf { libraryColored }
     // KMK <--
     Row(
         modifier = Modifier
-            // KMK -->
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(cardShape)
+            .clip(KmkShapeTokens.Card)
             .background(if (isSelected) kmk.accentSoft else kmk.card)
             .border(
                 if (isSelected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
-                cardShape,
+                KmkShapeTokens.Card,
             )
             .height(64.dp)
             .combinedClickable(
@@ -461,31 +492,24 @@ fun MangaListItem(
                 onLongClick = onLongClick,
             )
             .padding(horizontal = 10.dp, vertical = 8.dp),
-        // KMK <--
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // KMK -->
         if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
             MangaCoverHide.Square(
-                modifier = Modifier
-                    .fillMaxHeight(),
-                shape = RoundedCornerShape(KmkRadii.CoverSmall),
+                modifier = Modifier.fillMaxHeight(),
+                shape = KmkShapeTokens.CoverSmall,
                 bgColor = bgColor ?: kmk.well,
                 tint = onBgColor,
             )
         } else {
-            // KMK <--
             MangaCover.Square(
-                modifier = Modifier
-                    .fillMaxHeight(),
+                modifier = Modifier.fillMaxHeight(),
                 data = coverData,
-                // KMK -->
-                shape = RoundedCornerShape(KmkRadii.CoverSmall),
+                shape = KmkShapeTokens.CoverSmall,
                 alpha = coverAlpha,
                 bgColor = bgColor ?: kmk.well,
                 tint = onBgColor,
                 size = MangaCover.Size.Big,
-                // KMK <--
             )
         }
         Text(
@@ -495,10 +519,8 @@ fun MangaListItem(
                 .weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            // KMK -->
             color = kmk.textPrimary,
             style = MaterialTheme.typography.titleSmall,
-            // KMK <--
         )
         BadgeGroup(content = badge)
         if (onClickContinueReading != null) {
@@ -520,19 +542,18 @@ private fun ContinueReadingButton(
     modifier: Modifier = Modifier,
 ) {
     // KMK -->
-    // 100% solid circular tactile play button modeled on reference pin #33
     val kmk = KmkTheme.colors
     Box(modifier = modifier) {
         FilledIconButton(
             onClick = onClick,
             shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = kmk.inkPill,
+                containerColor = kmk.inkPill.copy(alpha = 0.90f),
                 contentColor = kmk.onInkPill,
             ),
             modifier = Modifier
                 .size(size)
-                .border(BorderStroke(1.5.dp, kmk.card), CircleShape),
+                .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)), CircleShape),
         ) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,

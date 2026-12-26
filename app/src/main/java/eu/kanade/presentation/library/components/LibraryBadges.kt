@@ -30,8 +30,8 @@ internal fun DownloadsBadge(count: Long) {
         // KMK -->
         Badge(
             text = "$count",
-            color = KmkTheme.colors.inkPill,
-            textColor = KmkTheme.colors.onInkPill,
+            color = Color(0xFF141418).copy(alpha = 0.62f),
+            textColor = Color.White,
         )
         // KMK <--
     }
@@ -43,8 +43,8 @@ internal fun UnreadBadge(count: Long) {
         // KMK -->
         Badge(
             text = "$count",
-            color = KmkTheme.colors.accent,
-            textColor = KmkTheme.colors.onAccent,
+            color = KmkTheme.colors.accent.copy(alpha = 0.78f),
+            textColor = Color.White,
         )
         // KMK <--
     }
