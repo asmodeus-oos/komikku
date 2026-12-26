@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
@@ -19,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,17 +29,22 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentMapOf
+import tachiyomi.presentation.core.theme.KmkShapeTokens
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 
 @Composable
 fun BadgeGroup(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.extraSmall,
+    // KMK -->
+    shape: Shape = KmkShapeTokens.Badge,
+    // KMK <--
     content: @Composable RowScope.() -> Unit,
 ) {
     Row(
         modifier = modifier.clip(shape)
             // KMK -->
-            .height(18.dp),
+            .height(20.dp),
         // KMK <--
     ) {
         content()
@@ -50,20 +55,26 @@ fun BadgeGroup(
 fun Badge(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.secondary,
-    textColor: Color = MaterialTheme.colorScheme.onSecondary,
-    shape: Shape = RectangleShape,
+    // KMK -->
+    color: Color = KmkTheme.colors.inkPill,
+    textColor: Color = KmkTheme.colors.onInkPill,
+    shape: Shape = KmkShapeTokens.Badge,
+    // KMK <--
 ) {
     Text(
         text = text,
         modifier = modifier
             .clip(shape)
             .background(color)
-            .padding(horizontal = 3.dp, vertical = 1.dp),
+            // KMK -->
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        // KMK <--
         color = textColor,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         maxLines = 1,
-        style = MaterialTheme.typography.bodySmall,
+        // KMK -->
+        style = MaterialTheme.typography.labelSmall.tabular(),
+        // KMK <--
     )
 }
 
@@ -73,7 +84,9 @@ fun Badge(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondary,
     iconColor: Color = MaterialTheme.colorScheme.onSecondary,
-    shape: Shape = RectangleShape,
+    // KMK -->
+    shape: Shape = KmkShapeTokens.Badge,
+    // KMK <--
 ) {
     val iconContentPlaceholder = "[icon]"
     val text = buildAnnotatedString {
@@ -119,7 +132,7 @@ fun Badge(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondary,
     tint: Color = Color.Unspecified,
-    shape: Shape = RectangleShape,
+    shape: Shape = KmkShapeTokens.Badge,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -142,7 +155,7 @@ fun Badge(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondary,
     tint: Color? = null,
-    shape: Shape = RectangleShape,
+    shape: Shape = KmkShapeTokens.Badge,
 ) {
     Box(
         contentAlignment = Alignment.Center,

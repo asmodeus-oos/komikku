@@ -3,14 +3,14 @@ package eu.kanade.presentation.theme
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.materialkolor.DynamicMaterialExpressiveTheme
+import com.materialkolor.DynamicMaterialTheme
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
@@ -35,6 +35,10 @@ import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
 import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import tachiyomi.presentation.core.theme.KmkShapes
+import tachiyomi.presentation.core.theme.KmkTypography
+import tachiyomi.presentation.core.theme.LocalKmkColors
+import tachiyomi.presentation.core.theme.kmkColorsFrom
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -53,13 +57,13 @@ fun TachiyomiTheme(
 }
 
 // KMK -->
-/** Theme based on Cover */
+/** Theme based on Cover — custom KmkTheme tokens, zero Material 3 Expressive overrides. */
 @Composable
 fun TachiyomiTheme(
     seedColor: Color?,
     appTheme: AppTheme? = null,
     amoled: Boolean? = null,
-    typography: Typography = MaterialTheme.typography,
+    typography: Typography = KmkTypography,
     content: @Composable () -> Unit,
 ) {
     if (seedColor == null) {
@@ -67,13 +71,27 @@ fun TachiyomiTheme(
     } else {
         val uiPreferences = Injekt.get<UiPreferences>()
         val isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get()
-        DynamicMaterialExpressiveTheme(
+        val isDark = isSystemInDarkTheme()
+        DynamicMaterialTheme(
             seedColor = seedColor,
             isAmoled = isAmoled,
             style = uiPreferences.themeCoverBasedStyle.get(),
             typography = typography,
+            shapes = KmkShapes,
             animate = true,
-            content = content,
+            content = {
+                val colorScheme = MaterialTheme.colorScheme
+                val kmkColors = remember(colorScheme, isDark, isAmoled) {
+                    kmkColorsFrom(
+                        colorScheme = colorScheme,
+                        isDark = isDark,
+                        isAmoled = isAmoled,
+                    )
+                }
+                CompositionLocalProvider(LocalKmkColors provides kmkColors) {
+                    content()
+                }
+            },
         )
     }
 }
@@ -82,7 +100,7 @@ fun TachiyomiTheme(
 @Composable
 fun TachiyomiPreviewTheme(
     appTheme: AppTheme = AppTheme.DEFAULT,
-    isAmoled: Boolean = false,
+    isAmoled: Boolean = true,
     content: @Composable () -> Unit,
 ) = BaseTachiyomiTheme(appTheme, isAmoled, content)
 
@@ -94,17 +112,31 @@ private fun BaseTachiyomiTheme(
 ) {
     val context = LocalContext.current
     val isDark = isSystemInDarkTheme()
-    MaterialExpressiveTheme(
-        colorScheme = remember(appTheme, isDark, isAmoled) {
-            getThemeColorScheme(
-                context = context,
-                appTheme = appTheme,
-                isDark = isDark,
-                isAmoled = isAmoled,
-            )
-        },
-        content = content,
-    )
+    val colorScheme = remember(appTheme, isDark, isAmoled) {
+        getThemeColorScheme(
+            context = context,
+            appTheme = appTheme,
+            isDark = isDark,
+            isAmoled = isAmoled,
+        )
+    }
+    // KMK -->
+    val kmkColors = remember(colorScheme, isDark, isAmoled) {
+        kmkColorsFrom(
+            colorScheme = colorScheme,
+            isDark = isDark,
+            isAmoled = isAmoled,
+        )
+    }
+    CompositionLocalProvider(LocalKmkColors provides kmkColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = KmkShapes,
+            typography = KmkTypography,
+            content = content,
+        )
+    }
+    // KMK <--
 }
 
 private fun getThemeColorScheme(

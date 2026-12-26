@@ -44,4 +44,7 @@ dependencies {
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
     implementation(libs.kotlinx.collections.immutable)
+    // KMK -->
+    implementation(libs.haze)
+    // KMK <--
 }

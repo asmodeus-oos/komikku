@@ -23,7 +23,9 @@ class UiPreferences(
         AppTheme.MONET,
     )
 
-    val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
+    // KMK -->
+    val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", true)
+    // KMK <--
 
     // KMK -->
     val colorTheme: Preference<Int> = preferenceStore.getInt("pref_color_theme", 0xFFDF0090.toInt())

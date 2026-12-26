@@ -53,6 +53,7 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMapNotNull
 import androidx.compose.ui.util.fastMaxBy
+import tachiyomi.presentation.core.theme.LocalBottomBarPadding
 import kotlin.math.max
 
 /**
@@ -121,6 +122,9 @@ fun Scaffold(
 ) {
     // Tachiyomi: Handle consumed window insets
     val remainingWindowInsets = remember { MutableWindowInsets() }
+    // KMK -->
+    val inheritedBottomBarPadding = LocalBottomBarPadding.current
+    // KMK <--
     androidx.compose.material3.Surface(
         modifier = Modifier
             .nestedScroll(topBarScrollBehavior.nestedScrollConnection)
@@ -142,6 +146,9 @@ fun Scaffold(
             snackbar = snackbarHost,
             contentWindowInsets = remainingWindowInsets,
             fab = floatingActionButton,
+            // KMK -->
+            inheritedBottomBarPadding = inheritedBottomBarPadding,
+            // KMK <--
         )
     }
 }
@@ -168,6 +175,9 @@ private fun ScaffoldLayout(
     fab: @Composable () -> Unit,
     contentWindowInsets: WindowInsets,
     bottomBar: @Composable () -> Unit,
+    // KMK -->
+    inheritedBottomBarPadding: androidx.compose.ui.unit.Dp = 0.dp,
+    // KMK <--
 ) {
     SubcomposeLayout { constraints ->
         val layoutWidth = constraints.maxWidth
@@ -270,12 +280,17 @@ private fun ScaffoldLayout(
                 .fastMaxBy { it.height }
                 ?.height
                 ?.takeIf { it != 0 }
+            // KMK -->
+            val effectiveBottomBarHeight = max(
+                bottomBarHeight ?: 0,
+                inheritedBottomBarPadding.roundToPx(),
+            )
             val fabOffsetFromBottom = fabPlacement?.let {
-                max(bottomBarHeight ?: 0, bottomInset) + it.height + FabSpacing.roundToPx()
+                max(effectiveBottomBarHeight, bottomInset) + it.height + FabSpacing.roundToPx()
             }
 
             val snackbarOffsetFromBottom = if (snackbarHeight != 0) {
-                snackbarHeight + (fabOffsetFromBottom ?: max(bottomBarHeight ?: 0, bottomInset))
+                snackbarHeight + (fabOffsetFromBottom ?: max(effectiveBottomBarHeight, bottomInset))
             } else {
                 0
             }
@@ -292,7 +307,7 @@ private fun ScaffoldLayout(
                     },
                     // Tachiyomi: Also take account of fab height when providing inner padding
                     bottom = if (bottomBarPlaceables.isEmpty() || bottomBarHeightPx == 0) {
-                        max(insets.calculateBottomPadding(), fabOffsetDp)
+                        max(max(insets.calculateBottomPadding(), inheritedBottomBarPadding), fabOffsetDp)
                     } else {
                         max(bottomBarHeightPx.toDp(), fabOffsetDp)
                     },
@@ -304,6 +319,7 @@ private fun ScaffoldLayout(
                 )
                 content(innerPadding)
             }.fastMap { it.measure(looseConstraints) }
+            // KMK <--
 
             // Placing to control drawing order to match default elevation of each placeable
 
