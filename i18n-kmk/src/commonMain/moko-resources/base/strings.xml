@@ -249,4 +249,6 @@
     <string name="pref_merge_updates_and_history">Merge Updates and History</string>
     <string name="pref_merge_updates_and_history_summary">Combine Updates and History into a single Activity tab</string>
     <string name="label_activity">Activity</string>
+    <string name="action_restore_default_stores">Restore default stores</string>
+    <string name="browse_extension_stores_subtitle">Manage repositories &amp; add new stores</string>
 </resources>

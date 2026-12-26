@@ -12,16 +12,24 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,6 +78,7 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.components.KmkCircleIconButton
 import tachiyomi.presentation.core.components.KmkCircularProgressIndicator
+import tachiyomi.presentation.core.components.KmkInkButton
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -180,6 +189,74 @@ private fun ExtensionContent(
             }
         }
 
+        // KMK -->
+        item(key = "extension-stores-banner") {
+            val kmk = KmkTheme.colors
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .heightIn(min = 64.dp)
+                    .clip(KmkShapeTokens.Card)
+                    .background(kmk.card)
+                    .border(KmkTheme.accentBorderStroke(1.dp), KmkShapeTokens.Card)
+                    .clickable { navigator?.push(ExtensionStoresScreen()) }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(KmkShapeTokens.TileInner)
+                        .background(kmk.accentSoft),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Storefront,
+                        contentDescription = null,
+                        tint = kmk.accent,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = stringResource(MR.strings.action_addExtensionStore),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = kmk.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(KMR.strings.browse_extension_stores_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = kmk.textSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(kmk.accent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                        contentDescription = null,
+                        tint = kmk.onAccent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+        // KMK <--
+
         state.items.forEach { (header, items) ->
             item(
                 contentType = "header",
@@ -187,65 +264,35 @@ private fun ExtensionContent(
             ) {
                 when (header) {
                     is ExtensionUiModel.Header.Resource -> {
-                        val action: @Composable RowScope.() -> Unit =
-                            when (header.textRes) {
-                                MR.strings.ext_updates_pending -> {
-                                    {
-                                        // KMK -->
-                                        val kmk = KmkTheme.colors
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(KmkShapeTokens.Pill)
-                                                .background(kmk.accent)
-                                                .clickable { onClickUpdateAll() }
-                                                .padding(horizontal = 14.dp, vertical = 7.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Text(
-                                                text = stringResource(MR.strings.ext_update_all),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = kmk.onAccent,
-                                            )
-                                        }
-                                        // KMK <--
-                                    }
-                                }
-                                // KMK -->
-                                KMR.strings.extensions_page_more -> {
-                                    {
-                                        val kmk = KmkTheme.colors
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(KmkShapeTokens.Pill)
-                                                .background(kmk.inkPill)
-                                                .clickable { navigator?.push(ExtensionStoresScreen()) }
-                                                .padding(horizontal = 14.dp, vertical = 7.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Text(
-                                                text = stringResource(MR.strings.action_addExtensionStore),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.Bold,
-                                                color = kmk.onInkPill,
-                                            )
-                                        }
-                                    }
-                                }
-                                // KMK <--
-                                else -> {
-                                    {}
-                                }
-                            }
+                        // KMK -->
                         ExtensionHeader(
                             textRes = header.textRes,
                             modifier = Modifier
-                                // KMK -->
                                 .padding(end = MaterialTheme.padding.small)
-                                // KMK <--
                                 .animateItemFastScroll(),
-                            action = action,
                         )
+                        if (header.textRes == MR.strings.ext_updates_pending && items.isNotEmpty()) {
+                            KmkInkButton(
+                                onClick = onClickUpdateAll,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                                    .height(48.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.SystemUpdateAlt,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "${stringResource(MR.strings.ext_update_all)} (${items.size})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                        // KMK <--
                     }
                     is ExtensionUiModel.Header.Text -> {
                         ExtensionHeader(
@@ -515,19 +562,19 @@ private fun ExtensionItemActions(
             !isIdle -> {
                 KmkCircleIconButton(
                     onClick = { onClickItemCancel(extension) },
-                    size = 34.dp,
+                    size = 40.dp,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Close,
                         contentDescription = stringResource(MR.strings.action_cancel),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
             installStep == InstallStep.Error -> {
                 KmkCircleIconButton(
                     onClick = { onClickItemAction(extension) },
-                    size = 34.dp,
+                    size = 40.dp,
                     containerColor = kmk.accentSoft,
                     contentColor = kmk.accent,
                     border = KmkTheme.accentBorderStroke(1.dp),
@@ -535,7 +582,7 @@ private fun ExtensionItemActions(
                     Icon(
                         imageVector = Icons.Outlined.Refresh,
                         contentDescription = stringResource(MR.strings.action_retry),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
@@ -544,43 +591,64 @@ private fun ExtensionItemActions(
                     is Extension.Installed -> {
                         KmkCircleIconButton(
                             onClick = { onClickItemSecondaryAction(extension) },
-                            size = 34.dp,
+                            size = 40.dp,
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Settings,
                                 contentDescription = stringResource(MR.strings.action_settings),
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(18.dp),
                             )
                         }
 
                         if (extension.hasUpdate) {
-                            KmkCircleIconButton(
-                                onClick = { onClickItemAction(extension) },
-                                size = 34.dp,
-                                containerColor = kmk.accent,
-                                contentColor = kmk.onAccent,
-                                border = KmkTheme.accentBorderStroke(1.dp),
+                            Row(
+                                modifier = Modifier
+                                    .height(38.dp)
+                                    .clip(KmkShapeTokens.Pill)
+                                    .background(kmk.accent)
+                                    .clickable { onClickItemAction(extension) }
+                                    .padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.GetApp,
-                                    contentDescription = stringResource(MR.strings.ext_update),
+                                    contentDescription = null,
+                                    tint = kmk.onAccent,
                                     modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = stringResource(MR.strings.ext_update),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = kmk.onAccent,
                                 )
                             }
                         }
                     }
                     is Extension.Untrusted -> {
-                        KmkCircleIconButton(
-                            onClick = { onClickItemAction(extension) },
-                            size = 34.dp,
-                            containerColor = kmk.accentSoft,
-                            contentColor = kmk.accent,
-                            border = KmkTheme.accentBorderStroke(1.dp),
+                        Row(
+                            modifier = Modifier
+                                .height(38.dp)
+                                .clip(KmkShapeTokens.Pill)
+                                .background(kmk.accentSoft)
+                                .border(KmkTheme.accentBorderStroke(1.dp), KmkShapeTokens.Pill)
+                                .clickable { onClickItemAction(extension) }
+                                .padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.VerifiedUser,
-                                contentDescription = stringResource(MR.strings.ext_trust),
+                                contentDescription = null,
+                                tint = kmk.accent,
                                 modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(MR.strings.ext_trust),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = kmk.accent,
                             )
                         }
                     }
@@ -588,26 +656,37 @@ private fun ExtensionItemActions(
                         if (extension.sources.isNotEmpty()) {
                             KmkCircleIconButton(
                                 onClick = { onClickItemSecondaryAction(extension) },
-                                size = 34.dp,
+                                size = 40.dp,
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Public,
                                     contentDescription = stringResource(MR.strings.action_open_in_web_view),
-                                    modifier = Modifier.size(16.dp),
+                                    modifier = Modifier.size(18.dp),
                                 )
                             }
                         }
 
-                        KmkCircleIconButton(
-                            onClick = { onClickItemAction(extension) },
-                            size = 34.dp,
-                            containerColor = kmk.inkPill,
-                            contentColor = kmk.onInkPill,
+                        Row(
+                            modifier = Modifier
+                                .height(38.dp)
+                                .clip(KmkShapeTokens.Pill)
+                                .background(kmk.inkPill)
+                                .clickable { onClickItemAction(extension) }
+                                .padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.GetApp,
-                                contentDescription = stringResource(MR.strings.ext_install),
+                                contentDescription = null,
+                                tint = kmk.onInkPill,
                                 modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = stringResource(MR.strings.ext_install),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = kmk.onInkPill,
                             )
                         }
                     }

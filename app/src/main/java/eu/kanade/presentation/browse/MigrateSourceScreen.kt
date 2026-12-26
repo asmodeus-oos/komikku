@@ -61,6 +61,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.util.plus
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -132,7 +133,7 @@ private fun MigrateSourceList(
     }
 
     Column(
-        modifier = Modifier.padding(contentPadding),
+        modifier = Modifier.padding(top = contentPadding.calculateTopPadding()),
     ) {
         // KMK <--
         // KMK -->
@@ -140,7 +141,7 @@ private fun MigrateSourceList(
         Row(
             modifier = Modifier
                 .background(kmk.canvas)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -154,47 +155,48 @@ private fun MigrateSourceList(
 
             KmkCircleIconButton(
                 onClick = { filterObsoleteSource = !filterObsoleteSource },
-                size = 34.dp,
-                containerColor = if (filterObsoleteSource) MaterialTheme.colorScheme.errorContainer else kmk.well,
-                contentColor = if (filterObsoleteSource) MaterialTheme.colorScheme.onErrorContainer else kmk.textSecondary,
+                size = 40.dp,
+                containerColor = if (filterObsoleteSource) kmk.accentSoft else kmk.well,
+                contentColor = if (filterObsoleteSource) kmk.accent else kmk.textSecondary,
+                border = if (filterObsoleteSource) KmkTheme.accentBorderStroke(1.dp) else KmkTheme.borderStroke,
             ) {
                 Icon(
                     Icons.Outlined.NewReleases,
                     contentDescription = stringResource(MR.strings.ext_obsolete),
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(18.dp),
                 )
             }
             KmkCircleIconButton(
                 onClick = onToggleSortingMode,
-                size = 34.dp,
+                size = 40.dp,
             ) {
                 when (sortingMode) {
                     SetMigrateSorting.Mode.ALPHABETICAL -> Icon(
                         Icons.Outlined.SortByAlpha,
                         contentDescription = stringResource(MR.strings.action_sort_alpha),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                     SetMigrateSorting.Mode.TOTAL -> Icon(
                         Icons.Outlined.Numbers,
                         contentDescription = stringResource(MR.strings.action_sort_count),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
             KmkCircleIconButton(
                 onClick = onToggleSortingDirection,
-                size = 34.dp,
+                size = 40.dp,
             ) {
                 when (sortingDirection) {
                     SetMigrateSorting.Direction.ASCENDING -> Icon(
                         Icons.Outlined.ArrowUpward,
                         contentDescription = stringResource(MR.strings.action_asc),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                     SetMigrateSorting.Direction.DESCENDING -> Icon(
                         Icons.Outlined.ArrowDownward,
                         contentDescription = stringResource(MR.strings.action_desc),
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
@@ -208,7 +210,10 @@ private fun MigrateSourceList(
 
             FastScrollLazyColumn(
                 state = lazyListState,
-                contentPadding = PaddingValues(top = searchBoxHeight),
+                contentPadding = PaddingValues(
+                    top = searchBoxHeight,
+                    bottom = contentPadding.calculateBottomPadding(),
+                ),
                 // KMK <--
             ) {
                 items(

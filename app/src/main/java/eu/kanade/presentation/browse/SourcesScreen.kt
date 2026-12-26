@@ -64,6 +64,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 
@@ -97,15 +98,13 @@ fun SourcesScreen(
             modifier = Modifier.padding(contentPadding),
         )
         // KMK -->
-        else -> Box(
-            modifier = Modifier.padding(contentPadding),
-        ) {
+        else -> Box {
             val density = LocalDensity.current
             var searchBoxHeight by remember { mutableStateOf(SOURCE_SEARCH_BOX_HEIGHT) }
 
             FastScrollLazyColumn(
                 state = lazyListState,
-                contentPadding = PaddingValues(top = searchBoxHeight),
+                contentPadding = contentPadding + PaddingValues(top = searchBoxHeight),
                 // KMK <--
             ) {
                 state.items.forEach { model ->
@@ -156,7 +155,8 @@ fun SourcesScreen(
                 onChangeSearchQuery = onChangeSearchQuery,
                 placeholderText = stringResource(KMR.strings.action_search_for_source),
                 modifier = Modifier
-                    .background(KmkTheme.colors.canvas.copy(alpha = 0.92f))
+                    .padding(top = contentPadding.calculateTopPadding())
+                    .background(KmkTheme.colors.canvas.copy(alpha = 0.88f))
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .align(Alignment.TopCenter),
                 onGloballyPositioned = { layoutCoordinates ->
@@ -235,13 +235,13 @@ private fun SourceItem(
                             .background(kmk.accentSoft)
                             .border(KmkTheme.accentBorderStroke(1.dp), KmkShapeTokens.Pill)
                             .clickable { onClickItem(source, Listing.Latest) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 14.dp, vertical = 9.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = stringResource(MR.strings.latest),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
                             color = kmk.accent,
                         )
                     }
@@ -269,7 +269,7 @@ private fun SourcePinButton(
     val description = if (isPinned) MR.strings.action_unpin else MR.strings.action_pin
     KmkCircleIconButton(
         onClick = onClick,
-        size = 34.dp,
+        size = 40.dp,
         containerColor = if (isPinned) kmk.accentSoft else kmk.well,
         contentColor = if (isPinned) kmk.accent else kmk.textSecondary,
         border = if (isPinned) KmkTheme.accentBorderStroke(1.dp) else KmkTheme.borderStroke,
@@ -277,7 +277,7 @@ private fun SourcePinButton(
         Icon(
             imageVector = icon,
             contentDescription = stringResource(description),
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(18.dp),
         )
     }
     // KMK <--
