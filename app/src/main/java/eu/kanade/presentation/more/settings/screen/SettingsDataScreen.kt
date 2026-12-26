@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MultiChoiceSegmentedButtonRow
@@ -92,6 +90,8 @@ import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
@@ -484,7 +484,7 @@ object SettingsDataScreen : SearchableSettings {
         var authorSelected by remember { mutableStateOf(options.includeAuthor) }
         var artistSelected by remember { mutableStateOf(options.includeArtist) }
 
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(MR.strings.migration_dialog_what_to_include))
@@ -492,7 +492,7 @@ object SettingsDataScreen : SearchableSettings {
             text = {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
+                        KmkCheckbox(
                             checked = titleSelected,
                             onCheckedChange = { checked ->
                                 titleSelected = checked
@@ -506,7 +506,7 @@ object SettingsDataScreen : SearchableSettings {
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
+                        KmkCheckbox(
                             checked = authorSelected,
                             onCheckedChange = { authorSelected = it },
                             enabled = titleSelected,
@@ -515,7 +515,7 @@ object SettingsDataScreen : SearchableSettings {
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
+                        KmkCheckbox(
                             checked = artistSelected,
                             onCheckedChange = { artistSelected = it },
                             enabled = titleSelected,
@@ -701,7 +701,7 @@ object SettingsDataScreen : SearchableSettings {
         onConfirm: () -> Unit,
         onDismissRequest: () -> Unit,
     ) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(text = stringResource(SYMR.strings.pref_purge_confirmation_title)) },
             text = { Text(text = stringResource(SYMR.strings.pref_purge_confirmation_message)) },

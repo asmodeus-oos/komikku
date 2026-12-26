@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,7 +54,6 @@ import eu.kanade.tachiyomi.network.PREF_DOH_CLOUDFLARE
 import eu.kanade.tachiyomi.network.PREF_DOH_CONTROLD
 import eu.kanade.tachiyomi.network.PREF_DOH_DNSPOD
 import eu.kanade.tachiyomi.network.PREF_DOH_GOOGLE
-import eu.kanade.tachiyomi.network.PREF_DOH_MULLVAD
 import eu.kanade.tachiyomi.network.PREF_DOH_NJALLA
 import eu.kanade.tachiyomi.network.PREF_DOH_QUAD101
 import eu.kanade.tachiyomi.network.PREF_DOH_QUAD9
@@ -99,6 +97,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -318,7 +317,6 @@ object SettingsAdvancedScreen : SearchableSettings {
                         PREF_DOH_DNSPOD to "DNSPod",
                         PREF_DOH_360 to "360",
                         PREF_DOH_QUAD101 to "Quad 101",
-                        PREF_DOH_MULLVAD to "Mullvad",
                         PREF_DOH_CONTROLD to "Control D",
                         PREF_DOH_NJALLA to "Njalla",
                         PREF_DOH_SHECAN to "Shecan",
@@ -493,7 +491,7 @@ object SettingsAdvancedScreen : SearchableSettings {
 
         if (shizukuMissing) {
             val dismiss = { shizukuMissing = false }
-            AlertDialog(
+            KmkAlertDialog(
                 onDismissRequest = dismiss,
                 title = { Text(text = stringResource(MR.strings.ext_installer_shizuku)) },
                 text = { Text(text = stringResource(MR.strings.ext_installer_shizuku_unavailable_dialog)) },
@@ -567,7 +565,7 @@ object SettingsAdvancedScreen : SearchableSettings {
         val selection = remember {
             options.toMutableStateList()
         }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(text = stringResource(SYMR.strings.clean_up_downloaded_chapters)) },
             text = {
@@ -818,7 +816,7 @@ object SettingsAdvancedScreen : SearchableSettings {
 
                     if (enableEncryptDatabase) {
                         val dismiss = { enableEncryptDatabase = false }
-                        AlertDialog(
+                        KmkAlertDialog(
                             onDismissRequest = dismiss,
                             title = { Text(text = stringResource(SYMR.strings.encrypt_database)) },
                             text = {

@@ -9,6 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.sectionOverline
+// KMK <--
 
 @Composable
 fun PreferenceGroupHeader(title: String) {
@@ -16,13 +19,16 @@ fun PreferenceGroupHeader(title: String) {
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp, top = 14.dp),
+            // KMK -->
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 6.dp),
+        // KMK <--
     ) {
         Text(
-            text = title,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-            style = MaterialTheme.typography.bodyMedium,
+            // KMK -->
+            text = title.uppercase(),
+            color = KmkTheme.colors.textSecondary,
+            style = MaterialTheme.typography.sectionOverline,
+            // KMK <--
         )
     }
 }

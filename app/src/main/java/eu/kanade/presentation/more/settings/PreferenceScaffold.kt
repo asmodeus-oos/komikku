@@ -6,6 +6,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun PreferenceScaffold(
@@ -14,7 +15,9 @@ fun PreferenceScaffold(
     onBackPressed: (() -> Unit)? = null,
     itemsProvider: @Composable () -> List<Preference>,
 ) {
+    // KMK -->
     Scaffold(
+        containerColor = KmkTheme.colors.canvas,
         topBar = {
             AppBar(
                 title = stringResource(titleRes),
@@ -30,4 +33,5 @@ fun PreferenceScaffold(
             )
         },
     )
+    // KMK <--
 }

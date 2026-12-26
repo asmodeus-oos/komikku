@@ -3,8 +3,9 @@ package eu.kanade.presentation.more.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +15,9 @@ import androidx.compose.ui.util.fastForEachIndexed
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import kotlinx.coroutines.delay
+import tachiyomi.presentation.core.components.KmkCard
+import tachiyomi.presentation.core.components.KmkHairlineDivider
+import tachiyomi.presentation.core.components.KmkSurfaceContainer
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
 
@@ -48,7 +52,8 @@ fun PreferenceScreen(
     ) {
         items.fastForEachIndexed { i, preference ->
             when (preference) {
-                // Create Preference Group
+                // KMK -->
+                // Grouped bento studio card wrapping all items of a PreferenceGroup (pins #14 & #15)
                 is Preference.PreferenceGroup -> {
                     if (!preference.enabled) return@fastForEachIndexed
 
@@ -57,41 +62,65 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(title = preference.title)
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                    item {
+                        KmkSurfaceContainer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                        ) {
+                            preference.preferenceItems.fastForEachIndexed { idx, groupItem ->
+                                if (idx > 0) {
+                                    KmkHairlineDivider(horizontalInset = 16.dp)
+                                }
+                                PreferenceItem(
+                                    item = groupItem,
+                                    highlightKey = highlightKey,
+                                )
+                            }
+                        }
                     }
                     item {
                         if (i < items.lastIndex) {
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
                     }
                 }
 
-                // Create Preference Item
+                // Standalone Preference Item framed in a solid KmkCard
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                    KmkCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    ) {
+                        PreferenceItem(
+                            item = preference,
+                            highlightKey = highlightKey,
+                        )
+                    }
                 }
+                // KMK <--
             }
         }
     }
 }
 
 private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
-    return flatMap {
-        if (it is Preference.PreferenceGroup) {
-            buildList<String?> {
-                add(null) // Header
-                addAll(it.preferenceItems.map { groupItem -> groupItem.title })
-                add(null) // Spacer
+    // KMK -->
+    // Each PreferenceGroup emits 3 LazyColumn items: header, bento card container, trailing spacer
+    var lazyIndex = 0
+    items@ for (pref in this) {
+        if (pref is Preference.PreferenceGroup) {
+            if (!pref.enabled) continue@items
+            if (pref.preferenceItems.any { it.title == highlightKey }) {
+                return lazyIndex + 1
             }
+            lazyIndex += 3
         } else {
-            listOf(it.title)
+            if (pref.title == highlightKey) return lazyIndex
+            lazyIndex += 1
         }
-    }.indexOfFirst { it == highlightKey }
+    }
+    return -1
+    // KMK <--
 }

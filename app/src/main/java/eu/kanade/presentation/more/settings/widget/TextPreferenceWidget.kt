@@ -1,7 +1,7 @@
 package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Preview
 import androidx.compose.material3.Icon
@@ -18,8 +18,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
-import tachiyomi.presentation.core.util.secondaryItemAlpha
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun TextPreferenceWidget(
@@ -29,33 +30,29 @@ fun TextPreferenceWidget(
     // KMK -->
     /** Can be either [ImageVector] or [Painter] */
     icon: Any? = null,
+    iconTint: Color = KmkTheme.colors.textPrimary,
     // KMK <--
-    iconTint: Color = MaterialTheme.colorScheme.primary,
     widget: @Composable (() -> Unit)? = null,
     onPreferenceClick: (() -> Unit)? = null,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     BasePreferenceWidget(
         modifier = modifier,
         title = title,
         subcomponent = if (!subtitle.isNullOrBlank()) {
             {
-                // SY -->
                 if (subtitle is AnnotatedString) {
                     Text(
                         text = subtitle,
-                        modifier = Modifier
-                            .padding(horizontal = PrefsHorizontalPadding)
-                            .secondaryItemAlpha(),
+                        color = kmk.textSecondary,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 10,
                     )
                 } else {
-                    // SY <--
                     Text(
                         text = subtitle.toString(),
-                        modifier = Modifier
-                            .padding(horizontal = PrefsHorizontalPadding)
-                            .secondaryItemAlpha(),
+                        color = kmk.textSecondary,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 10,
                     )
@@ -64,26 +61,30 @@ fun TextPreferenceWidget(
         } else {
             null
         },
-        icon = {
-            if (icon != null && icon is ImageVector) {
-                Icon(
-                    imageVector = icon,
-                    tint = iconTint,
-                    contentDescription = null,
-                )
-                // KMK -->
-            } else if (icon != null && icon is Painter) {
-                Icon(
-                    painter = icon,
-                    tint = iconTint,
-                    contentDescription = null,
-                )
-                // KMK <--
+        icon = if (icon is ImageVector || icon is Painter) {
+            {
+                when (icon) {
+                    is ImageVector -> Icon(
+                        imageVector = icon,
+                        tint = iconTint,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    is Painter -> Icon(
+                        painter = icon,
+                        tint = iconTint,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
+        } else {
+            null
         },
         onClick = onPreferenceClick,
         widget = widget,
     )
+    // KMK <--
 }
 
 @PreviewLightDark
@@ -103,19 +104,16 @@ private fun TextPreferenceWidgetPreview() {
                     subtitle = "Text preference summary",
                     onPreferenceClick = {},
                 )
-                // SY -->
                 TextPreferenceWidget(
                     title = "Text preference",
                     subtitle = buildAnnotatedString {
                         append("Text preference ")
-
                         withStyle(SpanStyle(Color.Red)) {
                             append("summary")
                         }
                     },
                     onPreferenceClick = {},
                 )
-                // SY <--
             }
         }
     }

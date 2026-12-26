@@ -11,10 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +49,9 @@ import tachiyomi.domain.source.interactor.GetSourcesWithNonLibraryManga
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.model.SourceWithCount
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCheckbox
+import tachiyomi.presentation.core.components.KmkSwitch
 import tachiyomi.presentation.core.components.LazyColumnWithAction
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -77,7 +77,7 @@ class ClearDatabaseScreen : Screen() {
             is ClearDatabaseScreenModel.State.Ready -> {
                 if (s.showConfirmation) {
                     var keepReadManga by remember { mutableStateOf(true) }
-                    AlertDialog(
+                    KmkAlertDialog(
                         title = {
                             Text(text = stringResource(MR.strings.are_you_sure))
                         },
@@ -95,7 +95,7 @@ class ClearDatabaseScreen : Screen() {
                                         text = stringResource(MR.strings.clear_db_exclude_read),
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Switch(
+                                    KmkSwitch(
                                         checked = keepReadManga,
                                         onCheckedChange = { keepReadManga = it },
                                     )
@@ -213,7 +213,7 @@ class ClearDatabaseScreen : Screen() {
                 )
                 Text(text = stringResource(MR.strings.clear_database_source_item_count, count))
             }
-            Checkbox(
+            KmkCheckbox(
                 checked = isSelected,
                 onCheckedChange = { onClickSelect() },
             )

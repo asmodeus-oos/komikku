@@ -3,19 +3,21 @@ package eu.kanade.presentation.more.settings.screen.about
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -50,13 +52,17 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
-import tachiyomi.presentation.core.components.LinkIcon
+import tachiyomi.presentation.core.components.KmkCircleIconButton
+import tachiyomi.presentation.core.components.KmkCircularProgressIndicator
+import tachiyomi.presentation.core.components.KmkHairlineDivider
+import tachiyomi.presentation.core.components.KmkSurfaceContainer
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.CustomIcons
 import tachiyomi.presentation.core.icons.Discord
 import tachiyomi.presentation.core.icons.Github
+import tachiyomi.presentation.core.theme.KmkTheme
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.Instant
@@ -73,13 +79,14 @@ class AboutScreen : Screen() {
         val handleBack = LocalBackPress.current
         val navigator = LocalNavigator.currentOrThrow
         var isCheckingUpdates by remember { mutableStateOf(false) }
+        val kmk = KmkTheme.colors
 
         // KMK -->
         var isCheckingWhatsNew by remember { mutableStateOf(false) }
         var isCheckingWhatsComing by remember { mutableStateOf(false) }
-        // KMK <--
 
         Scaffold(
+            containerColor = kmk.canvas,
             topBar = { scrollBehavior ->
                 AppBar(
                     title = stringResource(MR.strings.pref_category_about),
@@ -89,207 +96,201 @@ class AboutScreen : Screen() {
             },
         ) { contentPadding ->
             ScrollbarLazyColumn(
-                contentPadding = contentPadding,
+                contentPadding = PaddingValues(
+                    top = contentPadding.calculateTopPadding(),
+                    bottom = contentPadding.calculateBottomPadding() + 24.dp,
+                ),
             ) {
                 item {
                     LogoHeader()
                 }
 
                 item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.version),
-                        subtitle = getVersionName(withBuildDate = true),
-                        onPreferenceClick = {
-                            val deviceInfo = CrashLogUtil(context).getDebugInfo()
-                            context.copyToClipboard("Debug information", deviceInfo)
-                        },
-                    )
-                }
-
-                if (updaterEnabled) {
-                    item {
+                    KmkSurfaceContainer(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
                         TextPreferenceWidget(
-                            title = stringResource(MR.strings.check_for_updates),
-                            widget = {
-                                AnimatedVisibility(visible = isCheckingUpdates) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(28.dp),
-                                        strokeWidth = 3.dp,
-                                    )
-                                }
-                            },
+                            title = stringResource(MR.strings.version),
+                            subtitle = getVersionName(withBuildDate = true),
                             onPreferenceClick = {
-                                if (!isCheckingUpdates) {
-                                    scope.launch {
-                                        isCheckingUpdates = true
-
-                                        checkVersion(
-                                            context = context,
-                                            onAvailableUpdate = { result ->
-                                                val updateScreen = NewUpdateScreen(
-                                                    versionName = result.release.version,
-                                                    changelogInfo = result.release.info,
-                                                    releaseLink = result.release.releaseLink,
-                                                    downloadLink = result.release.downloadLink,
-                                                )
-                                                navigator.push(updateScreen)
-                                            },
-                                            onFinish = {
-                                                isCheckingUpdates = false
-                                            },
-                                        )
-                                    }
-                                }
+                                val deviceInfo = CrashLogUtil(context).getDebugInfo()
+                                context.copyToClipboard("Debug information", deviceInfo)
                             },
                         )
-                    }
-                }
 
-                // KMK -->
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.whats_new),
-                        widget = {
-                            AnimatedVisibility(visible = isCheckingWhatsNew) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(28.dp),
-                                    strokeWidth = 3.dp,
-                                )
-                            }
-                        },
-                        onPreferenceClick = {
-                            if (!isCheckingWhatsNew) {
-                                scope.launch {
-                                    isCheckingWhatsNew = true
-
-                                    getReleaseNotes(
-                                        context = context,
-                                        onAvailableUpdate = { result ->
-                                            val whatsNewScreen = WhatsNewScreen(
-                                                currentVersion = BuildConfig.VERSION_NAME,
-                                                versionName = result.release.version,
-                                                changelogInfo = result.release.info,
-                                                releaseLink = result.release.releaseLink,
+                        if (updaterEnabled) {
+                            KmkHairlineDivider(horizontalInset = 16.dp)
+                            TextPreferenceWidget(
+                                title = stringResource(MR.strings.check_for_updates),
+                                widget = {
+                                    AnimatedVisibility(visible = isCheckingUpdates) {
+                                        KmkCircularProgressIndicator(size = 22.dp)
+                                    }
+                                },
+                                onPreferenceClick = {
+                                    if (!isCheckingUpdates) {
+                                        scope.launch {
+                                            isCheckingUpdates = true
+                                            checkVersion(
+                                                context = context,
+                                                onAvailableUpdate = { result ->
+                                                    val updateScreen = NewUpdateScreen(
+                                                        versionName = result.release.version,
+                                                        changelogInfo = result.release.info,
+                                                        releaseLink = result.release.releaseLink,
+                                                        downloadLink = result.release.downloadLink,
+                                                    )
+                                                    navigator.push(updateScreen)
+                                                },
+                                                onFinish = {
+                                                    isCheckingUpdates = false
+                                                },
                                             )
-                                            navigator.push(whatsNewScreen)
-                                        },
-                                        onFinish = {
-                                            isCheckingWhatsNew = false
-                                        },
-                                    )
-                                }
-                            }
-                        },
-                    )
-                }
+                                        }
+                                    }
+                                },
+                            )
+                        }
 
-                if (isReleaseBuildType || isDebugBuildType) {
-                    item {
+                        KmkHairlineDivider(horizontalInset = 16.dp)
                         TextPreferenceWidget(
-                            title = stringResource(KMR.strings.whats_coming),
+                            title = stringResource(MR.strings.whats_new),
                             widget = {
-                                AnimatedVisibility(visible = isCheckingWhatsComing) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(28.dp),
-                                        strokeWidth = 3.dp,
-                                    )
+                                AnimatedVisibility(visible = isCheckingWhatsNew) {
+                                    KmkCircularProgressIndicator(size = 22.dp)
                                 }
                             },
                             onPreferenceClick = {
-                                if (!isCheckingWhatsComing) {
+                                if (!isCheckingWhatsNew) {
                                     scope.launch {
-                                        isCheckingWhatsComing = true
-
-                                        checkVersion(
+                                        isCheckingWhatsNew = true
+                                        getReleaseNotes(
                                             context = context,
                                             onAvailableUpdate = { result ->
-                                                val updateScreen = ComingUpdatesScreen(
+                                                val whatsNewScreen = WhatsNewScreen(
+                                                    currentVersion = BuildConfig.VERSION_NAME,
                                                     versionName = result.release.version,
                                                     changelogInfo = result.release.info,
                                                     releaseLink = result.release.releaseLink,
-                                                    downloadLink = result.release.downloadLink,
                                                 )
-                                                navigator.push(updateScreen)
+                                                navigator.push(whatsNewScreen)
                                             },
                                             onFinish = {
-                                                isCheckingWhatsComing = false
+                                                isCheckingWhatsNew = false
                                             },
-                                            peekIntoPreview = true,
                                         )
                                     }
                                 }
                             },
                         )
+
+                        if (isReleaseBuildType || isDebugBuildType) {
+                            KmkHairlineDivider(horizontalInset = 16.dp)
+                            TextPreferenceWidget(
+                                title = stringResource(KMR.strings.whats_coming),
+                                widget = {
+                                    AnimatedVisibility(visible = isCheckingWhatsComing) {
+                                        KmkCircularProgressIndicator(size = 22.dp)
+                                    }
+                                },
+                                onPreferenceClick = {
+                                    if (!isCheckingWhatsComing) {
+                                        scope.launch {
+                                            isCheckingWhatsComing = true
+                                            checkVersion(
+                                                context = context,
+                                                onAvailableUpdate = { result ->
+                                                    val updateScreen = ComingUpdatesScreen(
+                                                        versionName = result.release.version,
+                                                        changelogInfo = result.release.info,
+                                                        releaseLink = result.release.releaseLink,
+                                                        downloadLink = result.release.downloadLink,
+                                                    )
+                                                    navigator.push(updateScreen)
+                                                },
+                                                onFinish = {
+                                                    isCheckingWhatsComing = false
+                                                },
+                                                peekIntoPreview = true,
+                                            )
+                                        }
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
-                // KMK <--
 
                 item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.help_translate),
-                        onPreferenceClick = {
-                            uriHandler.openUri(
-                                "https://hosted.weblate.org/engage/komikku-app/",
-                            )
-                        },
-                    )
-                }
-
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.licenses),
-                        onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
-                    )
-                }
-
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.privacy_policy),
-                        onPreferenceClick = { uriHandler.openUri("https://komikku-app.github.io/privacy/") },
-                    )
+                    KmkSurfaceContainer(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.help_translate),
+                            onPreferenceClick = {
+                                uriHandler.openUri("https://hosted.weblate.org/engage/komikku-app/")
+                            },
+                        )
+                        KmkHairlineDivider(horizontalInset = 16.dp)
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.licenses),
+                            onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
+                        )
+                        KmkHairlineDivider(horizontalInset = 16.dp)
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.privacy_policy),
+                            onPreferenceClick = { uriHandler.openUri("https://komikku-app.github.io/privacy/") },
+                        )
+                    }
                 }
 
                 item {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.Center,
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        LinkIcon(
-                            label = stringResource(MR.strings.website),
-                            icon = Icons.Outlined.Public,
-                            url = "https://komikku-app.github.io",
-                        )
-                        LinkIcon(
-                            label = "Discord",
-                            icon = CustomIcons.Discord,
-                            url = "https://discord.gg/85jB7V5AJR",
-                        )
-                        // LinkIcon(
-                        //     label = "X",
-                        //     icon = CustomIcons.X,
-                        //     url = "https://x.com/mihonapp",
-                        // )
-                        // LinkIcon(
-                        //     label = "Facebook",
-                        //     icon = CustomIcons.Facebook,
-                        //     url = "https://facebook.com/mihonapp",
-                        // )
-                        // LinkIcon(
-                        //     label = "Reddit",
-                        //     icon = CustomIcons.Reddit,
-                        //     url = "https://www.reddit.com/r/mihonapp",
-                        // )
-                        LinkIcon(
-                            label = "GitHub",
-                            icon = CustomIcons.Github,
-                            url = "https://github.com/komikku-app",
-                        )
+                        KmkCircleIconButton(
+                            onClick = { uriHandler.openUri("https://komikku-app.github.io") },
+                            size = 46.dp,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Public,
+                                contentDescription = stringResource(MR.strings.website),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        KmkCircleIconButton(
+                            onClick = { uriHandler.openUri("https://discord.gg/85jB7V5AJR") },
+                            size = 46.dp,
+                        ) {
+                            Icon(
+                                imageVector = CustomIcons.Discord,
+                                contentDescription = "Discord",
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        KmkCircleIconButton(
+                            onClick = { uriHandler.openUri("https://github.com/komikku-app") },
+                            size = 46.dp,
+                        ) {
+                            Icon(
+                                imageVector = CustomIcons.Github,
+                                contentDescription = "GitHub",
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
             }
         }
+        // KMK <--
     }
 
     /**
@@ -344,13 +345,9 @@ class AboutScreen : Screen() {
                         is GetApplicationRelease.Result.NewUpdate -> {
                             onAvailableUpdate(result)
                         }
-
-                        // No usable release at or below the installed version (it is older than every fetched
-                        // release, or the fetched releases have no APK for this build)
                         is GetApplicationRelease.Result.NoNewUpdate -> {
                             context.toast(KMR.strings.whats_new_not_found)
                         }
-
                         else -> {}
                     }
                 } catch (e: Exception) {

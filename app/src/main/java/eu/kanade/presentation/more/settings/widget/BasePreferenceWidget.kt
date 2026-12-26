@@ -8,6 +8,7 @@ import androidx.compose.animation.core.repeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,6 +34,9 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.more.settings.LocalPreferenceHighlighted
 import eu.kanade.presentation.more.settings.LocalPreferenceMinHeight
 import kotlinx.coroutines.delay
+import tachiyomi.presentation.core.components.KmkIconWell
+import tachiyomi.presentation.core.theme.KmkShapeTokens
+import tachiyomi.presentation.core.theme.KmkTheme
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -45,44 +50,49 @@ internal fun BasePreferenceWidget(
 ) {
     val highlighted = LocalPreferenceHighlighted.current
     val minHeight = LocalPreferenceMinHeight.current
+    // KMK -->
     Row(
         modifier = modifier
             .highlightBackground(highlighted)
-            .sizeIn(minHeight = minHeight)
+            .fillMaxWidth()
+            .sizeIn(minHeight = maxOf(minHeight, 58.dp))
             .clickable(enabled = onClick != null, onClick = { onClick?.invoke() })
-            .fillMaxWidth(),
+            .padding(horizontal = PrefsHorizontalPadding, vertical = PrefsVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         if (icon != null) {
-            Box(
-                modifier = Modifier.padding(start = PrefsHorizontalPadding, end = 8.dp),
+            KmkIconWell(
+                size = 38.dp,
+                cornerRadius = 12.dp,
+                containerColor = KmkTheme.colors.well,
+                contentColor = KmkTheme.colors.textPrimary,
                 content = { icon() },
             )
         }
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = PrefsVerticalPadding),
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (!title.isNullOrBlank()) {
                 Text(
-                    modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
                     text = title,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = KmkTheme.colors.textPrimary,
                     fontSize = TitleFontSize,
                 )
             }
             subcomponent?.invoke(this)
         }
         if (widget != null) {
-            Box(
-                modifier = Modifier.padding(end = PrefsHorizontalPadding),
-                content = { widget() },
-            )
+            Box(contentAlignment = Alignment.Center) {
+                widget()
+            }
         }
     }
+    // KMK <--
 }
 
 @Composable
@@ -95,12 +105,10 @@ internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier {
             highlightFlag = false
         }
     }
+    // KMK -->
+    val kmk = KmkTheme.colors
     val highlight by animateColorAsState(
-        targetValue = if (highlightFlag) {
-            MaterialTheme.colorScheme.surfaceTint.copy(alpha = .12f)
-        } else {
-            Color.Transparent
-        },
+        targetValue = if (highlightFlag) kmk.accentSoft else Color.Transparent,
         animationSpec = if (highlightFlag) {
             repeatable(
                 iterations = 5,
@@ -116,10 +124,13 @@ internal fun Modifier.highlightBackground(highlighted: Boolean): Modifier {
         },
         label = "highlight",
     )
-    return this.background(color = highlight)
+    return this
+        .clip(KmkShapeTokens.Tile)
+        .background(color = highlight)
+    // KMK <--
 }
 
-internal val TrailingWidgetBuffer = 16.dp
+internal val TrailingWidgetBuffer = 12.dp
 internal val PrefsHorizontalPadding = 16.dp
-internal val PrefsVerticalPadding = 16.dp
-internal val TitleFontSize = 16.sp
+internal val PrefsVerticalPadding = 13.dp
+internal val TitleFontSize = 15.sp

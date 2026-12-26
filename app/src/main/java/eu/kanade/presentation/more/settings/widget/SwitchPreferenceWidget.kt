@@ -1,17 +1,16 @@
 package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Preview
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import tachiyomi.presentation.core.components.KmkSwitch
 
 @Composable
 fun SwitchPreferenceWidget(
@@ -31,11 +30,12 @@ fun SwitchPreferenceWidget(
         subtitle = subtitle,
         icon = icon,
         widget = {
-            Switch(
+            // KMK -->
+            KmkSwitch(
                 checked = checked,
                 onCheckedChange = null,
-                modifier = Modifier.padding(start = TrailingWidgetBuffer),
             )
+            // KMK <--
         },
         onPreferenceClick = { onCheckedChanged(!checked) },
     )
@@ -62,11 +62,6 @@ private fun SwitchPreferenceWidgetPreview() {
                 )
                 SwitchPreferenceWidget(
                     title = "Text preference no summary",
-                    checked = false,
-                    onCheckedChanged = {},
-                )
-                SwitchPreferenceWidget(
-                    title = "Another text preference no summary",
                     checked = false,
                     onCheckedChanged = {},
                 )

@@ -11,8 +11,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +54,8 @@ import mihon.core.archive.CbzCrypto
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCheckbox
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -269,7 +269,7 @@ object SettingsSecurityScreen : SearchableSettings {
             DayOption.entries.filter { it.day and initialSelection == it.day }
                 .toMutableStateList()
         }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(text = stringResource(SYMR.strings.biometric_lock_days)) },
             text = {
@@ -289,7 +289,7 @@ object SettingsSecurityScreen : SearchableSettings {
                                     .fillMaxWidth()
                                     .clickable { onSelectionChanged() },
                             ) {
-                                Checkbox(
+                                KmkCheckbox(
                                     checked = isSelected,
                                     onCheckedChange = { onSelectionChanged() },
                                 )
@@ -339,7 +339,7 @@ object SettingsSecurityScreen : SearchableSettings {
         val password = rememberTextFieldState()
         // KMK <--
         var passwordVisibility by remember { mutableStateOf(false) }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
 
             title = { Text(text = stringResource(title)) },

@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.settings.screen
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import kotlinx.coroutines.withContext
 import tachiyomi.core.common.util.lang.launchUI
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -48,7 +48,7 @@ fun ConfigureExhDialog(run: Boolean, onRunning: () -> Unit) {
     }
 
     if (warnDialogOpen) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = { warnDialogOpen = false },
             properties = DialogProperties(
                 dismissOnBackPress = false,
@@ -91,7 +91,7 @@ fun ConfigureExhDialog(run: Boolean, onRunning: () -> Unit) {
                 }
             }
         }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = {},
             properties = DialogProperties(
                 dismissOnBackPress = false,
@@ -107,7 +107,7 @@ fun ConfigureExhDialog(run: Boolean, onRunning: () -> Unit) {
         )
     }
     if (configureFailedDialogOpen != null) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = { configureFailedDialogOpen = null },
             confirmButton = {
                 TextButton(onClick = { configureFailedDialogOpen = null }) {

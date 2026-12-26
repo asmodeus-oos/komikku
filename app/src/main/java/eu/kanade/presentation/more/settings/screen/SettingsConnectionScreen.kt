@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -22,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -52,6 +50,11 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCircleIconButton
+import tachiyomi.presentation.core.components.KmkInkButton
+import tachiyomi.presentation.core.components.KmkTextField
+import tachiyomi.presentation.core.components.KmkTonalButton
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -120,7 +123,8 @@ object SettingsConnectionScreen : SearchableSettings {
         var processing by remember { mutableStateOf(false) }
         var inputError by remember { mutableStateOf(false) }
 
-        AlertDialog(
+        // KMK -->
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -131,7 +135,12 @@ object SettingsConnectionScreen : SearchableSettings {
                         ),
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = onDismissRequest) {
+                    KmkCircleIconButton(
+                        onClick = onDismissRequest,
+                        size = 34.dp,
+                        containerColor = tachiyomi.presentation.core.theme.KmkTheme.colors.well,
+                        border = null,
+                    ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = stringResource(MR.strings.action_close),
@@ -141,10 +150,10 @@ object SettingsConnectionScreen : SearchableSettings {
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
+                    KmkTextField(
                         modifier = Modifier.fillMaxWidth(),
                         state = username,
-                        label = { Text(text = stringResource(uNameStringRes)) },
+                        label = stringResource(uNameStringRes),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         lineLimits = TextFieldLineLimits.SingleLine,
                         isError = inputError && username.text.isEmpty(),
@@ -181,13 +190,13 @@ object SettingsConnectionScreen : SearchableSettings {
                 }
             },
             confirmButton = {
-                Button(
+                KmkInkButton(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !processing,
                     onClick = {
                         if (username.text.isEmpty() || password.text.isEmpty()) {
                             inputError = true
-                            return@Button
+                            return@KmkInkButton
                         }
                         scope.launchIO {
                             inputError = false
@@ -208,6 +217,7 @@ object SettingsConnectionScreen : SearchableSettings {
                 }
             },
         )
+        // KMK <--
     }
 
     @Suppress("SwallowedException", "TooGenericExceptionCaught")
@@ -238,7 +248,8 @@ internal fun ConnectionsLogoutDialog(
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
-    AlertDialog(
+    // KMK -->
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(
@@ -248,32 +259,30 @@ internal fun ConnectionsLogoutDialog(
             )
         },
         confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                OutlinedButton(
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                KmkTonalButton(
                     modifier = Modifier.weight(1f),
                     onClick = onDismissRequest,
                 ) {
                     Text(text = stringResource(MR.strings.action_cancel))
                 }
-                Button(
+                KmkInkButton(
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        // KMK -->
                         onConfirmation()
-                        // KMK <--
                         onDismissRequest()
                         context.toast(MR.strings.logout_success)
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError,
-                    ),
                 ) {
                     Text(text = stringResource(MR.strings.logout))
                 }
             }
         },
     )
+    // KMK <--
 }
 
 private data class LoginConnectionDialog(

@@ -1,18 +1,18 @@
 package eu.kanade.presentation.more.settings.widget
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,11 +21,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkDialog
+import tachiyomi.presentation.core.components.KmkHairlineDivider
+import tachiyomi.presentation.core.components.KmkRadioButton
+import tachiyomi.presentation.core.components.KmkTonalButton
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkShapeTokens
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun <T> ListPreferenceWidget(
@@ -46,37 +56,50 @@ fun <T> ListPreferenceWidget(
     )
 
     if (isDialogShown) {
-        AlertDialog(
+        // KMK -->
+        val entryList = remember(entries) { entries.entries.toList() }
+        KmkDialog(
             onDismissRequest = { isDialogShown = false },
             title = { Text(text = title) },
-            text = {
-                Box {
-                    val state = rememberLazyListState()
-                    ScrollbarLazyColumn(state = state) {
-                        entries.forEach { current ->
-                            val isSelected = value == current.key
-                            item {
-                                DialogRow(
-                                    label = current.value,
-                                    isSelected = isSelected,
-                                    onSelected = {
-                                        onValueChange(current.key!!)
-                                        isDialogShown = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                    if (state.canScrollBackward) HorizontalDivider(modifier = Modifier.align(Alignment.TopCenter))
-                    if (state.canScrollForward) HorizontalDivider(modifier = Modifier.align(Alignment.BottomCenter))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { isDialogShown = false }) {
+            buttons = {
+                KmkTonalButton(onClick = { isDialogShown = false }) {
                     Text(text = stringResource(MR.strings.action_cancel))
                 }
             },
-        )
+        ) {
+            Box {
+                val state = rememberLazyListState()
+                ScrollbarLazyColumn(
+                    state = state,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(items = entryList) { current ->
+                        val isSelected = value == current.key
+                        DialogRow(
+                            label = current.value,
+                            isSelected = isSelected,
+                            onSelected = {
+                                onValueChange(current.key!!)
+                                isDialogShown = false
+                            },
+                        )
+                    }
+                }
+                if (state.canScrollBackward) {
+                    KmkHairlineDivider(
+                        horizontalInset = 0.dp,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                    )
+                }
+                if (state.canScrollForward) {
+                    KmkHairlineDivider(
+                        horizontalInset = 0.dp,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
+            }
+        }
+        // KMK <--
     }
 }
 
@@ -86,25 +109,42 @@ private fun DialogRow(
     isSelected: Boolean,
     onSelected: () -> Unit,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(KmkShapeTokens.TileInner)
+            .background(if (isSelected) kmk.well else Color.Transparent)
+            .then(
+                if (isSelected) {
+                    Modifier.border(KmkTheme.borderStroke, KmkShapeTokens.TileInner)
+                } else {
+                    Modifier
+                },
+            )
             .selectable(
                 selected = isSelected,
+                role = Role.RadioButton,
                 onClick = { if (!isSelected) onSelected() },
             )
-            .fillMaxWidth()
-            .minimumInteractiveComponentSize(),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        RadioButton(
+        KmkRadioButton(
             selected = isSelected,
             onClick = null,
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge.merge(),
-            modifier = Modifier.padding(start = 24.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (isSelected) kmk.textPrimary else kmk.textSecondary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
+    // KMK <--
 }

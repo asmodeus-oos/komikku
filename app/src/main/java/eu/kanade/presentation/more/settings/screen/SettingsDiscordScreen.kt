@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +37,8 @@ import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkTextField
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -108,7 +108,7 @@ object SettingsDiscordScreen : SearchableSettings {
         var tempCustomMessage by rememberSaveable { mutableStateOf(customMessagePref.get()) }
 
         if (showCustomMessageDialog) {
-            AlertDialog(
+            KmkAlertDialog(
                 onDismissRequest = {
                     showCustomMessageDialog = false
                     tempCustomMessage = customMessagePref.get()
@@ -116,13 +116,16 @@ object SettingsDiscordScreen : SearchableSettings {
                 title = { Text(stringResource(KMR.strings.pref_discord_custom_message)) },
                 text = {
                     Column {
-                        OutlinedTextField(
+                        // KMK -->
+                        KmkTextField(
                             value = tempCustomMessage,
                             onValueChange = { tempCustomMessage = it },
-                            label = { Text(stringResource(KMR.strings.pref_discord_custom_message_summary)) },
+                            label = stringResource(KMR.strings.pref_discord_custom_message_summary),
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
+                            showClearButton = true,
                         )
+                        // KMK <--
                         TextButton(
                             onClick = {
                                 customMessagePref.delete()

@@ -19,13 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Error
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +69,10 @@ import tachiyomi.domain.manga.interactor.GetExhFavoriteMangaWithMetadata
 import tachiyomi.domain.manga.interactor.GetFlatMetadataById
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCheckbox
+import tachiyomi.presentation.core.components.KmkSwitch
+import tachiyomi.presentation.core.components.KmkTextField
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
@@ -327,7 +327,7 @@ object SettingsEhScreen : SearchableSettings {
             mutableStateOf(initialValue.toString())
         }
         val isValid = remember(value) { value.toIntOrNull().let { it != null && it in valueRange } }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             confirmButton = {
                 TextButton(
@@ -351,12 +351,13 @@ object SettingsEhScreen : SearchableSettings {
                         .fillMaxWidth()
                         .padding(4.dp),
                 ) {
-                    OutlinedTextField(
+                    // KMK -->
+                    KmkTextField(
                         value = value,
                         onValueChange = { value = it },
-                        maxLines = 1,
                         singleLine = true,
                         isError = !isValid,
+                        supportingText = if (!isValid) outsideRangeError else null,
                         modifier = Modifier.fillMaxWidth(),
                         trailingIcon = if (!isValid) {
                             { Icon(Icons.Outlined.Error, outsideRangeError) }
@@ -364,14 +365,7 @@ object SettingsEhScreen : SearchableSettings {
                             null
                         },
                     )
-                    if (!isValid) {
-                        Text(
-                            text = outsideRangeError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 16.dp),
-                        )
-                    }
+                    // KMK <--
                 }
             },
         )
@@ -532,7 +526,7 @@ object SettingsEhScreen : SearchableSettings {
         onStateChange: (LanguageDialogState.ColumnState) -> Unit,
     ) {
         if (columnState != LanguageDialogState.ColumnState.Unavailable) {
-            Checkbox(
+            KmkCheckbox(
                 checked = columnState == LanguageDialogState.ColumnState.Enabled,
                 onCheckedChange = {
                     if (it) {
@@ -577,7 +571,7 @@ object SettingsEhScreen : SearchableSettings {
         onValueChange: (String) -> Unit,
     ) {
         val state = remember(initialValue) { LanguageDialogState(initialValue) }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(stringResource(SYMR.strings.language_filtering)) },
             text = {
@@ -701,7 +695,7 @@ object SettingsEhScreen : SearchableSettings {
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(text = title)
-            Switch(checked = value, onCheckedChange = null)
+            KmkSwitch(checked = value, onCheckedChange = null)
         }
     }
 
@@ -712,7 +706,7 @@ object SettingsEhScreen : SearchableSettings {
         onValueChange: (String) -> Unit,
     ) {
         val state = remember(initialValue) { FrontPageCategoriesDialogState(initialValue) }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(stringResource(SYMR.strings.frong_page_categories)) },
             text = {
@@ -905,7 +899,7 @@ object SettingsEhScreen : SearchableSettings {
         onDismissRequest: () -> Unit,
         onStartReset: () -> Unit,
     ) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(SYMR.strings.favorites_sync_reset))
@@ -1062,7 +1056,7 @@ object SettingsEhScreen : SearchableSettings {
         onDismissRequest: () -> Unit,
         updateInfo: String,
     ) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(SYMR.strings.gallery_updater_statistics))

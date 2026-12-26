@@ -130,129 +130,120 @@ fun AppThemePreviewItem(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // KMK -->
+    val kmk = tachiyomi.presentation.core.theme.KmkTheme.colors
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(9f / 16f)
             .border(
-                width = 4.dp,
-                color = if (selected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    DividerDefaults.color
-                },
-                shape = RoundedCornerShape(17.dp),
+                width = if (selected) 2.5.dp else 1.dp,
+                color = if (selected) kmk.inkPill else kmk.borderStrong,
+                shape = RoundedCornerShape(18.dp),
             )
             .padding(4.dp)
-            .clip(RoundedCornerShape(13.dp))
-            .background(MaterialTheme.colorScheme.background)
+            .clip(RoundedCornerShape(14.dp))
+            .background(kmk.canvas)
             .clickable(onClick = onClick),
     ) {
-        // App Bar
+        // Mini App Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(40.dp)
-                .padding(8.dp),
+                .height(36.dp)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxHeight(0.8f)
-                    .weight(0.7f)
-                    .padding(end = 4.dp)
+                    .height(10.dp)
+                    .weight(0.65f)
                     .background(
-                        color = MaterialTheme.colorScheme.onSurface,
-                        shape = MaterialTheme.shapes.small,
+                        color = kmk.textPrimary,
+                        shape = RoundedCornerShape(999.dp),
                     ),
             )
 
             Box(
-                modifier = Modifier.weight(0.3f),
+                modifier = Modifier.weight(0.35f),
                 contentAlignment = Alignment.CenterEnd,
             ) {
                 if (selected) {
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = stringResource(MR.strings.selected),
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = kmk.accent,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
         }
 
-        // Cover
+        // Mini Cover Card
         Box(
             modifier = Modifier
-                .padding(start = 8.dp, top = 2.dp)
-                .background(
-                    color = DividerDefaults.color,
-                    shape = MaterialTheme.shapes.small,
-                )
-                .fillMaxWidth(0.5f)
-                .aspectRatio(MangaCover.Book.ratio),
+                .padding(start = 8.dp, top = 4.dp)
+                .fillMaxWidth(0.55f)
+                .aspectRatio(MangaCover.Book.ratio)
+                .clip(RoundedCornerShape(10.dp))
+                .background(kmk.well)
+                .border(1.dp, kmk.border, RoundedCornerShape(10.dp)),
         ) {
             Row(
                 modifier = Modifier
-                    .padding(4.dp)
-                    .size(width = 24.dp, height = 16.dp)
-                    .clip(RoundedCornerShape(5.dp)),
+                    .padding(5.dp)
+                    .size(width = 24.dp, height = 14.dp)
+                    .clip(RoundedCornerShape(8.dp)),
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(12.dp)
-                        .background(MaterialTheme.colorScheme.tertiary),
+                        .background(kmk.accent),
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(12.dp)
-                        .background(MaterialTheme.colorScheme.secondary),
+                        .background(kmk.inkPill),
                 )
             }
         }
 
-        // Bottom bar
+        // Mini Floating Capsule Dock
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
+                .weight(1f)
+                .padding(horizontal = 6.dp, vertical = 6.dp),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
+            Row(
+                modifier = Modifier
+                    .height(26.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(kmk.card)
+                    .border(1.dp, kmk.borderStrong, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Row(
+                Box(
                     modifier = Modifier
-                        .height(32.dp)
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(17.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.primary,
-                                shape = CircleShape,
-                            ),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .alpha(0.6f)
-                            .height(17.dp)
-                            .weight(1f)
-                            .background(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                shape = MaterialTheme.shapes.small,
-                            ),
-                    )
-                }
+                        .size(18.dp)
+                        .background(color = kmk.inkPill, shape = CircleShape),
+                )
+                Box(
+                    modifier = Modifier
+                        .height(8.dp)
+                        .weight(1f)
+                        .background(color = kmk.wellActive, shape = RoundedCornerShape(999.dp)),
+                )
             }
         }
     }
+    // KMK <--
 }
 
 @PreviewLightDark

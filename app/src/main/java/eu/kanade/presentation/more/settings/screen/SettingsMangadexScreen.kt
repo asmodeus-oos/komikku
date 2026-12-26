@@ -9,8 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PeopleAlt
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +45,8 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCheckbox
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -83,7 +83,7 @@ object SettingsMangadexScreen : SearchableSettings {
         onDismissRequest: () -> Unit,
         onLogoutRequest: () -> Unit,
     ) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(MR.strings.logout))
@@ -208,7 +208,7 @@ object SettingsMangadexScreen : SearchableSettings {
                 index == 0 || index == 5
             }.toMutableStateList()
         }
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             title = {
                 Text(text = stringResource(SYMR.strings.mangadex_sync_follows_to_library))
@@ -229,7 +229,7 @@ object SettingsMangadexScreen : SearchableSettings {
                                 },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(
+                            KmkCheckbox(
                                 checked = selection.getOrNull(index) ?: false,
                                 onCheckedChange = null,
                             )

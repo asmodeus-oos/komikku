@@ -2,29 +2,26 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -51,9 +47,14 @@ import eu.kanade.presentation.components.UpIcon
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.util.Screen
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkCircleIconButton
+import tachiyomi.presentation.core.components.KmkHairlineDivider
+import tachiyomi.presentation.core.components.KmkSurfaceContainer
+import tachiyomi.presentation.core.components.KmkTextField
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 
@@ -66,77 +67,61 @@ class SettingsSearchScreen : Screen() {
         val focusManager = LocalFocusManager.current
         val focusRequester = remember { FocusRequester() }
         val listState = rememberLazyListState()
+        val kmk = KmkTheme.colors
 
-        // Hide keyboard on change screen
         DisposableEffect(Unit) {
             onDispose {
                 softKeyboardController?.hide()
             }
         }
 
-        // Hide keyboard on outside text field is touched
         LaunchedEffect(listState.isScrollInProgress) {
             if (listState.isScrollInProgress) {
                 focusManager.clearFocus()
             }
         }
 
-        // Request text field focus on launch
         LaunchedEffect(focusRequester) {
             focusRequester.requestFocus()
         }
 
         val textFieldState = rememberTextFieldState()
+        // KMK -->
         Scaffold(
+            containerColor = kmk.canvas,
             topBar = {
-                Column {
-                    TopAppBar(
-                        navigationIcon = {
-                            val canPop = remember { navigator.canPop }
-                            if (canPop) {
-                                IconButton(onClick = navigator::pop) {
-                                    UpIcon()
-                                }
-                            }
-                        },
-                        title = {
-                            BasicTextField(
-                                state = textFieldState,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusRequester(focusRequester)
-                                    .runOnEnterKeyPressed(action = focusManager::clearFocus),
-                                textStyle = MaterialTheme.typography.bodyLarge
-                                    .copy(color = MaterialTheme.colorScheme.onSurface),
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                onKeyboardAction = { focusManager.clearFocus() },
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                decorator = {
-                                    if (textFieldState.text.isEmpty()) {
-                                        Text(
-                                            text = stringResource(MR.strings.action_search_settings),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                        )
-                                    }
-                                    it()
-                                },
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val canPop = remember { navigator.canPop }
+                    if (canPop) {
+                        KmkCircleIconButton(onClick = navigator::pop) {
+                            UpIcon()
+                        }
+                    }
+                    KmkTextField(
+                        state = textFieldState,
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(focusRequester)
+                            .runOnEnterKeyPressed(action = focusManager::clearFocus),
+                        placeholder = stringResource(MR.strings.action_search_settings),
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Search,
+                                contentDescription = null,
+                                tint = kmk.textSecondary,
                             )
                         },
-                        actions = {
-                            if (textFieldState.text.isNotEmpty()) {
-                                IconButton(onClick = { textFieldState.clearText() }) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Close,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        },
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        onKeyboardAction = { focusManager.clearFocus() },
                     )
-                    HorizontalDivider()
                 }
             },
         ) { contentPadding ->
@@ -149,6 +134,7 @@ class SettingsSearchScreen : Screen() {
                 navigator.replace(result.route)
             }
         }
+        // KMK <--
     }
 }
 
@@ -163,15 +149,14 @@ private fun SearchResult(
     if (searchKey.isEmpty()) return
 
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val kmk = KmkTheme.colors
 
     val index = getIndex()
     val result by produceState<List<SearchResultItem>?>(initialValue = null, searchKey) {
         value = index.asSequence()
             .flatMap { settingsData ->
                 settingsData.contents.asSequence()
-                    // Only search from enabled prefs and one with valid title
                     .filter { it.enabled && it.title.isNotBlank() }
-                    // Flatten items contained inside *enabled* PreferenceGroup
                     .flatMap { p ->
                         when (p) {
                             is Preference.PreferenceGroup -> {
@@ -186,15 +171,12 @@ private fun SearchResult(
                             is Preference.PreferenceItem<*, *> -> sequenceOf(null to p)
                         }
                     }
-                    // Don't show info preference
                     .filterNot { it.second is Preference.PreferenceItem.InfoPreference }
-                    // Filter by search query
                     .filter { (_, p) ->
                         val inTitle = p.title.contains(searchKey, true)
                         val inSummary = p.subtitle?.contains(searchKey, true) ?: false
                         inTitle || inSummary
                     }
-                    // Map result data
                     .map { (categoryTitle, p) ->
                         SearchResultItem(
                             route = settingsData.route,
@@ -208,53 +190,65 @@ private fun SearchResult(
                         )
                     }
             }
-            .take(10) // Just take top 10 result for quicker result
+            .take(15)
             .toList()
     }
 
     Crossfade(
         targetState = result,
         label = "results",
-    ) {
+    ) { items ->
         when {
-            it == null -> {}
-            it.isEmpty() -> {
+            items == null -> {}
+            items.isEmpty() -> {
                 EmptyScreen(stringResource(MR.strings.no_results_found))
             }
             else -> {
+                // KMK -->
                 LazyColumn(
                     modifier = modifier.fillMaxSize(),
                     state = listState,
-                    contentPadding = contentPadding,
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = contentPadding.calculateTopPadding() + 6.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 24.dp,
+                    ),
                 ) {
-                    items(
-                        items = it,
-                        key = { i -> "settings-search-${i.hashCode()}" },
-                    ) { item ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onItemClick(item) }
-                                .padding(horizontal = 24.dp, vertical = 14.dp),
-                        ) {
-                            Text(
-                                text = item.title,
-                                overflow = TextOverflow.Ellipsis,
-                                maxLines = 1,
-                                fontWeight = FontWeight.Normal,
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            Text(
-                                text = item.breadcrumbs,
-                                modifier = Modifier.paddingFromBaseline(top = 16.dp),
-                                maxLines = 1,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
+                    item(key = "results-card") {
+                        KmkSurfaceContainer(modifier = Modifier.fillMaxWidth()) {
+                            items.forEachIndexed { idx, item ->
+                                if (idx > 0) {
+                                    KmkHairlineDivider(horizontalInset = 16.dp)
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onItemClick(item) }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                                ) {
+                                    Text(
+                                        text = item.title,
+                                        overflow = TextOverflow.Ellipsis,
+                                        maxLines = 1,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = kmk.textPrimary,
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    Text(
+                                        text = item.breadcrumbs,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = kmk.textSecondary,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
+                // KMK <--
             }
         }
     }
@@ -263,9 +257,7 @@ private fun SearchResult(
 @Composable
 @NonRestartableComposable
 private fun getIndex() = settingScreens
-    // SY -->
     .filter(SearchableSettings::isEnabled)
-    // SY <--
     .map { screen ->
         SettingsData(
             title = stringResource(screen.getTitleRes()),
@@ -277,14 +269,10 @@ private fun getIndex() = settingScreens
 private fun getLocalizedBreadcrumb(path: String, node: String?, isLtr: Boolean): String {
     return if (node == null) {
         path
+    } else if (isLtr) {
+        "$path > $node"
     } else {
-        if (isLtr) {
-            // This locale reads left to right.
-            "$path > $node"
-        } else {
-            // This locale reads right to left.
-            "$node < $path"
-        }
+        "$node < $path"
     }
 }
 

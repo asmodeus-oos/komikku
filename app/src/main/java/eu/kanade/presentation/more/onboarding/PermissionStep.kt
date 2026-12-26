@@ -19,7 +19,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -41,7 +40,11 @@ import eu.kanade.tachiyomi.util.system.launchRequestPackageInstallsPermission
 import eu.kanade.tachiyomi.util.system.telemetryIncluded
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.KmkInkButton
+import tachiyomi.presentation.core.components.KmkSurfaceContainer
+import tachiyomi.presentation.core.components.KmkSwitch
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import uy.kohesive.injekt.injectLazy
@@ -228,28 +231,44 @@ internal class PermissionStep : OnboardingStep {
         modifier: Modifier = Modifier,
         onButtonClick: () -> Unit,
     ) {
-        ListItem(
-            modifier = modifier,
-            headlineContent = { Text(text = title) },
-            supportingContent = { Text(text = subtitle) },
-            trailingContent = {
-                OutlinedButton(
-                    enabled = !granted,
-                    onClick = onButtonClick,
-                ) {
+        // KMK -->
+        val kmk = KmkTheme.colors
+        KmkSurfaceContainer(
+            modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            color = kmk.card,
+        ) {
+            ListItem(
+                headlineContent = {
+                    Text(
+                        text = title,
+                        color = kmk.textPrimary,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = subtitle,
+                        color = kmk.textSecondary,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+                trailingContent = {
                     if (granted) {
                         Icon(
                             imageVector = Icons.Default.Check,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = kmk.accent,
                         )
                     } else {
-                        Text(stringResource(MR.strings.onboarding_permission_action_grant))
+                        KmkInkButton(onClick = onButtonClick) {
+                            Text(stringResource(MR.strings.onboarding_permission_action_grant))
+                        }
                     }
-                }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+                },
+                colors = ListItemDefaults.colors(containerColor = kmk.card),
+            )
+        }
+        // KMK <--
     }
 
     @Composable
@@ -260,17 +279,36 @@ internal class PermissionStep : OnboardingStep {
         modifier: Modifier = Modifier,
         onToggleChange: (Boolean) -> Unit,
     ) {
-        ListItem(
-            modifier = modifier,
-            headlineContent = { Text(text = title) },
-            supportingContent = { Text(text = subtitle) },
-            trailingContent = {
-                Switch(
-                    checked = granted,
-                    onCheckedChange = onToggleChange,
-                )
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+        // KMK -->
+        val kmk = KmkTheme.colors
+        KmkSurfaceContainer(
+            modifier = modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            color = kmk.card,
+        ) {
+            ListItem(
+                headlineContent = {
+                    Text(
+                        text = title,
+                        color = kmk.textPrimary,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        text = subtitle,
+                        color = kmk.textSecondary,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+                trailingContent = {
+                    KmkSwitch(
+                        checked = granted,
+                        onCheckedChange = onToggleChange,
+                    )
+                },
+                colors = ListItemDefaults.colors(containerColor = kmk.card),
+            )
+        }
+        // KMK <--
     }
 }

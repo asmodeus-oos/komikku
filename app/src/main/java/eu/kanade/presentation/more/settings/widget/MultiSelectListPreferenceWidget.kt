@@ -1,18 +1,21 @@
 package eu.kanade.presentation.more.settings.widget
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkDialog
+import tachiyomi.presentation.core.components.KmkInkButton
+import tachiyomi.presentation.core.components.KmkTonalButton
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -32,39 +35,21 @@ fun MultiSelectListPreferenceWidget(
     )
 
     if (isDialogShown) {
+        // KMK -->
         val selected = remember {
             preference.entries.keys
                 .filter { values.contains(it) }
                 .toMutableStateList()
         }
-        AlertDialog(
+        val entryList = remember(preference.entries) { preference.entries.entries.toList() }
+        KmkDialog(
             onDismissRequest = { isDialogShown = false },
             title = { Text(text = preference.title) },
-            text = {
-                LazyColumn {
-                    preference.entries.forEach { current ->
-                        item {
-                            val isSelected = selected.contains(current.key)
-                            LabeledCheckbox(
-                                label = current.value,
-                                checked = isSelected,
-                                onCheckedChange = {
-                                    if (it) {
-                                        selected.add(current.key)
-                                    } else {
-                                        selected.remove(current.key)
-                                    }
-                                },
-                            )
-                        }
-                    }
+            buttons = {
+                KmkTonalButton(onClick = { isDialogShown = false }) {
+                    Text(text = stringResource(MR.strings.action_cancel))
                 }
-            },
-            properties = DialogProperties(
-                usePlatformDefaultWidth = true,
-            ),
-            confirmButton = {
-                TextButton(
+                KmkInkButton(
                     onClick = {
                         onValuesChange(selected.toMutableSet())
                         isDialogShown = false
@@ -73,11 +58,26 @@ fun MultiSelectListPreferenceWidget(
                     Text(text = stringResource(MR.strings.action_ok))
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { isDialogShown = false }) {
-                    Text(text = stringResource(MR.strings.action_cancel))
+        ) {
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                items(items = entryList, key = { it.key }) { current ->
+                    val isSelected = selected.contains(current.key)
+                    LabeledCheckbox(
+                        label = current.value,
+                        checked = isSelected,
+                        onCheckedChange = {
+                            if (it) {
+                                selected.add(current.key)
+                            } else {
+                                selected.remove(current.key)
+                            }
+                        },
+                    )
                 }
-            },
-        )
+            }
+        }
+        // KMK <--
     }
 }
