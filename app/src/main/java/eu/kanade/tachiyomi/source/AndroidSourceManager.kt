@@ -123,12 +123,15 @@ class AndroidSourceManager(
                         // SY <--
                     }
 
+                    // KMK -->
+                    val rebuiltDelegated = mutableMapOf<Long, DelegatedSource>()
+                    // KMK <--
                     extensions.forEach { extension ->
                         extension.sources.mapNotNull {
                             // KMK -->
                             try {
                                 // KMK <--
-                                it.toInternalSource(/* KMK --> */isHentaiEnabled/* KMK <-- */)
+                                it.toInternalSource(/* KMK --> */isHentaiEnabled, rebuiltDelegated/* KMK <-- */)
                                 // KMK -->
                             } catch (e: Throwable) {
                                 // Delegating a source builds Komikku's version of it, which reads the extension (its
@@ -143,6 +146,11 @@ class AndroidSourceManager(
                             registerStubSource(StubSource.from(it))
                         }
                     }
+                    // KMK -->
+                    // Replace delegated sources in one step so uninstalled extensions are removed cleanly
+                    currentDelegatedSources.keys.retainAll(rebuiltDelegated.keys)
+                    currentDelegatedSources.putAll(rebuiltDelegated)
+                    // KMK <--
                     sourcesMapFlow.value = mutableMap
                     _isInitialized.value = true
                 }
@@ -161,6 +169,7 @@ class AndroidSourceManager(
     private fun Source.toInternalSource(
         // KMK -->
         isHentaiEnabled: Boolean,
+        delegatedOut: MutableMap<Long, DelegatedSource>,
         // KMK <--
     ): Source? {
         // EXH -->
@@ -177,14 +186,14 @@ class AndroidSourceManager(
                 delegate.newSourceClass.constructors.find { it.parameters.size == 2 }!!.call(this, context),
             )
 
-            currentDelegatedSources[enhancedSource.originalSource.id] = DelegatedSource(
+            // KMK -->
+            delegatedOut[enhancedSource.originalSource.id] = DelegatedSource(
                 enhancedSource.originalSource.name,
                 enhancedSource.originalSource.id,
-                // KMK -->
                 setOf(enhancedSource.originalSource.id),
-                // KMK <--
                 (enhancedSource.enhancedSource as DelegatedHttpSource)::class,
             )
+            // KMK <--
             enhancedSource
         } else {
             this

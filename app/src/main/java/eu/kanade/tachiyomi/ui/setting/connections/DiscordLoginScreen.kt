@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
+import exh.log.xLogE
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -88,10 +89,12 @@ class DiscordLoginScreen : Screen() {
             object : AccompanistWebViewClient() {
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     // Not handling it kills the app along with the page
-                    logcat(LogPriority.ERROR) {
+                    // KMK -->
+                    xLogE(
                         "Discord login WebView renderer gone: crashed=${detail.didCrash()}, " +
-                            "priority=${detail.rendererPriorityAtExit()}"
-                    }
+                            "priority=${detail.rendererPriorityAtExit()}",
+                    )
+                    // KMK <--
                     context.toast(MR.strings.information_webview_crashed, Toast.LENGTH_LONG)
                     navigator.pop()
                     return true

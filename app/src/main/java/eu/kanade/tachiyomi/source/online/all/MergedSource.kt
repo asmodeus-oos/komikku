@@ -13,6 +13,7 @@ import exh.source.MERGED_SOURCE_ID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -143,7 +144,9 @@ class MergedSource : HttpSource() {
                                         emptyList()
                                     }
                                 } catch (e: Exception) {
-                                    if (e is CancellationException) throw e
+                                    // KMK -->
+                                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                                    // KMK <--
                                     exception = e
                                     emptyList()
                                 }

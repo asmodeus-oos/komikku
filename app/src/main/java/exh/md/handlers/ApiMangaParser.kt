@@ -323,7 +323,16 @@ class ApiMangaParser(
                 }
             }
             .toSet()
-            .ifEmpty { setOf("No Group") }
+            // KMK -->
+            .ifEmpty {
+                val uploader = networkChapter.relationships
+                    .firstOrNull { it.type == "user" }
+                    ?.attributes
+                    ?.username
+                    ?.takeIf { it.isNotBlank() }
+                if (uploader != null) setOf("Uploaded by $uploader") else setOf("No Group")
+            }
+        // KMK <--
 
         val scanlator = MdUtil.getScanlatorString(scanlatorName)
             // KMK -->

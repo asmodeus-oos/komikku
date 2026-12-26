@@ -142,6 +142,10 @@ class MangaDexService(
                 addPathSegment("feed")
                 addQueryParameter("limit", "500")
                 addQueryParameter("includes[]", MdConstants.Types.scanlator)
+                // KMK -->
+                // Request uploader relationship so chapters without a scanlation group display their uploader (#2118)
+                addQueryParameter("includes[]", "user")
+                // KMK <--
                 addQueryParameter("order[volume]", "desc")
                 addQueryParameter("order[chapter]", "desc")
                 addQueryParameter("contentRating[]", "safe")

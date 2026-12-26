@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -142,6 +141,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -367,7 +367,7 @@ class ReaderActivity : BaseActivity() {
             val onDismissRequest = viewModel::closeDialog
             when (state.dialog) {
                 is ReaderViewModel.Dialog.Loading -> {
-                    AlertDialog(
+                    KmkAlertDialog(
                         onDismissRequest = {},
                         confirmButton = {},
                         text = {
@@ -479,7 +479,7 @@ class ReaderActivity : BaseActivity() {
                     )
                 }
 
-                ReaderViewModel.Dialog.AutoScrollHelp -> AlertDialog(
+                ReaderViewModel.Dialog.AutoScrollHelp -> KmkAlertDialog(
                     onDismissRequest = onDismissRequest,
                     confirmButton = {
                         TextButton(onClick = onDismissRequest) {
@@ -490,7 +490,7 @@ class ReaderActivity : BaseActivity() {
                     text = { Text(text = stringResource(SYMR.strings.eh_autoscroll_help_message)) },
                 )
 
-                ReaderViewModel.Dialog.BoostPageHelp -> AlertDialog(
+                ReaderViewModel.Dialog.BoostPageHelp -> KmkAlertDialog(
                     onDismissRequest = onDismissRequest,
                     confirmButton = {
                         TextButton(onClick = onDismissRequest) {
@@ -501,7 +501,7 @@ class ReaderActivity : BaseActivity() {
                     text = { Text(text = stringResource(SYMR.strings.eh_boost_page_help_message)) },
                 )
 
-                ReaderViewModel.Dialog.RetryAllHelp -> AlertDialog(
+                ReaderViewModel.Dialog.RetryAllHelp -> KmkAlertDialog(
                     onDismissRequest = onDismissRequest,
                     confirmButton = {
                         TextButton(onClick = onDismissRequest) {
@@ -989,18 +989,23 @@ class ReaderActivity : BaseActivity() {
         val defaultReaderType = manga?.defaultReaderType(
             manga.mangaType(sourceName = sourceManager.get(manga.source)?.name),
         )
-        if (
-            readerPreferences.useAutoWebtoon.get() &&
-            (manga?.readingMode?.toInt() ?: ReadingMode.DEFAULT.flagValue) == ReadingMode.DEFAULT.flagValue &&
-            defaultReaderType != null &&
-            defaultReaderType == ReadingMode.WEBTOON.flagValue
-        ) {
-            readingModeToast?.cancel()
-            readingModeToast = toast(SYMR.strings.eh_auto_webtoon_snack)
-        } else if (readerPreferences.showReadingMode.get()) {
-            // SY <--
-            showReadingModeToast(viewModel.getMangaReadingMode())
+        // KMK -->
+        // Respect showReadingMode for both auto-webtoon and regular reading mode toasts
+        if (readerPreferences.showReadingMode.get()) {
+            if (
+                readerPreferences.useAutoWebtoon.get() &&
+                (manga?.readingMode?.toInt() ?: ReadingMode.DEFAULT.flagValue) == ReadingMode.DEFAULT.flagValue &&
+                defaultReaderType != null &&
+                defaultReaderType == ReadingMode.WEBTOON.flagValue
+            ) {
+                readingModeToast?.cancel()
+                readingModeToast = toast(SYMR.strings.eh_auto_webtoon_snack)
+            } else {
+                // SY <--
+                showReadingModeToast(viewModel.getMangaReadingMode())
+            }
         }
+        // KMK <--
 
         loadingIndicator = ReaderProgressIndicator(
             context = this,

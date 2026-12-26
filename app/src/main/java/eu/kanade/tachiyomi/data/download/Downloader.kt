@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -263,7 +264,9 @@ class Downloader(
                 stop()
             }
         } catch (e: Throwable) {
-            if (e is CancellationException) throw e
+            // KMK -->
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            // KMK <--
             logcat(LogPriority.ERROR, e)
             notifier.onError(e.message)
             stop()
@@ -449,7 +452,9 @@ class Downloader(
 
             download.status = Download.State.DOWNLOADED
         } catch (error: Throwable) {
-            if (error is CancellationException) throw error
+            // KMK -->
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            // KMK <--
             // If the page list threw, it will resume here
             logcat(LogPriority.ERROR, error)
             download.status = Download.State.ERROR
@@ -498,7 +503,9 @@ class Downloader(
             page.progress = 100
             page.status = Page.State.Ready
         } catch (e: Throwable) {
-            if (e is CancellationException) throw e
+            // KMK -->
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            // KMK <--
             // Mark this page as error and allow to download the remaining
             page.progress = 0
             page.status = Page.State.Error(e)

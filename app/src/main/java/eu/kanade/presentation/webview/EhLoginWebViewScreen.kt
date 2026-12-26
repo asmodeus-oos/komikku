@@ -42,6 +42,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
+import exh.log.xLogE
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
@@ -49,6 +50,8 @@ import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
+// KMK <--
 
 @Composable
 fun EhLoginWebViewScreen(
@@ -116,10 +119,10 @@ fun EhLoginWebViewScreen(
                 // KMK -->
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     // Not handling it kills the app along with the page
-                    logcat(LogPriority.ERROR) {
+                    xLogE(
                         "E-Hentai login WebView renderer gone: crashed=${detail.didCrash()}, " +
-                            "priority=${detail.rendererPriorityAtExit()}"
-                    }
+                            "priority=${detail.rendererPriorityAtExit()}",
+                    )
                     view.context.toast(MR.strings.information_webview_crashed, Toast.LENGTH_LONG)
                     onUp()
                     return true
@@ -170,7 +173,10 @@ fun EhLoginWebViewScreen(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .background(Color(0xb5000000)),
+                        // KMK -->
+                        // 100% solid opaque backdrop (zero translucent hex overlay)
+                        .background(KmkTheme.colors.canvas),
+                    // KMK <--
                 ) {
                     Dialog(onDismissRequest = { showAdvancedOptions = false }) {
                         fun loadUrl(url: String) {

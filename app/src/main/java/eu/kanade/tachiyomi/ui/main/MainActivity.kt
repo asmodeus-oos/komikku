@@ -34,6 +34,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -273,6 +274,7 @@ class MainActivity : BaseActivity() {
             )
             val previewCurrentVersion = BuildConfig.COMMIT_COUNT.toInt()
             var isCheckingWhatsNew by remember { mutableStateOf(false) }
+            val whatsNewScope = rememberCoroutineScope()
 
             // Saved so the just-updated dialog survives recreation (didMigration is false then), and a
             // pending app update keeps waiting for it
@@ -441,9 +443,10 @@ class MainActivity : BaseActivity() {
                     onOpenWhatsNew = {
                         showChangelog = false
                         if (!isCheckingWhatsNew) {
-                            // Set before launching so a pending app update waits for the What's new screen
+                            // Set before launching so a pending app update waits for the What's new screen.
+                            // Use composition scope so lookup never pushes onto a stale activity navigator.
                             isCheckingWhatsNew = true
-                            scope.launch {
+                            whatsNewScope.launch {
                                 getReleaseNotes(
                                     context = context,
                                     onAvailableUpdate = { result ->

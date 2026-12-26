@@ -56,6 +56,7 @@ abstract class SearchScreenModel(
     // KMK -->
     // Numbers the searches, so a batch from one that a newer search replaced is never written into its items
     private var lastSearchId = 0
+    private var activeResultsChannel: Channel<Pair<Source, SearchItemResult>>? = null
     // KMK <--
 
     private val enabledLanguages = sourcePreferences.enabledLanguages.get()
@@ -198,7 +199,17 @@ abstract class SearchScreenModel(
 
         // Reuse previous results if possible
         if (sameQuery) {
-            val existingResults = state.value.items
+            // KMK -->
+            // Drain any results queued in the cancelled search's channel before rebuilding the item map
+            val drained = mutableMapOf<Source, SearchItemResult>()
+            activeResultsChannel?.let { channel ->
+                while (true) {
+                    val item = channel.tryReceive().getOrNull() ?: break
+                    drained[item.first] = item.second
+                }
+            }
+            val existingResults = state.value.items + drained
+            // KMK <--
             updateItems(
                 sources
                     .associateWith { existingResults[it] ?: SearchItemResult.Loading }
@@ -208,6 +219,9 @@ abstract class SearchScreenModel(
                 // KMK <--
             )
         } else {
+            // KMK -->
+            activeResultsChannel = null
+            // KMK <--
             updateItems(
                 sources
                     .associateWith { SearchItemResult.Loading }
@@ -218,10 +232,13 @@ abstract class SearchScreenModel(
             )
         }
 
+        // KMK -->
+        val results = Channel<Pair<Source, SearchItemResult>>(Channel.UNLIMITED)
+        activeResultsChannel = results
+        // KMK <--
         searchJob = ioCoroutineScope.launch {
             // KMK -->
             // Sources hand their results to a single collector, which adds them to the state in batches
-            val results = Channel<Pair<Source, SearchItemResult>>(Channel.UNLIMITED)
             launch { collectResults(results, searchId) }
             // KMK <--
             sources.map { source ->

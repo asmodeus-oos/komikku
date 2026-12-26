@@ -183,7 +183,12 @@ class AppUpdateDownloadJob(private val context: Context, workerParams: WorkerPar
             // the whole APK again.
             if (!updateApk.isDownloaded(url)) {
                 updateApk.prepare(url)
-                network.downloadFileWithResume(url, apkFile, progressListener)
+                network.downloadFileWithResume(
+                    url = url,
+                    outputFile = apkFile,
+                    progressListener = progressListener,
+                    isCancelled = { isStopped },
+                )
                 if (isStopped) {
                     cancel()
                     return@coroutineScope

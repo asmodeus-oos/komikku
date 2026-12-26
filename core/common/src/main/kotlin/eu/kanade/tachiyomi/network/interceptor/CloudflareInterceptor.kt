@@ -66,14 +66,23 @@ class CloudflareInterceptor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val lock = hostLocks.computeIfAbsent(request.url.host) { ReentrantReadWriteLock() }
-
         // KMK -->
         val host = request.url.host
-        val (response, clearance, attempt) = lock.read {
-            val response = chain.proceed(request)
-            if (!shouldIntercept(response)) return response
-            Triple(response, clearance(request.url), solveAttempts[host])
+        // Avoid allocating a lock entry for every non-Cloudflare host ever contacted.
+        val existingLock = hostLocks[host]
+        val (lock, response, clearance, attempt) = if (existingLock == null) {
+            val initialResponse = chain.proceed(request)
+            if (!shouldIntercept(initialResponse)) return initialResponse
+            pruneHostLocksIfNeeded()
+            val newLock = hostLocks.computeIfAbsent(host) { ReentrantReadWriteLock() }
+            Quadruple(newLock, initialResponse, clearance(request.url), solveAttempts[host])
+        } else {
+            val readResult = existingLock.read {
+                val initialResponse = chain.proceed(request)
+                if (!shouldIntercept(initialResponse)) return initialResponse
+                Triple(initialResponse, clearance(request.url), solveAttempts[host])
+            }
+            Quadruple(existingLock, readResult.first, readResult.second, readResult.third)
         }
         // KMK <--
 
@@ -105,6 +114,23 @@ class CloudflareInterceptor(
 
         return chain.proceed(request)
     }
+
+    // KMK -->
+    private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
+    private fun pruneHostLocksIfNeeded() {
+        if (hostLocks.size <= MAX_HOST_LOCKS) return
+        val iterator = hostLocks.entries.iterator()
+        while (iterator.hasNext() && hostLocks.size > MAX_HOST_LOCKS / 2) {
+            val entry = iterator.next()
+            val rwLock = entry.value
+            if (!rwLock.isWriteLocked && rwLock.readLockCount == 0 && !rwLock.hasQueuedThreads()) {
+                iterator.remove()
+                solveAttempts.remove(entry.key)
+            }
+        }
+    }
+    // KMK <--
 
     override fun intercept(chain: Interceptor.Chain, request: Request, response: Response): Response {
         solve(request, response, clearance(request.url))
@@ -301,5 +327,9 @@ private fun HttpUrl.origin(): String {
 
 private val SERVER_CHECK = arrayOf("cloudflare-nginx", "cloudflare")
 private val COOKIE_NAMES = listOf("cf_clearance")
+
+// KMK -->
+private const val MAX_HOST_LOCKS = 128
+// KMK <--
 
 private class CloudflareBypassException : Exception()

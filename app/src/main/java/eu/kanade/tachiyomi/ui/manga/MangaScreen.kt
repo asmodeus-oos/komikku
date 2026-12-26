@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -96,6 +97,7 @@ import exh.ui.smartsearch.SmartSearchScreen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
@@ -118,6 +120,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.KmkTheme
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -261,7 +264,8 @@ class MangaScreen(
         // KMK -->
         val coverRatio = remember { mutableFloatStateOf(1f) }
         val hazeState = remember { HazeState() }
-        val fullCoverBackground = MaterialTheme.colorScheme.surfaceTint.blend(MaterialTheme.colorScheme.surface)
+        val canvasColor = KmkTheme.colors.canvas
+        val fullCoverBackground = canvasColor.copy(alpha = 0.78f)
 
         val isHentaiEnabled: Boolean = Injekt.get<ExhPreferences>().isHentaiEnabled.get()
         val isConfigurableSource = successState.source.anyIs<ConfigurableSource>() ||
@@ -590,11 +594,13 @@ class MangaScreen(
                         modifier = Modifier
                             .hazeEffect(
                                 state = hazeState,
-                                style = HazeStyle(
-                                    backgroundColor = Color.Transparent,
-                                    tint = HazeDefaults.tint(fullCoverBackground),
-                                    blurRadius = 10.dp,
-                                ),
+                                style = remember(canvasColor, fullCoverBackground) {
+                                    HazeStyle(
+                                        backgroundColor = canvasColor,
+                                        tint = HazeDefaults.tint(fullCoverBackground),
+                                        blurRadius = 18.dp,
+                                    )
+                                },
                             ),
                         // KMK <--
                     )
@@ -930,7 +936,9 @@ class MangaScreen(
                 }
                 context.toast(SYMR.strings.entry_merged)
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
+                // KMK -->
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                // KMK <--
 
                 context.toast(context.stringResource(SYMR.strings.failed_merge, e.message.orEmpty()))
             }

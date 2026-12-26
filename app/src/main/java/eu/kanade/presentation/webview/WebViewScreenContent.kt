@@ -112,7 +112,20 @@ fun WebViewScreenContent(
     // KMK <--
 
     DisposableEffect(Unit) {
-        onDispose { isActive = false }
+        onDispose {
+            isActive = false
+            // KMK -->
+            // Destroy every WebView still held in windowStack (main + popup tabs) to avoid leaking renderer/contexts
+            windowStack.items.forEach { window ->
+                window.webView?.let { webView ->
+                    (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+                    webView.stopLoading()
+                    webView.destroy()
+                    window.webView = null
+                }
+            }
+            // KMK <--
+        }
     }
 
     val headersHost = remember { url.toUri().host }

@@ -73,7 +73,10 @@ import kotlin.random.Random
             PREF_DOH_DNSPOD -> builder.dohDNSPod()
             PREF_DOH_360 -> builder.doh360()
             PREF_DOH_QUAD101 -> builder.dohQuad101()
-            PREF_DOH_MULLVAD -> builder.dohMullvad()
+            // KMK -->
+            // Mullvad DoH was shut down; fall back to system DNS for users who still have it selected
+            PREF_DOH_MULLVAD -> builder
+            // KMK <--
             PREF_DOH_CONTROLD -> builder.dohControlD()
             PREF_DOH_NJALLA -> builder.dohNajalla()
             PREF_DOH_SHECAN -> builder.dohShecan()
@@ -107,7 +110,12 @@ import kotlin.random.Random
      * Allow to download a big file with retry & resume capability because
      * normally it would get a Timeout exception.
      */
-    fun downloadFileWithResume(url: String, outputFile: File, progressListener: ProgressListener) {
+    fun downloadFileWithResume(
+        url: String,
+        outputFile: File,
+        progressListener: ProgressListener,
+        isCancelled: () -> Boolean = { false },
+    ) {
         val client = clientWithTimeOut(
             callTimeout = 120,
         )
@@ -117,6 +125,7 @@ import kotlin.random.Random
         var attempt = 0
 
         while (attempt < MAX_RETRY) {
+            if (isCancelled()) return
             try {
                 // Check how much has already been downloaded
                 downloadedBytes = outputFile.length()
@@ -129,9 +138,24 @@ import kotlin.random.Random
                 )
 
                 var failed = false
-                client.newCachelessCallWithProgress(request, progressListener).execute().use { response ->
+                val call = client.newCachelessCallWithProgress(request, progressListener)
+                call.execute().use { response ->
+                    if (isCancelled()) {
+                        call.cancel()
+                        return
+                    }
                     if (response.isSuccessful || response.code == 206) { // 206 indicates partial content
-                        saveResponseToFile(response, outputFile, downloadedBytes)
+                        val startPosition = if (response.code == 206) downloadedBytes else 0L
+                        val truncate = response.code != 206 && downloadedBytes > 0L
+                        saveResponseToFile(
+                            response = response,
+                            outputFile = outputFile,
+                            startPosition = startPosition,
+                            truncate = truncate,
+                            isCancelled = isCancelled,
+                            onCancel = call::cancel,
+                        )
+                        if (isCancelled()) return
                         if (response.isSuccessful) {
                             return
                         }
@@ -145,28 +169,44 @@ import kotlin.random.Random
                         failed = true
                     }
                 }
-                if (failed) exponentialBackoff(attempt - 1)
+                if (failed) exponentialBackoff(attempt - 1, isCancelled)
             } catch (e: IOException) {
+                if (isCancelled()) return
                 logcat(LogPriority.ERROR) { "Download interrupted: ${e.message}. Retrying..." }
                 // Wait or handle as needed before retrying
                 attempt++
-                exponentialBackoff(attempt - 1)
+                exponentialBackoff(attempt - 1, isCancelled)
             }
         }
+        if (isCancelled()) return
         throw IOException("Max retry attempts reached.")
     }
 
     // Helper function to save data incrementally
-    private fun saveResponseToFile(response: Response, outputFile: File, startPosition: Long) {
+    private fun saveResponseToFile(
+        response: Response,
+        outputFile: File,
+        startPosition: Long,
+        truncate: Boolean,
+        isCancelled: () -> Boolean,
+        onCancel: () -> Unit,
+    ) {
         val body = response.body
 
         // Use RandomAccessFile to write from specific position
         RandomAccessFile(outputFile, "rw").use { file ->
+            if (truncate) {
+                file.setLength(0L)
+            }
             file.seek(startPosition)
             body.byteStream().use { input ->
                 val buffer = ByteArray(8 * 1024)
                 var bytesRead: Int
                 while (input.read(buffer).also { bytesRead = it } != -1) {
+                    if (isCancelled()) {
+                        onCancel()
+                        return
+                    }
                     file.write(buffer, 0, bytesRead)
                 }
             }
@@ -174,9 +214,14 @@ import kotlin.random.Random
     }
 
     // Increment attempt and apply exponential backoff
-    private fun exponentialBackoff(attempt: Int) {
-        val backoffDelay = calculateExponentialBackoff(attempt)
-        Thread.sleep(backoffDelay)
+    private fun exponentialBackoff(attempt: Int, isCancelled: () -> Boolean) {
+        var remaining = calculateExponentialBackoff(attempt)
+        while (remaining > 0L) {
+            if (isCancelled()) return
+            val step = remaining.coerceAtMost(250L)
+            Thread.sleep(step)
+            remaining -= step
+        }
     }
 
     // Helper function to calculate exponential backoff with jitter

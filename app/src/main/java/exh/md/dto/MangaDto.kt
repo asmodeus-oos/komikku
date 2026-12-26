@@ -63,6 +63,9 @@ data class RelationshipDto(
 data class IncludesAttributesDto(
     val name: String? = null,
     val fileName: String? = null,
+    // KMK -->
+    val username: String? = null,
+    // KMK <--
 )
 
 @Serializable
