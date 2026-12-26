@@ -1,6 +1,5 @@
 package eu.kanade.presentation.reader.settings
 
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +18,7 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
+import tachiyomi.presentation.core.components.KmkFilterChip
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -33,7 +33,7 @@ internal fun ReadingModePage(screenModel: ReaderSettingsScreenModel) {
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
     SettingsChipRow(MR.strings.pref_category_reading_mode) {
         ReadingMode.entries.map {
-            FilterChip(
+            KmkFilterChip(
                 selected = it == readingMode,
                 onClick = { screenModel.onChangeReadingMode(it) },
                 label = { Text(stringResource(it.stringRes)) },
@@ -44,7 +44,7 @@ internal fun ReadingModePage(screenModel: ReaderSettingsScreenModel) {
     val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
     SettingsChipRow(MR.strings.rotation_type) {
         ReaderOrientation.entries.map {
-            FilterChip(
+            KmkFilterChip(
                 selected = it == orientation,
                 onClick = { screenModel.onChangeOrientation(it) },
                 label = { Text(stringResource(it.stringRes)) },
@@ -84,7 +84,7 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
     val imageScaleType by screenModel.preferences.imageScaleType.collectAsState()
     SettingsChipRow(MR.strings.pref_image_scale_type) {
         ReaderPreferences.ImageScaleType.mapIndexed { index, it ->
-            FilterChip(
+            KmkFilterChip(
                 selected = imageScaleType == index + 1,
                 onClick = { screenModel.preferences.imageScaleType.set(index + 1) },
                 label = { Text(stringResource(it)) },
@@ -95,7 +95,7 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
     val zoomStart by screenModel.preferences.zoomStart.collectAsState()
     SettingsChipRow(MR.strings.pref_zoom_start) {
         ReaderPreferences.ZoomStart.mapIndexed { index, it ->
-            FilterChip(
+            KmkFilterChip(
                 selected = zoomStart == index + 1,
                 onClick = { screenModel.preferences.zoomStart.set(index + 1) },
                 label = { Text(stringResource(it)) },
@@ -107,7 +107,7 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
     val pageLayout by screenModel.preferences.pageLayout.collectAsState()
     SettingsChipRow(SYMR.strings.page_layout) {
         ReaderPreferences.PageLayouts.mapIndexed { index, it ->
-            FilterChip(
+            KmkFilterChip(
                 selected = pageLayout == index,
                 onClick = { screenModel.preferences.pageLayout.set(index) },
                 label = { Text(stringResource(it)) },
@@ -196,7 +196,7 @@ private fun PagerViewerSettings(screenModel: ReaderSettingsScreenModel) {
     val centerMarginType by screenModel.preferences.centerMarginType.collectAsState()
     SettingsChipRow(SYMR.strings.pref_center_margin) {
         ReaderPreferences.CenterMarginTypes.mapIndexed { index, it ->
-            FilterChip(
+            KmkFilterChip(
                 selected = centerMarginType == index,
                 onClick = { screenModel.preferences.centerMarginType.set(index) },
                 label = { Text(stringResource(it)) },
@@ -233,7 +233,7 @@ private fun WebtoonViewerSettings(
     if (readingMode != ReadingMode.CONTINUOUS_VERTICAL || webtoonSmartScaleLongStripGap) {
         SettingsChipRow(KMR.strings.pref_webtoon_scale_type) {
             ReaderPreferences.WebtoonScaleType.entries.forEach { scaleType ->
-                FilterChip(
+                KmkFilterChip(
                     selected = webtoonScaleType == scaleType,
                     onClick = { webtoonScaleTypePref.set(scaleType) },
                     label = { Text(stringResource(scaleType.titleRes)) },
@@ -342,7 +342,7 @@ private fun TapZonesItems(
 ) {
     SettingsChipRow(MR.strings.pref_viewer_nav) {
         ReaderPreferences.TapZones.mapIndexed { index, it ->
-            FilterChip(
+            KmkFilterChip(
                 selected = selected == index,
                 onClick = { onSelect(index) },
                 label = { Text(stringResource(it)) },
@@ -353,7 +353,7 @@ private fun TapZonesItems(
     if (selected != 5) {
         SettingsChipRow(MR.strings.pref_read_with_tapping_inverted) {
             ReaderPreferences.TappingInvertMode.entries.map {
-                FilterChip(
+                KmkFilterChip(
                     selected = it == invertMode,
                     onClick = { onSelectInvertMode(it) },
                     label = { Text(stringResource(it.titleRes)) },

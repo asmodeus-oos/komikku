@@ -5,12 +5,12 @@ import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun ReaderTopBar(
@@ -26,7 +26,9 @@ fun ReaderTopBar(
 ) {
     AppBar(
         modifier = modifier,
-        backgroundColor = Color.Transparent,
+        // KMK -->
+        backgroundColor = KmkTheme.colors.card,
+        // KMK <--
         title = mangaTitle,
         subtitle = chapterTitle,
         navigateUp = navigateUp,

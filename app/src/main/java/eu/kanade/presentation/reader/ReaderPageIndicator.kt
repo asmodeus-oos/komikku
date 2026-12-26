@@ -1,19 +1,25 @@
 package eu.kanade.presentation.reader
 
+// KMK -->
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 
 @Composable
 fun ReaderPageIndicator(
@@ -27,32 +33,27 @@ fun ReaderPageIndicator(
 
     val text = "$currentPage / $totalPages"
 
-    val style = TextStyle(
-        // KMK -->
-        color = MaterialTheme.colorScheme.primary,
-        // KMK <--
-        fontSize = MaterialTheme.typography.bodySmall.fontSize,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.sp,
-    )
-    val strokeStyle = style.copy(
-        color = Color(45, 45, 45),
-        drawStyle = Stroke(width = 4f),
-    )
-
+    // KMK -->
+    // 100% solid opaque plaque pill modeled on reference pin #39
+    val kmk = KmkTheme.colors
+    val shape = RoundedCornerShape(KmkRadii.Pill)
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier,
+        modifier = modifier
+            .clip(shape)
+            .background(kmk.plaque)
+            .border(1.dp, kmk.borderStrong, shape)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     ) {
         Text(
             text = text,
-            style = strokeStyle,
-        )
-        Text(
-            text = text,
-            style = style,
+            style = MaterialTheme.typography.labelSmall.tabular().copy(
+                letterSpacing = 0.6.sp,
+            ),
+            color = kmk.onPlaque,
         )
     }
+    // KMK <--
 }
 
 @PreviewLightDark

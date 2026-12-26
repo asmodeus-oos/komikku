@@ -1,7 +1,7 @@
 package mihon.feature.upcoming.components.calendar
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+// KMK -->
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -19,7 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 import java.time.LocalDate
 
 private const val MAX_EVENTS = 3
@@ -32,23 +33,26 @@ fun CalendarDay(
     modifier: Modifier = Modifier,
 ) {
     val today = remember { LocalDate.now() }
+    // KMK -->
+    // Solid filled ink circle for today modeled on reference pin #19
+    val kmk = KmkTheme.colors
+    val isToday = today == date
+    val textColor = when {
+        isToday -> kmk.onInkPill
+        date.isBefore(today) -> kmk.textTertiary
+        else -> kmk.textPrimary
+    }
 
     Box(
         modifier = modifier
+            .clip(shape = CircleShape)
             .then(
-                if (today == date) {
-                    Modifier.border(
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        ),
-                        shape = CircleShape,
-                    )
+                if (isToday) {
+                    Modifier.background(kmk.inkPill)
                 } else {
                     Modifier
                 },
             )
-            .clip(shape = CircleShape)
             .clickable(onClick = onDayClick)
             .circleLayout(),
         contentAlignment = Alignment.Center,
@@ -56,38 +60,34 @@ fun CalendarDay(
         Text(
             text = date.dayOfMonth.toString(),
             textAlign = TextAlign.Center,
-            fontSize = 16.sp,
-            color = if (date.isBefore(today)) {
-                MaterialTheme.colorScheme.onBackground.copy(alpha = DISABLED_ALPHA)
-            } else {
-                MaterialTheme.colorScheme.onBackground
-            },
+            style = MaterialTheme.typography.labelLarge.tabular(),
+            color = textColor,
             fontWeight = FontWeight.SemiBold,
         )
-        // KMK -->
         if (events > 0) {
             Text(
                 text = events.toString(),
                 textAlign = TextAlign.Right,
-                fontSize = 8.sp,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Normal,
+                fontSize = 9.sp,
+                color = kmk.accent,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelSmall.tabular(),
                 modifier = Modifier
                     .offset(x = 12.dp, y = (-10).dp),
             )
         }
-        // KMK <--
         Row(Modifier.offset(y = 12.dp)) {
             val size = events.coerceAtMost(MAX_EVENTS)
             for (index in 0 until size) {
                 CalendarIndicator(
                     index = index,
                     size = 56.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (isToday) kmk.onInkPill else kmk.accent,
                 )
             }
         }
     }
+    // KMK <--
 }
 
 private fun Modifier.circleLayout() = layout { measurable, constraints ->

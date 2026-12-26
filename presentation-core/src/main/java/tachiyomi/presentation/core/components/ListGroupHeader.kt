@@ -3,17 +3,17 @@ package tachiyomi.presentation.core.components
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.sectionOverline
+// KMK <--
 
 @Composable
 fun ListGroupHeader(
@@ -25,37 +25,34 @@ fun ListGroupHeader(
     // KMK <--
 ) {
     // KMK -->
+    val kmk = KmkTheme.colors
     Surface(
         modifier = modifier
             .fillMaxWidth(),
-        tonalElevation = tonalElevation,
+        color = kmk.canvas,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            // KMK <--
             Text(
-                text = text,
-                modifier = Modifier
-                    .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
-                    ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.bodyMedium,
+                text = text.uppercase(),
+                modifier = Modifier.padding(end = 8.dp),
+                color = kmk.textSecondary,
+                style = MaterialTheme.typography.sectionOverline,
             )
-            // KMK -->
             if (count != null) {
-                Badge(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ) {
-                    Text("$count")
-                }
+                KmkCountBadge(
+                    count = count,
+                    containerColor = kmk.well,
+                    contentColor = kmk.textSecondary,
+                )
             }
-            // KMK <--
         }
     }
+    // KMK <--
 }

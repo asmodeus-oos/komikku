@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FindReplace
 import androidx.compose.material.icons.outlined.FlipToBack
@@ -306,16 +305,19 @@ data class MigrateMangaScreen(
             targetValue = if (selectionMode) 3.dp else 0.dp,
             label = "elevation",
         )
+        // KMK -->
+        val kmk = tachiyomi.presentation.core.theme.KmkTheme.colors
         Surface(
-            modifier = modifier,
-            shape = MaterialTheme.shapes.large.copy(
-                bottomEnd = ZeroCornerSize,
-                bottomStart = ZeroCornerSize,
-            ),
-            color = MaterialTheme.colorScheme.surfaceColorAtElevation(
-                elevation = animatedElevation,
-            ),
+            modifier = modifier
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            shape = tachiyomi.presentation.core.theme.KmkShapeTokens.Dock,
+            color = kmk.cardElevated,
+            contentColor = kmk.textPrimary,
+            border = tachiyomi.presentation.core.theme.KmkTheme.borderStroke,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
         ) {
+            // KMK <--
             val haptic = LocalHapticFeedback.current
             val confirm = remember { mutableStateListOf(false, false, false) }
             var resetJob by remember { mutableStateOf<Job?>(null) }

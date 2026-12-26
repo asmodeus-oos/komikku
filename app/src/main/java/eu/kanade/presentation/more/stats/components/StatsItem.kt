@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,8 +16,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
+import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.KmkIconWell
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
+// KMK <--
 
 @Composable
 fun RowScope.StatsOverviewItem(
@@ -54,6 +59,8 @@ private fun RowScope.BaseStatsItem(
     subtitleStyle: TextStyle,
     icon: ImageVector? = null,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     Column(
         modifier = Modifier
             .weight(1f)
@@ -63,27 +70,33 @@ private fun RowScope.BaseStatsItem(
     ) {
         Text(
             text = title,
-            style = titleStyle
-                .copy(fontWeight = FontWeight.Bold),
+            color = kmk.textPrimary,
+            style = titleStyle.tabular().copy(fontWeight = FontWeight.Bold),
             textAlign = TextAlign.Center,
             maxLines = 1,
         )
         Text(
             text = subtitle,
-            style = subtitleStyle
-                .copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                        .copy(alpha = SECONDARY_ALPHA),
-                ),
+            color = kmk.textSecondary,
+            style = subtitleStyle,
             textAlign = TextAlign.Center,
         )
         if (icon != null) {
             Spacer(modifier = Modifier.weight(1f))
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
+            KmkIconWell(
+                size = 34.dp,
+                cornerRadius = 10.dp,
+                containerColor = kmk.accentSoft,
+                contentColor = kmk.accent,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = kmk.accent,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
+    // KMK <--
 }

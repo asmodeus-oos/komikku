@@ -33,15 +33,21 @@ import androidx.compose.ui.util.fastMaxBy
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 import java.math.RoundingMode
 import java.text.NumberFormat
 
 val DownloadedOnlyBannerBackgroundColor
     @Composable get() = MaterialTheme.colorScheme.tertiary
 val IncognitoModeBannerBackgroundColor
-    @Composable get() = MaterialTheme.colorScheme.primary
+    // KMK -->
+    @Composable get() = KmkTheme.colors.inkPill
+// KMK <--
 val IndexingBannerBackgroundColor
-    @Composable get() = MaterialTheme.colorScheme.secondary
+    // KMK -->
+    @Composable get() = KmkTheme.colors.accent
+// KMK <--
 
 // KMK -->
 val RestoringBannerBackgroundColor
@@ -176,11 +182,15 @@ private fun DownloadedOnlyModeBanner(modifier: Modifier = Modifier) {
         modifier = Modifier
             .background(DownloadedOnlyBannerBackgroundColor)
             .fillMaxWidth()
-            .padding(4.dp)
+            // KMK -->
+            .padding(vertical = 6.dp, horizontal = 12.dp)
+            // KMK <--
             .then(modifier),
         color = MaterialTheme.colorScheme.onTertiary,
         textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.labelMedium,
+        // KMK -->
+        style = MaterialTheme.typography.labelMedium.tabular(),
+        // KMK <--
     )
 }
 
@@ -191,9 +201,13 @@ private fun IncognitoModeBanner(modifier: Modifier = Modifier) {
         modifier = Modifier
             .background(IncognitoModeBannerBackgroundColor)
             .fillMaxWidth()
-            .padding(4.dp)
+            // KMK -->
+            .padding(vertical = 6.dp, horizontal = 12.dp)
+            // KMK <--
             .then(modifier),
-        color = MaterialTheme.colorScheme.onPrimary,
+        // KMK -->
+        color = KmkTheme.colors.onInkPill,
+        // KMK <--
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.labelMedium,
     )
@@ -218,17 +232,21 @@ private fun IndexingDownloadBanner(
         var textHeight by remember { mutableStateOf(0.dp) }
         CircularProgressIndicator(
             modifier = Modifier.requiredSize(textHeight),
-            color = MaterialTheme.colorScheme.onSecondary,
+            // KMK -->
+            color = KmkTheme.colors.onAccent,
+            // KMK <--
             strokeWidth = textHeight / 8,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             // KMK -->
             text = text,
+            color = KmkTheme.colors.onAccent,
             // KMK <--
-            color = MaterialTheme.colorScheme.onSecondary,
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelMedium,
+            // KMK -->
+            style = MaterialTheme.typography.labelMedium.tabular(),
+            // KMK <--
             onTextLayout = {
                 with(density) {
                     textHeight = it.size.height.toDp()

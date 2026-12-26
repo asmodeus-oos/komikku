@@ -7,7 +7,6 @@ import androidx.compose.material.icons.outlined.FlipToBack
 import androidx.compose.material.icons.outlined.SelectAll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +31,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.active
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -83,6 +83,10 @@ fun MangaToolbar(
     // KMK <--
 
     val isActionMode = actionModeCounter > 0
+    // KMK -->
+    // 100% solid opaque top bar (zero translucent alpha fade)
+    val kmk = KmkTheme.colors
+    // KMK <--
     AppBar(
         titleContent = {
             if (isActionMode) {
@@ -92,9 +96,7 @@ fun MangaToolbar(
             }
         },
         modifier = modifier,
-        backgroundColor = MaterialTheme.colorScheme
-            .surfaceColorAtElevation(3.dp)
-            .copy(alpha = if (isActionMode) 1f else backgroundAlphaProvider()),
+        backgroundColor = if (isActionMode) kmk.inkPill else kmk.canvas,
         // KMK -->
         goHome = { onHomeClicked() }.takeIf {
             isHomeEnabled &&

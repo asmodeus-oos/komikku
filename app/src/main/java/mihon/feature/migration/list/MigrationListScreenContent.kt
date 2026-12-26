@@ -2,6 +2,7 @@ package mihon.feature.migration.list
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +69,9 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -191,13 +195,19 @@ fun MigrationListItem(
     latestChapter: Double?,
     onClick: () -> Unit,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
+    val cardShape = RoundedCornerShape(KmkRadii.Card)
+    val coverRadius = KmkRadii.concentric(KmkRadii.Card, 5.dp)
     Column(
         modifier = modifier
             .widthIn(max = 150.dp)
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
+            .clip(cardShape)
+            .background(kmk.card)
+            .border(KmkTheme.borderStroke, cardShape)
             .clickable(onClick = onClick)
-            .padding(4.dp),
+            .padding(5.dp),
     ) {
         Box(
             modifier = Modifier
@@ -206,42 +216,42 @@ fun MigrationListItem(
         ) {
             MangaCover.Book(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(coverRadius),
                 data = manga,
             )
+            // 100% solid opaque bottom plaque (zero translucent gradient scrim)
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent,
-                            1f to MaterialTheme.colorScheme.background,
-                        ),
-                    )
-                    .fillMaxHeight(0.4f)
+                    .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .align(Alignment.BottomCenter),
-            )
-            Text(
-                modifier = Modifier
-                    .padding(8.dp)
-                    .align(Alignment.BottomStart),
-                text = manga.title,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 2,
-                style = MaterialTheme.typography.labelMedium,
-            )
+                    .clip(RoundedCornerShape(bottomStart = coverRadius, bottomEnd = coverRadius))
+                    .background(kmk.plaque)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = manga.title,
+                    color = kmk.onPlaque,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
             BadgeGroup(modifier = Modifier.padding(4.dp)) {
-                Badge(text = "$chapterCount")
+                Badge(
+                    text = "$chapterCount",
+                    color = kmk.inkPill,
+                    textColor = kmk.onInkPill,
+                )
             }
         }
 
         Column(
-            modifier = Modifier
-                .padding(MaterialTheme.padding.extraSmall),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = source,
+                color = kmk.textPrimary,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
                 style = MaterialTheme.typography.titleSmall,
@@ -254,12 +264,14 @@ fun MigrationListItem(
                     MR.strings.migrationListScreen_latestChapterLabel,
                     formattedLatestChapters ?: stringResource(MR.strings.migrationListScreen_unknownLatestChapter),
                 ),
+                color = kmk.textSecondary,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall.tabular(),
             )
         }
     }
+    // KMK <--
 }
 
 @Composable

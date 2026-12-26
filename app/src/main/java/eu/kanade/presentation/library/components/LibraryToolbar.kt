@@ -26,6 +26,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.active
 
 @Composable
@@ -94,12 +95,17 @@ private fun LibraryRegularToolbar(
     onInvalidateDownloadCache: (Context) -> Unit,
 ) {
     val context = LocalContext.current
-    val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
+    // KMK -->
+    val kmk = KmkTheme.colors
+    // KMK <--
     SearchToolbar(
         titleContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title.text,
+                    // KMK -->
+                    style = MaterialTheme.typography.titleLarge,
+                    // KMK <--
                     maxLines = 1,
                     modifier = Modifier.weight(1f, false),
                     overflow = TextOverflow.Ellipsis,
@@ -107,8 +113,11 @@ private fun LibraryRegularToolbar(
                 if (title.numberOfManga != null) {
                     Pill(
                         text = "${title.numberOfManga}",
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = pillAlpha),
-                        fontSize = 14.sp,
+                        // KMK -->
+                        color = kmk.well,
+                        contentColor = kmk.textSecondary,
+                        // KMK <--
+                        fontSize = 12.sp,
                     )
                 }
             }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -37,6 +38,8 @@ import eu.kanade.presentation.manga.components.MangaCover.Size
 import eu.kanade.tachiyomi.R
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.asMangaCover
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.domain.manga.model.MangaCover as DomainMangaCover
 
 enum class MangaCover(val ratio: Float) {
@@ -59,7 +62,9 @@ enum class MangaCover(val ratio: Float) {
         data: Any?,
         modifier: Modifier = Modifier,
         contentDescription: String = "",
-        shape: Shape = MaterialTheme.shapes.extraSmall,
+        // KMK -->
+        shape: Shape = RoundedCornerShape(KmkRadii.Cover),
+        // KMK <--
         onClick: (() -> Unit)? = null,
         // KMK -->
         alpha: Float = 1f,
@@ -80,7 +85,7 @@ enum class MangaCover(val ratio: Float) {
             .clip(shape)
             // KMK -->
             .alpha(if (succeed) alpha else 1f)
-            .background(bgColor ?: CoverPlaceholderColor)
+            .background(bgColor ?: KmkTheme.colors.well)
             // KMK <--
             .then(
                 if (onClick != null) {
@@ -101,7 +106,7 @@ enum class MangaCover(val ratio: Float) {
                     modifier = modifierColored,
                 ) {
                     CircularProgressIndicator(
-                        color = tint?.let { Color(it) } ?: CoverPlaceholderOnBgColor,
+                        color = tint?.let { Color(it) } ?: KmkTheme.colors.textTertiary,
                         modifier = Modifier
                             .size(
                                 when (size) {
@@ -135,7 +140,7 @@ enum class MangaCover(val ratio: Float) {
                             )
                             .align(Alignment.Center),
                         colorFilter = ColorFilter.tint(
-                            tint?.let { Color(it) } ?: CoverPlaceholderOnBgColor,
+                            tint?.let { Color(it) } ?: KmkTheme.colors.textTertiary,
                         ),
                     )
                 }
@@ -172,7 +177,9 @@ enum class MangaCoverHide(private val ratio: Float) {
     operator fun invoke(
         modifier: Modifier = Modifier,
         contentDescription: String = "",
-        shape: Shape = MaterialTheme.shapes.extraSmall,
+        // KMK -->
+        shape: Shape = RoundedCornerShape(KmkRadii.Cover),
+        // KMK <--
         onClick: (() -> Unit)? = null,
         // KMK -->
         /** background color, which used for loading/error indicator */
@@ -221,5 +228,7 @@ enum class MangaCoverHide(private val ratio: Float) {
 
 internal const val RatioSwitchToPanorama = 0.75f
 
-internal val CoverPlaceholderColor = Color(0x1F888888)
-internal val CoverPlaceholderOnBgColor = Color(0x8F888888)
+// KMK -->
+internal val CoverPlaceholderColor = Color(0xFFECECF0)
+internal val CoverPlaceholderOnBgColor = Color(0xFF8B8C96)
+// KMK <--

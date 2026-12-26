@@ -59,7 +59,12 @@ import eu.kanade.tachiyomi.ui.manga.track.TrackItem
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkCard
+import tachiyomi.presentation.core.components.KmkHairlineDivider
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -216,13 +221,14 @@ private fun TrackInfoItem(
             )
         }
 
-        Box(
+        // KMK -->
+        val kmk = KmkTheme.colors
+        KmkCard(
             modifier = Modifier
                 .padding(top = 12.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(8.dp)
-                .clip(RoundedCornerShape(6.dp)),
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(KmkRadii.Tile),
+            color = kmk.well,
         ) {
             Column {
                 Row(modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -231,14 +237,14 @@ private fun TrackInfoItem(
                         text = status?.let { stringResource(it) } ?: "",
                         onClick = onStatusClick,
                     )
-                    VerticalDivider()
+                    VerticalDivider(color = kmk.border)
                     TrackDetailsItem(
                         modifier = Modifier.weight(1f),
                         text = chapters,
                         onClick = onChaptersClick,
                     )
                     if (onScoreClick != null) {
-                        VerticalDivider()
+                        VerticalDivider(color = kmk.border)
                         TrackDetailsItem(
                             modifier = Modifier.weight(1f),
                             text = score,
@@ -249,7 +255,7 @@ private fun TrackInfoItem(
                 }
 
                 if (onStartDateClick != null && onEndDateClick != null) {
-                    HorizontalDivider()
+                    KmkHairlineDivider(horizontalInset = 0.dp)
                     Row(modifier = Modifier.height(IntrinsicSize.Min)) {
                         TrackDetailsItem(
                             modifier = Modifier.weight(1F),
@@ -257,7 +263,7 @@ private fun TrackInfoItem(
                             placeholder = stringResource(MR.strings.track_started_reading_date),
                             onClick = onStartDateClick,
                         )
-                        VerticalDivider()
+                        VerticalDivider(color = kmk.border)
                         TrackDetailsItem(
                             modifier = Modifier.weight(1F),
                             text = endDate,
@@ -268,6 +274,7 @@ private fun TrackInfoItem(
                 }
             }
         }
+        // KMK <--
     }
 }
 
@@ -291,9 +298,11 @@ private fun TrackDetailsItem(
             text = text ?: placeholder,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            // KMK -->
+            style = MaterialTheme.typography.titleSmall.tabular(),
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (text == null) UNSET_TEXT_ALPHA else 1f),
+            color = if (text == null) KmkTheme.colors.textTertiary else KmkTheme.colors.textPrimary,
+            // KMK <--
         )
     }
 }

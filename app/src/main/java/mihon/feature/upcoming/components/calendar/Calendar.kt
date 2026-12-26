@@ -27,7 +27,9 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import mihon.core.designsystem.utils.isExpandedWidthWindow
 import mihon.core.designsystem.utils.isMediumWidthWindow
+import tachiyomi.presentation.core.components.KmkSurfaceContainer
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.KmkTheme
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -46,26 +48,37 @@ fun Calendar(
     onClickDay: (day: LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    // KMK -->
+    // Solid framed calendar studio card modeled on reference pins #11 & #19
+    KmkSurfaceContainer(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        CalenderHeader(
-            yearMonth = selectedYearMonth,
-            onPreviousClick = { setSelectedYearMonth(selectedYearMonth.minusMonths(1L)) },
-            onNextClick = { setSelectedYearMonth(selectedYearMonth.plusMonths(1L)) },
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = MaterialTheme.padding.small)
-                .padding(start = MaterialTheme.padding.medium),
-        )
-        CalendarGrid(
-            selectedYearMonth = selectedYearMonth,
-            events = events,
-            onClickDay = onClickDay,
-        )
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            CalenderHeader(
+                yearMonth = selectedYearMonth,
+                onPreviousClick = { setSelectedYearMonth(selectedYearMonth.minusMonths(1L)) },
+                onNextClick = { setSelectedYearMonth(selectedYearMonth.plusMonths(1L)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = MaterialTheme.padding.small)
+                    .padding(horizontal = 4.dp),
+            )
+            CalendarGrid(
+                selectedYearMonth = selectedYearMonth,
+                events = events,
+                onClickDay = onClickDay,
+            )
+        }
     }
+    // KMK <--
 }
 
 @Composable
@@ -99,8 +112,10 @@ private fun CalendarGrid(
                     Locale.getDefault(),
                 ),
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = FontSize,
+                // KMK -->
+                color = KmkTheme.colors.textSecondary,
+                style = MaterialTheme.typography.labelMedium,
+                // KMK <--
             )
         }
         repeat(emptyFieldCount) { Box { } }

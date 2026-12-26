@@ -1,13 +1,20 @@
 package eu.kanade.presentation.components
 
+// KMK -->
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -34,7 +41,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberTooltipState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -44,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -61,7 +68,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkCircleIconButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -140,43 +150,79 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
+    val containerColor = backgroundColor ?: if (isActionMode) kmk.inkPill else kmk.canvas
+    val contentColor = if (isActionMode) kmk.onInkPill else kmk.textPrimary
+    val buttonContainer = if (isActionMode) kmk.inkPill else kmk.card
+    val buttonBorder = if (isActionMode) BorderStroke(1.dp, kmk.onInkPill) else KmkTheme.borderStroke
+    // KMK <--
     Column(
         modifier = modifier,
     ) {
         TopAppBar(
             navigationIcon = {
                 if (isActionMode) {
-                    IconButton(onClick = onCancelActionMode) {
+                    // KMK -->
+                    KmkCircleIconButton(
+                        onClick = onCancelActionMode,
+                        containerColor = buttonContainer,
+                        contentColor = contentColor,
+                        border = buttonBorder,
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                    ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = stringResource(MR.strings.action_cancel),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
+                    // KMK <--
                 } else {
                     // KMK -->
                     Row {
-                        // KMK <--
                         navigateUp?.let {
-                            IconButton(onClick = it) {
-                                UpIcon(navigationIcon = navigationIcon)
+                            KmkCircleIconButton(
+                                onClick = it,
+                                containerColor = buttonContainer,
+                                contentColor = contentColor,
+                                border = buttonBorder,
+                                modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                            ) {
+                                UpIcon(
+                                    navigationIcon = navigationIcon,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             }
                         }
-                        // KMK -->
                         goHome?.let {
-                            IconButton(onClick = { it.invoke() }) {
-                                UpIcon(navigationIcon = Icons.Filled.Home)
+                            KmkCircleIconButton(
+                                onClick = { it.invoke() },
+                                containerColor = buttonContainer,
+                                contentColor = contentColor,
+                                border = buttonBorder,
+                                modifier = Modifier.padding(start = 4.dp, end = 4.dp),
+                            ) {
+                                UpIcon(
+                                    navigationIcon = Icons.Filled.Home,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             }
                         }
-                        // KMK <--
                     }
+                    // KMK <--
                 }
             },
             title = titleContent,
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
+                // KMK -->
+                containerColor = containerColor,
+                scrolledContainerColor = containerColor,
+                navigationIconContentColor = contentColor,
+                titleContentColor = contentColor,
+                actionIconContentColor = contentColor,
+                // KMK <--
             ),
             scrollBehavior = scrollBehavior,
         )
@@ -193,6 +239,9 @@ fun AppBarTitle(
         title?.let {
             Text(
                 text = it,
+                // KMK -->
+                style = MaterialTheme.typography.titleLarge,
+                // KMK <--
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -200,7 +249,10 @@ fun AppBarTitle(
         subtitle?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyMedium,
+                // KMK -->
+                style = MaterialTheme.typography.bodySmall,
+                color = KmkTheme.colors.textSecondary,
+                // KMK <--
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.basicMarquee(
@@ -216,28 +268,44 @@ fun AppBarActions(
     actions: ImmutableList<AppBar.AppBarAction>,
 ) {
     var showMenu by remember { mutableStateOf(false) }
+    // KMK -->
+    val kmk = KmkTheme.colors
+    // KMK <--
 
     actions.filterIsInstance<AppBar.Action>().map {
         TooltipBox(
             positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = {
-                PlainTooltip {
+                PlainTooltip(
+                    // KMK -->
+                    containerColor = kmk.inkPill,
+                    contentColor = kmk.onInkPill,
+                    shape = RoundedCornerShape(KmkRadii.TileInner),
+                    // KMK <--
+                ) {
                     Text(it.title)
                 }
             },
             state = rememberTooltipState(),
             focusable = false,
         ) {
-            IconButton(
+            // KMK -->
+            KmkCircleIconButton(
                 onClick = it.onClick,
                 enabled = it.enabled,
+                containerColor = kmk.card,
+                contentColor = kmk.textPrimary,
+                border = KmkTheme.borderStroke,
+                modifier = Modifier.padding(end = 6.dp),
             ) {
                 Icon(
                     imageVector = it.icon,
                     tint = it.iconTint ?: LocalContentColor.current,
                     contentDescription = it.title,
+                    modifier = Modifier.size(20.dp),
                 )
             }
+            // KMK <--
         }
     }
 
@@ -246,7 +314,11 @@ fun AppBarActions(
         TooltipBox(
             positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = {
-                PlainTooltip {
+                PlainTooltip(
+                    containerColor = kmk.inkPill,
+                    contentColor = kmk.onInkPill,
+                    shape = RoundedCornerShape(KmkRadii.TileInner),
+                ) {
                     Text(it.title)
                 }
             },
@@ -269,21 +341,34 @@ fun AppBarActions(
         TooltipBox(
             positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = {
-                PlainTooltip {
+                PlainTooltip(
+                    // KMK -->
+                    containerColor = kmk.inkPill,
+                    contentColor = kmk.onInkPill,
+                    shape = RoundedCornerShape(KmkRadii.TileInner),
+                    // KMK <--
+                ) {
                     Text(stringResource(MR.strings.action_menu_overflow_description))
                 }
             },
             state = rememberTooltipState(),
             focusable = false,
         ) {
-            IconButton(
+            // KMK -->
+            KmkCircleIconButton(
                 onClick = { showMenu = !showMenu },
+                containerColor = kmk.card,
+                contentColor = kmk.textPrimary,
+                border = KmkTheme.borderStroke,
+                modifier = Modifier.padding(end = 10.dp),
             ) {
                 Icon(
                     Icons.Outlined.MoreVert,
                     contentDescription = stringResource(MR.strings.action_menu_overflow_description),
+                    modifier = Modifier.size(20.dp),
                 )
             }
+            // KMK <--
         }
 
         DropdownMenu(
@@ -296,7 +381,7 @@ fun AppBarActions(
                         it.onClick()
                         showMenu = false
                     },
-                    text = { Text(it.title, fontWeight = FontWeight.Normal) },
+                    text = { Text(it.title, fontWeight = FontWeight.Medium) },
                 )
             }
         }
@@ -367,23 +452,30 @@ fun SearchToolbar(
                 // KMK <--
             }
 
+            // KMK -->
+            val kmk = KmkTheme.colors
+            val pillShape = RoundedCornerShape(KmkRadii.Pill)
             BasicTextField(
                 state = searchFieldState,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .height(44.dp)
+                    .clip(pillShape)
+                    .background(kmk.card)
+                    .border(KmkTheme.borderStroke, pillShape)
+                    .padding(horizontal = 16.dp)
                     .focusRequester(focusRequester)
                     .runOnEnterKeyPressed(action = searchAndClearFocus)
                     .showSoftKeyboard(remember { searchQuery.isEmpty() })
                     .clearFocusOnSoftKeyboardHide(),
-                textStyle = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 18.sp,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = kmk.textPrimary,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 onKeyboardAction = { searchAndClearFocus() },
                 lineLimits = TextFieldLineLimits.SingleLine,
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
+                cursorBrush = SolidColor(kmk.accent),
                 interactionSource = interactionSource,
                 decorator = TextFieldDefaults.decorator(
                     state = searchFieldState,
@@ -393,19 +485,17 @@ fun SearchToolbar(
                     interactionSource = interactionSource,
                     placeholder = {
                         Text(
-                            modifier = Modifier.secondaryItemAlpha(),
                             text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
+                            color = kmk.textTertiary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Normal,
-                            ),
+                            style = MaterialTheme.typography.bodyLarge,
                         )
                     },
                     container = {},
                 ),
             )
+            // KMK <--
         },
         navigateUp = if (searchQuery == null) navigateUp else onClickCloseSearch,
         actions = {
@@ -425,21 +515,31 @@ fun SearchToolbar(
                     TooltipBox(
                         positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                         tooltip = {
-                            PlainTooltip {
+                            PlainTooltip(
+                                // KMK -->
+                                containerColor = KmkTheme.colors.inkPill,
+                                contentColor = KmkTheme.colors.onInkPill,
+                                shape = RoundedCornerShape(KmkRadii.TileInner),
+                                // KMK <--
+                            ) {
                                 Text(stringResource(MR.strings.action_search))
                             }
                         },
                         state = rememberTooltipState(),
                         focusable = false,
                     ) {
-                        IconButton(
+                        // KMK -->
+                        KmkCircleIconButton(
                             onClick = onClick,
+                            modifier = Modifier.padding(end = 6.dp),
                         ) {
                             Icon(
                                 Icons.Outlined.Search,
                                 contentDescription = stringResource(MR.strings.action_search),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
+                        // KMK <--
                     }
                     // KMK -->
                     // } else if (searchQuery.isNotEmpty()) {
@@ -448,25 +548,35 @@ fun SearchToolbar(
                     TooltipBox(
                         positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                         tooltip = {
-                            PlainTooltip {
+                            PlainTooltip(
+                                // KMK -->
+                                containerColor = KmkTheme.colors.inkPill,
+                                contentColor = KmkTheme.colors.onInkPill,
+                                shape = RoundedCornerShape(KmkRadii.TileInner),
+                                // KMK <--
+                            ) {
                                 Text(stringResource(MR.strings.action_reset))
                             }
                         },
                         state = rememberTooltipState(),
                         focusable = false,
                     ) {
-                        IconButton(
+                        // KMK -->
+                        KmkCircleIconButton(
                             onClick = {
                                 searchFieldState.clearText()
                                 onClick()
                                 focusRequester.requestFocus()
                             },
+                            modifier = Modifier.padding(end = 6.dp),
                         ) {
                             Icon(
                                 Icons.Outlined.Close,
                                 contentDescription = stringResource(MR.strings.action_reset),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
+                        // KMK <--
                     }
                 }
             }

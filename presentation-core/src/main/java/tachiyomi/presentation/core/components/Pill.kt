@@ -2,8 +2,8 @@ package tachiyomi.presentation.core.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,31 +13,46 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
+// KMK <--
 
 @Composable
 fun Pill(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    // KMK -->
+    color: Color = KmkTheme.colors.well,
+    contentColor: Color = KmkTheme.colors.textPrimary,
+    // KMK <--
     style: TextStyle = LocalTextStyle.current,
 ) {
     Surface(
         modifier = modifier
             .padding(start = 4.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        // KMK -->
+        shape = RoundedCornerShape(KmkRadii.Pill),
+        border = KmkTheme.borderStroke,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        // KMK <--
         color = color,
         contentColor = contentColor,
     ) {
         Box(
             modifier = Modifier
-                .padding(6.dp, 1.dp),
+                // KMK -->
+                .padding(horizontal = 8.dp, vertical = 2.dp),
+            // KMK <--
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = text,
                 maxLines = 1,
-                style = style,
+                // KMK -->
+                style = style.tabular(),
+                // KMK <--
             )
         }
     }
@@ -47,8 +62,10 @@ fun Pill(
 fun Pill(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    // KMK -->
+    color: Color = KmkTheme.colors.well,
+    contentColor: Color = KmkTheme.colors.textPrimary,
+    // KMK <--
     fontSize: TextUnit = LocalTextStyle.current.fontSize,
 ) {
     Pill(

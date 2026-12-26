@@ -1,6 +1,7 @@
 package tachiyomi.presentation.core.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,8 +32,13 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import tachiyomi.presentation.core.components.KmkIconWell
+import tachiyomi.presentation.core.components.KmkInkButton
+import tachiyomi.presentation.core.components.KmkTonalButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
@@ -89,28 +95,33 @@ fun LazyInfoScreen(
     content: LazyListScope.() -> Unit,
 ) {
     // KMK <--
+    // KMK -->
+    val kmk = KmkTheme.colors
+    // KMK <--
     Scaffold(
+        containerColor = kmk.canvas,
         bottomBar = {
-            val strokeWidth = Dp.Hairline
-            val borderColor = MaterialTheme.colorScheme.outline
+            val strokeWidth = 1.dp
+            val borderColor = kmk.border
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(kmk.card)
                     .drawBehind {
                         drawLine(
                             borderColor,
                             Offset(0f, 0f),
                             Offset(size.width, 0f),
-                            strokeWidth.value,
+                            strokeWidth.toPx(),
                         )
                     }
                     .windowInsetsPadding(NavigationBarDefaults.windowInsets)
                     .padding(
                         horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
+                        vertical = 12.dp,
                     ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Button(
+                KmkInkButton(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canAccept,
                     onClick = onAcceptClick,
@@ -118,7 +129,7 @@ fun LazyInfoScreen(
                     Text(text = acceptText)
                 }
                 if (rejectText != null && onRejectClick != null) {
-                    OutlinedButton(
+                    KmkTonalButton(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = onRejectClick,
                     ) {
@@ -128,55 +139,57 @@ fun LazyInfoScreen(
             }
         },
     ) { paddingValues ->
-        // Status bar scrim
+        // Solid opaque status bar cap (never translucent)
         Box(
             modifier = Modifier
                 .zIndex(2f)
-                .secondaryItemAlpha()
-                .background(MaterialTheme.colorScheme.background)
+                .background(kmk.canvas)
                 .fillMaxWidth()
                 .height(paddingValues.calculateTopPadding()),
         )
 
-        // KMK -->
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             state = listState,
             contentPadding = paddingValues + PaddingValues(
-                top = 48.dp,
+                top = 32.dp,
                 start = MaterialTheme.padding.medium,
                 end = MaterialTheme.padding.medium,
             ),
         ) {
             item {
-                Column {
-                    // KMK <--
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(bottom = MaterialTheme.padding.small)
-                            .size(48.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KmkIconWell(
+                        size = 64.dp,
+                        cornerRadius = KmkRadii.Card,
+                        containerColor = kmk.card,
+                        contentColor = kmk.accent,
+                        border = KmkTheme.borderStroke,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = kmk.accent,
+                        )
+                    }
                     Text(
                         text = headingText,
                         style = MaterialTheme.typography.headlineLarge,
+                        color = kmk.textPrimary,
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                     Text(
                         text = subtitleText,
-                        modifier = Modifier
-                            .secondaryItemAlpha()
-                            .padding(vertical = MaterialTheme.padding.small),
-                        style = MaterialTheme.typography.titleSmall,
+                        color = kmk.textSecondary,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                        style = MaterialTheme.typography.bodyLarge,
                     )
-                    // KMK -->
                 }
             }
 
             content()
         }
-        // KMK <--
     }
 }
 

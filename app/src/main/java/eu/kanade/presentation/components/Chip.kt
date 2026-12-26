@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,6 +43,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.animateElevation
 import androidx.compose.material3.SuggestionChipDefaults as SuggestionChipDefaultsM3
 
@@ -54,7 +57,9 @@ fun SuggestionChip(
     icon: @Composable (() -> Unit)? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     elevation: ChipElevation? = SuggestionChipDefaults.suggestionChipElevation(),
-    shape: Shape = MaterialTheme.shapes.small,
+    // KMK -->
+    shape: Shape = RoundedCornerShape(KmkRadii.Pill),
+    // KMK <--
     border: ChipBorder? = SuggestionChipDefaults.suggestionChipBorder(),
     colors: ChipColors = SuggestionChipDefaults.suggestionChipColors(),
 ) = Chip(
@@ -87,7 +92,9 @@ fun SuggestionChip(
     icon: @Composable (() -> Unit)? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     elevation: ChipElevation? = SuggestionChipDefaults.suggestionChipElevation(),
-    shape: Shape = MaterialTheme.shapes.small,
+    // KMK -->
+    shape: Shape = RoundedCornerShape(KmkRadii.Pill),
+    // KMK <--
     border: ChipBorder? = SuggestionChipDefaults.suggestionChipBorder(),
     colors: ChipColors = SuggestionChipDefaults.suggestionChipColors(),
 ) = Chip(
@@ -271,14 +278,14 @@ object SuggestionChipDefaults {
      */
     @Composable
     fun suggestionChipColors(
-        containerColor: Color = Color.Transparent,
-        labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-        iconContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-        disabledContainerColor: Color = Color.Transparent,
-        disabledLabelColor: Color = MaterialTheme.colorScheme.onSurface
-            .copy(alpha = 0.38f),
-        disabledIconContentColor: Color = MaterialTheme.colorScheme.onSurface
-            .copy(alpha = 0.38f),
+        // KMK -->
+        containerColor: Color = KmkTheme.colors.card,
+        labelColor: Color = KmkTheme.colors.textPrimary,
+        iconContentColor: Color = KmkTheme.colors.textSecondary,
+        disabledContainerColor: Color = KmkTheme.colors.well,
+        disabledLabelColor: Color = KmkTheme.colors.textTertiary,
+        disabledIconContentColor: Color = KmkTheme.colors.textTertiary,
+        // KMK <--
     ): ChipColors = ChipColors(
         containerColor = containerColor,
         labelColor = labelColor,
@@ -328,9 +335,10 @@ object SuggestionChipDefaults {
      */
     @Composable
     fun suggestionChipBorder(
-        borderColor: Color = MaterialTheme.colorScheme.outline,
-        disabledBorderColor: Color = MaterialTheme.colorScheme.onSurface
-            .copy(alpha = 0.12f),
+        // KMK -->
+        borderColor: Color = KmkTheme.colors.border,
+        disabledBorderColor: Color = KmkTheme.colors.border,
+        // KMK <--
         borderWidth: Dp = 1.0.dp,
     ): ChipBorder = ChipBorder(
         borderColor = borderColor,
@@ -351,14 +359,14 @@ object SuggestionChipDefaults {
      */
     @Composable
     fun elevatedSuggestionChipColors(
-        containerColor: Color = MaterialTheme.colorScheme.surface,
-        labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-        iconContentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface
-            .copy(alpha = 0.12f),
-        disabledLabelColor: Color = MaterialTheme.colorScheme.onSurface
-            .copy(alpha = 0.38f),
-        disabledIconContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+        // KMK -->
+        containerColor: Color = KmkTheme.colors.cardElevated,
+        labelColor: Color = KmkTheme.colors.textPrimary,
+        iconContentColor: Color = KmkTheme.colors.textSecondary,
+        disabledContainerColor: Color = KmkTheme.colors.well,
+        disabledLabelColor: Color = KmkTheme.colors.textTertiary,
+        disabledIconContentColor: Color = KmkTheme.colors.textTertiary,
+        // KMK <--
     ): ChipColors = ChipColors(
         containerColor = containerColor,
         labelColor = labelColor,

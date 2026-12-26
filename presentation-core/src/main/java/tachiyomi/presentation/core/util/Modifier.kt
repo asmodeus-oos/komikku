@@ -1,10 +1,8 @@
 package tachiyomi.presentation.core.util
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,13 +23,23 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.solidTint
+// KMK <--
 
 @Composable
 fun Modifier.selectedBackground(isSelected: Boolean): Modifier {
     if (!isSelected) return this
-    val alpha = if (isSystemInDarkTheme()) 0.16f else 0.22f
-    val color = MaterialTheme.colorScheme.secondary.copy(alpha = alpha)
+    // KMK -->
+    // 100% solid opaque selection tint (never translucent alpha overlay)
+    val kmk = KmkTheme.colors
+    val color = solidTint(
+        base = kmk.card,
+        tint = kmk.accent,
+        fraction = if (kmk.isDark) 0.18f else 0.14f,
+    )
     return this.drawBehind { drawRect(color) }
+    // KMK <--
 }
 
 fun Modifier.secondaryItemAlpha(): Modifier = this.alpha(SECONDARY_ALPHA)

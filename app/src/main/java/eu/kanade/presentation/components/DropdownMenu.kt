@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowRight
 import androidx.compose.material.icons.outlined.RadioButtonChecked
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
 // KMK -->
@@ -46,7 +48,14 @@ fun DropdownMenu(
     ComposeDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.sizeIn(minWidth = 196.dp, maxWidth = 196.dp),
+        // KMK -->
+        modifier = modifier.sizeIn(minWidth = 212.dp, maxWidth = 232.dp),
+        shape = RoundedCornerShape(20.dp),
+        containerColor = KmkTheme.colors.card,
+        border = KmkTheme.borderStroke,
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+        // KMK <--
         offset = offset,
         scrollState = scrollState,
         properties = properties,

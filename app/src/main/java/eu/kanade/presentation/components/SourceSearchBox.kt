@@ -3,7 +3,10 @@ package eu.kanade.presentation.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
@@ -27,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -45,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.isItemScrollingUp
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
@@ -118,12 +124,20 @@ fun SourcesSearchBox(
 
     var isFocused by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
+    // KMK -->
+    val kmk = KmkTheme.colors
+    val pillShape = RoundedCornerShape(KmkRadii.Pill)
     val colors = TextFieldDefaults.colors(
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        errorIndicatorColor = Color.Transparent,
-        cursorColor = MaterialTheme.colorScheme.onBackground,
+        focusedContainerColor = kmk.card,
+        unfocusedContainerColor = kmk.card,
+        focusedIndicatorColor = kmk.card,
+        unfocusedIndicatorColor = kmk.card,
+        errorIndicatorColor = MaterialTheme.colorScheme.error,
+        cursorColor = kmk.accent,
+        focusedTextColor = kmk.textPrimary,
+        unfocusedTextColor = kmk.textPrimary,
     )
+    // KMK <--
 
     BasicTextField(
         state = textFieldState,
@@ -135,13 +149,15 @@ fun SourcesSearchBox(
             .runOnEnterKeyPressed(action = searchAndClearFocus)
             .clearFocusOnSoftKeyboardHide(),
         enabled = true,
+        // KMK -->
         textStyle = MaterialTheme.typography.bodyMedium.copy(
-            color = MaterialTheme.colorScheme.onBackground,
+            color = kmk.textPrimary,
         ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         onKeyboardAction = { searchAndClearFocus() },
         lineLimits = TextFieldLineLimits.SingleLine,
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.onBackground),
+        cursorBrush = SolidColor(kmk.accent),
+        // KMK <--
         interactionSource = interactionSource,
         decorator = TextFieldDefaults.decorator(
             state = textFieldState,
@@ -151,7 +167,9 @@ fun SourcesSearchBox(
             interactionSource = interactionSource,
             placeholder = {
                 Text(
-                    modifier = Modifier.secondaryItemAlpha(),
+                    // KMK -->
+                    color = kmk.textTertiary,
+                    // KMK <--
                     text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -173,13 +191,17 @@ fun SourcesSearchBox(
             colors = colors,
             contentPadding = PaddingValues(MaterialTheme.padding.small),
             container = {
-                TextFieldDefaults.Container(
-                    enabled = true,
-                    isError = false,
-                    interactionSource = interactionSource,
-                    colors = colors,
-                    shape = RoundedCornerShape(24.dp),
+                // KMK -->
+                Box(
+                    modifier = Modifier
+                        .clip(pillShape)
+                        .background(kmk.card)
+                        .border(
+                            if (isFocused) KmkTheme.strongBorderStroke else KmkTheme.borderStroke,
+                            pillShape,
+                        ),
                 )
+                // KMK <--
             },
         ),
     )

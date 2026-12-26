@@ -22,10 +22,12 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +61,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
@@ -124,6 +127,8 @@ import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
@@ -569,7 +574,11 @@ private fun MangaScreenSmallImpl(
                             }
                         }
                     },
-                containerColor = MaterialTheme.colorScheme.primary,
+                // KMK -->
+                shape = RoundedCornerShape(KmkRadii.Pill),
+                containerColor = KmkTheme.colors.inkPill,
+                contentColor = KmkTheme.colors.onInkPill,
+                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                 // KMK <--
             )
         },
@@ -1027,7 +1036,11 @@ private fun MangaScreenLargeImpl(
                             }
                         }
                     },
-                containerColor = MaterialTheme.colorScheme.primary,
+                // KMK -->
+                shape = RoundedCornerShape(KmkRadii.Pill),
+                containerColor = KmkTheme.colors.inkPill,
+                contentColor = KmkTheme.colors.onInkPill,
+                elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
                 // KMK <--
             )
         },

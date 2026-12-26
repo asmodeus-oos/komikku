@@ -7,6 +7,7 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -61,8 +63,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -104,11 +104,16 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkActionTile
+import tachiyomi.presentation.core.components.KmkCard
+import tachiyomi.presentation.core.components.KmkSurfaceContainer
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.TextButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -143,90 +148,59 @@ fun MangaInfoBox(
     val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
     val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
     // KMK <--
-    Box(modifier = modifier) {
-        // Backdrop
-        val backdropGradientColors = listOf(
-            Color.Transparent,
-            MaterialTheme.colorScheme.background,
-        )
-        AsyncImage(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(manga)
-                .crossfade(true)
-                .build(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            // KMK -->
-            onSuccess = { result ->
-                val image = result.result.image
-                coverRatio.floatValue = image.height.toFloat() / image.width
-            },
-            // KMK <--
-            modifier = Modifier
-                .matchParentSize()
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = Brush.verticalGradient(
-                            colors = backdropGradientColors,
-                            // KMK -->
-                            startY = size.height / 2,
-                            // KMK <--
-                        ),
-                    )
-                }
-                // KMK -->
-                .background(MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.4f))
-                .blur(7.dp)
-                // .blur(4.dp)
-                // KMK <--
-                .alpha(0.2f),
-        )
-
-        // Manga & source info
-        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+    // KMK -->
+    // 100% solid opaque hero studio card (ZERO blur, ZERO haze, ZERO translucent backdrop bleed)
+    val kmk = KmkTheme.colors
+    KmkSurfaceContainer(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                start = 16.dp,
+                top = appBarPadding + 8.dp,
+                end = 16.dp,
+                bottom = 8.dp,
+            ),
+        shape = RoundedCornerShape(24.dp),
+        color = kmk.card,
+        contentColor = kmk.textPrimary,
+        border = KmkTheme.borderStroke,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides kmk.textPrimary) {
             if (!isTabletUi) {
                 MangaAndSourceTitlesSmall(
-                    appBarPadding = appBarPadding,
+                    appBarPadding = 0.dp,
                     manga = manga,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
-                    // KMK -->
                     isSourceIncognito = isSourceIncognito,
-                    // KMK <--
                     onCoverClick = onCoverClick,
                     doSearch = doSearch,
-                    // KMK -->
                     librarySearch = librarySearch,
                     onSourceClick = onSourceClick,
                     onCoverLoaded = onCoverLoaded,
                     coverRatio = coverRatio,
                     usePanoramaCover = usePanoramaCover,
                     topAlignCover = topAlignCover,
-                    // KMK <--
                 )
             } else {
                 MangaAndSourceTitlesLarge(
-                    appBarPadding = appBarPadding,
+                    appBarPadding = 0.dp,
                     manga = manga,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
-                    // KMK -->
                     isSourceIncognito = isSourceIncognito,
-                    // KMK <--
                     onCoverClick = onCoverClick,
                     doSearch = doSearch,
-                    // KMK -->
                     librarySearch = librarySearch,
                     onSourceClick = onSourceClick,
                     onCoverLoaded = onCoverLoaded,
                     coverRatio = coverRatio,
                     usePanoramaCover = usePanoramaCover,
-                    // KMK <--
                 )
             }
         }
     }
+    // KMK <--
 }
 
 @Composable
@@ -276,25 +250,33 @@ fun MangaActionRow(
         }
     }
 
-    Row(modifier = modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)) {
-        MangaActionButton(
+    // KMK -->
+    // Squircle quick-action tiles modeled on reference pin #14
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        KmkActionTile(
+            modifier = Modifier.weight(1f),
             title = if (favorite) {
                 stringResource(MR.strings.in_library)
             } else {
                 stringResource(MR.strings.add_to_library)
             },
             icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+            active = favorite,
+            accentActive = true,
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
         )
-        MangaActionButton(
+        KmkActionTile(
+            modifier = Modifier.weight(1f),
             title = when (nextUpdateDays) {
                 null -> stringResource(MR.strings.not_applicable)
                 0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
-                // KMK -->
                 FetchInterval.MANUAL_DISABLE -> stringResource(MR.strings.disabled)
-                // KMK <--
                 else -> pluralStringResource(
                     MR.plurals.day,
                     count = nextUpdateDays,
@@ -302,51 +284,44 @@ fun MangaActionRow(
                 )
             },
             icon = Icons.Default.HourglassEmpty
-                // KMK -->
                 .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
                 ?: Icons.Default.HourglassDisabled,
-            // KMK <--
-            color = if (isUserIntervalMode ||
-                // KMK -->
-                nextUpdateDays?.let { it <= 1 } == true
-                // KMK <--
-            ) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                defaultActionButtonColor
-            },
+            active = isUserIntervalMode || nextUpdateDays?.let { it <= 1 } == true,
+            accentActive = true,
             onClick = { onEditIntervalClicked?.invoke() },
         )
-        MangaActionButton(
+        KmkActionTile(
+            modifier = Modifier.weight(1f),
             title = if (trackingCount == 0) {
                 stringResource(MR.strings.manga_tracking_tab)
             } else {
                 pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
             },
             icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
-            color = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
+            active = trackingCount > 0,
             onClick = onTrackingClicked,
         )
         if (onWebViewClicked != null) {
-            MangaActionButton(
+            KmkActionTile(
+                modifier = Modifier.weight(1f),
                 title = stringResource(MR.strings.action_web_view),
                 icon = Icons.Outlined.Public,
-                color = MaterialTheme.colorScheme.primary, // KMK: defaultActionButtonColor
                 onClick = onWebViewClicked,
                 onLongClick = onWebViewLongClicked,
             )
         }
         // SY -->
         if (onMergeClicked != null) {
-            MangaActionButton(
+            KmkActionTile(
+                modifier = Modifier.weight(1f),
                 title = stringResource(SYMR.strings.merge),
                 icon = Icons.AutoMirrored.Outlined.CallMerge,
-                color = MaterialTheme.colorScheme.primary, // KMK: defaultActionButtonColor
                 onClick = onMergeClicked,
             )
         }
         // SY <--
     }
+    // KMK <--
 }
 
 @Composable
@@ -375,16 +350,25 @@ fun ExpandableMangaDescription(
         val desc =
             description.takeIf { !it.isNullOrBlank() } ?: stringResource(MR.strings.description_placeholder)
 
-        MangaSummary(
-            description = desc,
-            expanded = expanded,
-            notes = notes,
-            onEditNotesClicked = onEditNotes,
+        // KMK -->
+        KmkCard(
             modifier = Modifier
-                .padding(top = 8.dp)
-                .padding(horizontal = 16.dp)
-                .clickableNoIndication { onExpanded(!expanded) },
-        )
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp),
+            shape = RoundedCornerShape(20.dp),
+        ) {
+            MangaSummary(
+                description = desc,
+                expanded = expanded,
+                notes = notes,
+                onEditNotesClicked = onEditNotes,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .clickableNoIndication { onExpanded(!expanded) },
+            )
+        }
+        // KMK <--
         val tags = tagsProvider()
         if (!tags.isNullOrEmpty()) {
             Box(
@@ -505,7 +489,9 @@ private fun MangaAndSourceTitlesLarge(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
+            // KMK -->
+            .padding(16.dp),
+        // KMK <--
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // KMK -->
@@ -589,7 +575,9 @@ private fun MangaAndSourceTitlesSmall(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
+            // KMK -->
+            .padding(16.dp),
+        // KMK <--
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = if (topAlignCover) Alignment.Top else Alignment.CenterVertically,
     ) {
@@ -734,68 +722,73 @@ private fun ColumnScope.MangaContentInfo(
     Spacer(modifier = Modifier.height(2.dp))
 
     Row(
-        modifier = Modifier.secondaryItemAlpha(),
+        // KMK -->
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = Icons.Filled.PersonOutline,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-        )
-        Text(
-            text = author?.takeIf { it.isNotBlank() }
-                ?: stringResource(MR.strings.unknown_author),
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier
-                .clickableNoIndication(
-                    onLongClick = {
-                        if (!author.isNullOrBlank()) {
-                            // KMK -->
-                            tagSelected = author
-                            showMenu = true
-                            // KMK <--
-                        }
-                    },
-                    onClick = { if (!author.isNullOrBlank()) doSearch(author, true) },
-                ),
-            textAlign = textAlign,
-        )
-    }
-
-    if (!artist.isNullOrBlank() && author != artist) {
-        Row(
-            modifier = Modifier.secondaryItemAlpha(),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        CompositionLocalProvider(LocalContentColor provides KmkTheme.colors.textSecondary) {
+            // KMK <--
             Icon(
-                imageVector = Icons.Filled.Brush,
+                imageVector = Icons.Filled.PersonOutline,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = artist,
+                text = author?.takeIf { it.isNotBlank() }
+                    ?: stringResource(MR.strings.unknown_author),
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier
                     .clickableNoIndication(
                         onLongClick = {
-                            // KMK -->
-                            tagSelected = artist
-                            showMenu = true
-                            // KMK <--
+                            if (!author.isNullOrBlank()) {
+                                // KMK -->
+                                tagSelected = author
+                                showMenu = true
+                                // KMK <--
+                            }
                         },
-                        onClick = { doSearch(artist, true) },
+                        onClick = { if (!author.isNullOrBlank()) doSearch(author, true) },
                     ),
                 textAlign = textAlign,
             )
         }
     }
 
+    if (!artist.isNullOrBlank() && author != artist) {
+        Row(
+            // KMK -->
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(LocalContentColor provides KmkTheme.colors.textSecondary) {
+                // KMK <--
+                Icon(
+                    imageVector = Icons.Filled.Brush,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = artist,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier
+                        .clickableNoIndication(
+                            onLongClick = {
+                                // KMK -->
+                                tagSelected = artist
+                                showMenu = true
+                                // KMK <--
+                            },
+                            onClick = { doSearch(artist, true) },
+                        ),
+                    textAlign = textAlign,
+                )
+            }
+        }
+    }
+
     Spacer(modifier = Modifier.height(2.dp))
 
     Row(
-        modifier = Modifier.secondaryItemAlpha(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -966,10 +959,13 @@ private fun MangaSummary(
                 }
             },
             {
-                // scrim
-                val colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                // KMK -->
+                // 100% solid opaque expand/collapse bar (never translucent vertical gradient scrim)
+                val kmk = KmkTheme.colors
                 Box(
-                    modifier = Modifier.background(Brush.verticalGradient(colors = colors)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(kmk.card),
                     contentAlignment = Alignment.Center,
                 ) {
                     val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_caret_down)
@@ -978,12 +974,10 @@ private fun MangaSummary(
                         contentDescription = stringResource(
                             if (expanded) MR.strings.manga_info_collapse else MR.strings.manga_info_expand,
                         ),
-                        // KMK -->
-                        tint = MaterialTheme.colorScheme.primary, // KMK: onBackground
-                        // KMK <--
-                        modifier = Modifier.background(Brush.radialGradient(colors = colors.asReversed())),
+                        tint = kmk.accent,
                     )
                 }
+                // KMK <--
             },
         ),
     ) { (shrunk, actual, scrim), constraints ->

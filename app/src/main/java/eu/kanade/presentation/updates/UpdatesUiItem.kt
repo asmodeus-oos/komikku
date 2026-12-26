@@ -8,6 +8,8 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Circle
@@ -37,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -66,9 +70,13 @@ import mihon.feature.upcoming.DateHeading
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkCircleIconButton
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 import tachiyomi.presentation.core.util.selectedBackground
 
 internal fun LazyListScope.updatesLastUpdatedItem(
@@ -247,10 +255,12 @@ private fun UpdatesUiItem(
     // KMK <--
 ) {
     val haptic = LocalHapticFeedback.current
-    val textAlpha = if (update.read) DISABLED_ALPHA else 1f
-
     // KMK -->
-    val swipeBackground = MaterialTheme.colorScheme.primaryContainer
+    val kmk = KmkTheme.colors
+    val titleColor = if (update.read) kmk.textTertiary else kmk.textPrimary
+    val subtitleColor = if (update.read) kmk.textTertiary else kmk.textSecondary
+
+    val swipeBackground = kmk.accentSoft
     val swipeStart = remember(updateSwipeStartAction, update.read, update.bookmark, downloadStateProvider()) {
         getSwipeAction(
             action = updateSwipeStartAction,
@@ -272,17 +282,28 @@ private fun UpdatesUiItem(
         )
     }
 
+    val cardShape = RoundedCornerShape(KmkRadii.Card)
     SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
+        modifier = modifier
+            .padding(
+                start = 16.dp,
+                end = 16.dp,
+                top = if (isLeader) 5.dp else 2.dp,
+                bottom = 2.dp,
+            )
+            .clip(cardShape)
+            .border(
+                if (selected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
+                cardShape,
+            ),
         startActions = listOfNotNull(swipeStart),
         endActions = listOfNotNull(swipeEnd),
         swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
+        backgroundUntilSwipeThreshold = kmk.well,
     ) {
-        // KMK <--
         Row(
             modifier = Modifier
-                .selectedBackground(selected)
+                .background(if (selected) kmk.accentSoft else kmk.card)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = {
@@ -290,15 +311,10 @@ private fun UpdatesUiItem(
                         onLongClick()
                     },
                 )
-                .padding(top = if (isLeader) MaterialTheme.padding.small else 0.dp)
-                .padding(
-                    // KMK -->
-                    vertical = if (isLeader) MaterialTheme.padding.extraSmall else 0.dp,
-                    // KMK <--
-                    horizontal = MaterialTheme.padding.medium,
-                ),
+                .padding(horizontal = 12.dp, vertical = if (isLeader) 10.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // KMK <--
             // KMK -->
             val mangaCover = update.coverData
             val coverIsWide = coverRatio.floatValue <= RatioSwitchToPanorama
@@ -369,8 +385,10 @@ private fun UpdatesUiItem(
                     Text(
                         text = update.mangaTitle,
                         maxLines = 1,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = LocalContentColor.current.copy(alpha = textAlpha),
+                        // KMK -->
+                        style = MaterialTheme.typography.titleSmall,
+                        color = titleColor,
+                        // KMK <--
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -400,8 +418,10 @@ private fun UpdatesUiItem(
                     Text(
                         text = update.chapterName,
                         maxLines = 1,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = LocalContentColor.current.copy(alpha = textAlpha),
+                        // KMK -->
+                        style = MaterialTheme.typography.bodySmall.tabular(),
+                        color = subtitleColor,
+                        // KMK <--
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },
                         modifier = Modifier
@@ -412,7 +432,10 @@ private fun UpdatesUiItem(
                         Text(
                             text = readProgress,
                             maxLines = 1,
-                            color = LocalContentColor.current.copy(alpha = DISABLED_ALPHA),
+                            // KMK -->
+                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            color = kmk.textTertiary,
+                            // KMK <--
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -451,22 +474,27 @@ fun CollapseButton(
         !expanded,
     )
 
+    // KMK -->
     Box(
         modifier = modifier
-            .size(IndicatorSize + MaterialTheme.padding.extraSmall),
-        contentAlignment = Alignment.TopCenter,
+            .size(32.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        IconButton(
+        KmkCircleIconButton(
             onClick = { collapseToggle() },
-            modifier = Modifier.size(IndicatorSize),
+            size = 28.dp,
+            containerColor = KmkTheme.colors.well,
+            contentColor = KmkTheme.colors.textPrimary,
         ) {
             Icon(
                 painter = painter,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = KmkTheme.colors.textPrimary,
+                modifier = Modifier.size(18.dp),
             )
         }
     }
+    // KMK <--
 }
 
 private val IndicatorSize = MaterialTheme.padding.large

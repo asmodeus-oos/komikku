@@ -2,9 +2,12 @@ package eu.kanade.presentation.browse.components
 
 import android.util.DisplayMetrics
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dangerous
 import androidx.compose.material.icons.filled.Warning
@@ -33,6 +36,8 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.source.model.Source
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.source.local.isLocal
 
 private val defaultModifier = Modifier
@@ -87,14 +92,20 @@ fun ExtensionIcon(
 ) {
     when (extension) {
         is Extension.Available -> {
+            // KMK -->
+            val kmk = KmkTheme.colors
+            val iconShape = RoundedCornerShape(KmkRadii.Cover)
             AsyncImage(
                 model = extension.iconUrl,
                 contentDescription = null,
-                placeholder = ColorPainter(Color(0x1F888888)),
+                placeholder = ColorPainter(kmk.well),
                 error = rememberResourceBitmapPainter(id = R.drawable.cover_error),
                 modifier = modifier
-                    .clip(MaterialTheme.shapes.extraSmall),
+                    .clip(iconShape)
+                    .background(kmk.well)
+                    .border(KmkTheme.borderStroke, iconShape),
             )
+            // KMK <--
         }
         is Extension.Installed -> {
             val icon by extension.getIcon(density)

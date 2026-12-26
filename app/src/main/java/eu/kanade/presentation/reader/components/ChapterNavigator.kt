@@ -1,6 +1,8 @@
 package eu.kanade.presentation.reader.components
 
+// KMK -->
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SkipNext
@@ -48,6 +52,9 @@ import eu.kanade.presentation.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 
 @Composable
 fun ChapterNavigator(
@@ -90,18 +97,18 @@ fun ChapterNavigator(
     val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     val haptic = LocalHapticFeedback.current
 
-    // Match with toolbar background color set in ReaderActivity
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
-        .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
+    // KMK -->
+    // Subtle frosted floating pill navigator over manga pages
+    val kmk = KmkTheme.colors
+    val backgroundColor = kmk.card.copy(alpha = 0.88f)
     val buttonColor = IconButtonDefaults.filledIconButtonColors(
         containerColor = backgroundColor,
-        disabledContainerColor = backgroundColor,
-        // KMK -->
-        contentColor = MaterialTheme.colorScheme.primary,
-        // KMK <--
+        disabledContainerColor = kmk.well.copy(alpha = 0.78f),
+        contentColor = kmk.textPrimary,
+        disabledContentColor = kmk.textTertiary,
     )
-    val textColor = MaterialTheme.colorScheme.onSurface
+    val textColor = kmk.textPrimary
+    // KMK <--
 
     // We explicitly handle direction based on the reader viewer rather than the system direction
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -115,6 +122,12 @@ fun ChapterNavigator(
                 enabled = if (isRtl) enabledNext else enabledPrevious,
                 onClick = if (isRtl) onNextChapter else onPreviousChapter,
                 colors = buttonColor,
+                // KMK -->
+                shape = CircleShape,
+                modifier = Modifier
+                    .size(44.dp)
+                    .border(KmkTheme.borderStroke, CircleShape),
+                // KMK <--
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SkipPrevious,
@@ -129,9 +142,13 @@ fun ChapterNavigator(
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(24.dp))
+                            // KMK -->
+                            .padding(horizontal = 8.dp)
+                            .clip(RoundedCornerShape(KmkRadii.Pill))
                             .background(backgroundColor)
+                            .border(KmkTheme.borderStroke, RoundedCornerShape(KmkRadii.Pill))
                             .padding(horizontal = 16.dp),
+                        // KMK <--
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(contentAlignment = Alignment.CenterEnd) {
@@ -140,11 +157,18 @@ fun ChapterNavigator(
                                 text = currentPageText,
                                 // SY <--
                                 // KMK -->
+                                style = MaterialTheme.typography.labelLarge.tabular(),
                                 color = textColor,
                                 // KMK <--
                             )
                             // Taking up full length so the slider doesn't shift when 'currentPage' length changes
-                            Text(text = totalPages.toString(), color = Color.Transparent)
+                            Text(
+                                text = totalPages.toString(),
+                                // KMK -->
+                                style = MaterialTheme.typography.labelLarge.tabular(),
+                                color = backgroundColor,
+                                // KMK <--
+                            )
                         }
 
                         val interactionSource = remember { MutableInteractionSource() }
@@ -170,6 +194,7 @@ fun ChapterNavigator(
                         Text(
                             text = totalPages.toString(),
                             // KMK -->
+                            style = MaterialTheme.typography.labelLarge.tabular(),
                             color = textColor,
                             // KMK <--
                         )
@@ -183,6 +208,12 @@ fun ChapterNavigator(
                 enabled = if (isRtl) enabledPrevious else enabledNext,
                 onClick = if (isRtl) onPreviousChapter else onNextChapter,
                 colors = buttonColor,
+                // KMK -->
+                shape = CircleShape,
+                modifier = Modifier
+                    .size(44.dp)
+                    .border(KmkTheme.borderStroke, CircleShape),
+                // KMK <--
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SkipNext,
@@ -222,23 +253,29 @@ fun ChapterNavigatorVert(
             .padding(vertical = verticalPadding, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Match with toolbar background color set in ReaderActivity
-        val backgroundColor = MaterialTheme.colorScheme
-            .surfaceColorAtElevation(3.dp)
-            .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
+        // KMK -->
+        // 100% solid opaque pill navigator (ZERO alpha transparency)
+        val kmk = KmkTheme.colors
+        val backgroundColor = kmk.card
         val buttonColor = IconButtonDefaults.filledIconButtonColors(
             containerColor = backgroundColor,
-            disabledContainerColor = backgroundColor,
-            // KMK -->
-            contentColor = MaterialTheme.colorScheme.primary,
-            // KMK <--
+            disabledContainerColor = kmk.well,
+            contentColor = kmk.textPrimary,
+            disabledContentColor = kmk.textTertiary,
         )
-        val textColor = MaterialTheme.colorScheme.onSurface
+        val textColor = kmk.textPrimary
+        // KMK <--
 
         FilledIconButton(
             enabled = enabledPrevious,
             onClick = onPreviousChapter,
             colors = buttonColor,
+            // KMK -->
+            shape = CircleShape,
+            modifier = Modifier
+                .size(44.dp)
+                .border(KmkTheme.borderStroke, CircleShape),
+            // KMK <--
         ) {
             Icon(
                 imageVector = Icons.Outlined.SkipPrevious,

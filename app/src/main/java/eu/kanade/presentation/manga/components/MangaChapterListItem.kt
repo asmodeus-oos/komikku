@@ -1,5 +1,8 @@
 package eu.kanade.presentation.manga.components
 
+// KMK -->
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Circle
@@ -31,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,6 +49,9 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.tabular
 import tachiyomi.presentation.core.util.selectedBackground
 
 @Composable
@@ -70,7 +78,8 @@ fun MangaChapterListItem(
     modifier: Modifier = Modifier,
 ) {
     // KMK -->
-    val swipeBackground = MaterialTheme.colorScheme.primaryContainer
+    val kmk = KmkTheme.colors
+    val swipeBackground = kmk.accentSoft
     val swipeStart = remember(chapterSwipeStartAction, read, bookmark, downloadStateProvider()) {
         // KMK <--
         getSwipeAction(
@@ -95,28 +104,37 @@ fun MangaChapterListItem(
         )
     }
 
+    // KMK -->
+    val cardShape = RoundedCornerShape(KmkRadii.Tile)
     SwipeableActionsBox(
-        modifier = modifier.clipToBounds(),
+        modifier = modifier
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(cardShape)
+            .border(
+                if (selected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
+                cardShape,
+            ),
         startActions = listOfNotNull(swipeStart),
         endActions = listOfNotNull(swipeEnd),
         swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
+        backgroundUntilSwipeThreshold = kmk.well,
     ) {
         Row(
             modifier = Modifier
-                .selectedBackground(selected)
+                .background(if (selected) kmk.accentSoft else kmk.card)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                .padding(start = 14.dp, top = 12.dp, end = 6.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     var textHeight by remember { mutableIntStateOf(0) }
@@ -126,8 +144,8 @@ fun MangaChapterListItem(
                             contentDescription = stringResource(MR.strings.unread),
                             modifier = Modifier
                                 .height(8.dp)
-                                .padding(end = 4.dp),
-                            tint = MaterialTheme.colorScheme.primary,
+                                .padding(end = 2.dp),
+                            tint = kmk.accent,
                         )
                     }
                     if (bookmark) {
@@ -136,24 +154,23 @@ fun MangaChapterListItem(
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
                             modifier = Modifier
                                 .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = kmk.accent,
                         )
                     }
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleSmall.tabular(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },
-                        color = LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f),
+                        color = if (read) kmk.textTertiary else kmk.textPrimary,
                     )
                 }
 
                 Row {
-                    val subtitleStyle = MaterialTheme.typography.bodySmall
-                        .merge(
-                            color = LocalContentColor.current
-                                .copy(alpha = if (read) DISABLED_ALPHA else SECONDARY_ALPHA),
+                    val subtitleStyle = MaterialTheme.typography.bodySmall.tabular()
+                        .copy(
+                            color = if (read) kmk.textTertiary else kmk.textSecondary,
                         )
                     ProvideTextStyle(value = subtitleStyle) {
                         if (date != null) {
@@ -174,7 +191,7 @@ fun MangaChapterListItem(
                                 text = readProgress,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                color = LocalContentColor.current.copy(alpha = DISABLED_ALPHA),
+                                color = kmk.textTertiary,
                             )
                             if (scanlator != null/* SY --> */ || sourceName != null/* SY <-- */) DotSeparatorText()
                         }
@@ -208,6 +225,7 @@ fun MangaChapterListItem(
             )
         }
     }
+    // KMK <--
 }
 
 internal fun getSwipeAction(

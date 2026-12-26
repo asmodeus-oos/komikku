@@ -5,18 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,12 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEachIndexed
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.TabText
+import tachiyomi.presentation.core.components.KmkCircleIconButton
+import tachiyomi.presentation.core.components.KmkHairlineDivider
+import tachiyomi.presentation.core.components.KmkSegmentedControl
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 
 object TabbedDialogPaddings {
     val Horizontal = 24.dp
@@ -54,26 +53,26 @@ fun TabbedDialog(
         val scope = rememberCoroutineScope()
 
         Column {
-            Row {
-                PrimaryTabRow(
+            // KMK -->
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                KmkSegmentedControl(
+                    options = tabTitles,
+                    selectedIndex = pagerState.currentPage,
+                    onOptionSelected = { index ->
+                        scope.launch { pagerState.animateScrollToPage(index) }
+                    },
                     modifier = Modifier.weight(1f),
-                    selectedTabIndex = pagerState.currentPage,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    divider = {},
-                ) {
-                    tabTitles.fastForEachIndexed { index, tab ->
-                        Tab(
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                            text = { TabText(text = tab) },
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                }
+                )
 
-                tabOverflowMenuContent?.let { MoreMenu(it) }
+                tabOverflowMenuContent?.let {
+                    MoreMenu(it)
+                }
             }
-            HorizontalDivider()
+            KmkHairlineDivider(horizontalInset = 16.dp)
+            // KMK <--
 
             HorizontalPager(
                 modifier = Modifier.animateContentSize(),
@@ -90,13 +89,20 @@ private fun MoreMenu(
     content: @Composable ColumnScope.(() -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Box(modifier = Modifier.wrapContentSize(Alignment.TopStart)) {
-        IconButton(onClick = { expanded = true }) {
+    Box(modifier = Modifier.wrapContentSize(Alignment.TopStart).padding(start = 8.dp)) {
+        // KMK -->
+        KmkCircleIconButton(
+            onClick = { expanded = true },
+            containerColor = KmkTheme.colors.well,
+            size = 38.dp,
+        ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = stringResource(MR.strings.label_more),
+                modifier = Modifier.size(18.dp),
             )
         }
+        // KMK <--
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },

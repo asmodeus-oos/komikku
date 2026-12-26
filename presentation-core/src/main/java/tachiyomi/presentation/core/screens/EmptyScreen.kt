@@ -24,9 +24,11 @@ import androidx.compose.ui.util.fastForEach
 import dev.icerock.moko.resources.StringResource
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.presentation.core.components.ActionButton
+import tachiyomi.presentation.core.components.KmkIconWell
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.secondaryItemAlpha
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import kotlin.random.Random
 
 data class EmptyScreenAction(
@@ -64,6 +66,9 @@ fun EmptyScreen(
     // KMK <--
 ) {
     val face = remember { getRandomErrorFace() }
+    // KMK -->
+    val kmk = KmkTheme.colors
+    // KMK <--
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -72,22 +77,32 @@ fun EmptyScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Text(
-                text = face,
-                modifier = Modifier.secondaryItemAlpha(),
-                style = MaterialTheme.typography.displayMedium,
-            )
+        // KMK -->
+        KmkIconWell(
+            size = 96.dp,
+            cornerRadius = KmkRadii.CardLarge,
+            containerColor = kmk.card,
+            contentColor = kmk.textPrimary,
+            border = KmkTheme.borderStroke,
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = face,
+                    color = kmk.textSecondary,
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            }
         }
 
         Text(
             text = message,
             modifier = Modifier
-                .paddingFromBaseline(top = 24.dp)
-                .secondaryItemAlpha(),
-            style = MaterialTheme.typography.bodyMedium,
+                .paddingFromBaseline(top = 28.dp),
+            color = kmk.textSecondary,
+            style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
+        // KMK <--
 
         // KMK -->
         help?.invoke()

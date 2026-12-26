@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -9,11 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,9 +27,12 @@ import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
+import tachiyomi.presentation.core.components.KmkPillTabItem
+import tachiyomi.presentation.core.components.KmkPillTabRow
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun TabbedScreen(
@@ -54,6 +55,9 @@ fun TabbedScreen(
     // KMK <--
 
     Scaffold(
+        // KMK -->
+        containerColor = KmkTheme.colors.canvas,
+        // KMK <--
         topBar = {
             val tab = tabs[state.currentPage]
             val searchEnabled = tab.searchEnabled
@@ -99,19 +103,22 @@ fun TabbedScreen(
                 end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
             ),
         ) {
-            PrimaryTabRow(
-                selectedTabIndex = state.currentPage,
-                modifier = Modifier.zIndex(1f),
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    Tab(
-                        selected = state.currentPage == index,
-                        onClick = { scope.launch { state.animateScrollToPage(index) } },
-                        text = { TabText(text = stringResource(tab.titleRes), badgeCount = tab.badgeNumber) },
-                        unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+            // KMK -->
+            val pillTabs = tabs.map { tab ->
+                KmkPillTabItem(
+                    label = stringResource(tab.titleRes),
+                    badgeCount = tab.badgeNumber,
+                )
             }
+            KmkPillTabRow(
+                tabs = pillTabs,
+                selectedIndex = state.currentPage,
+                onTabSelected = { index -> scope.launch { state.animateScrollToPage(index) } },
+                modifier = Modifier
+                    .background(KmkTheme.colors.canvas)
+                    .zIndex(1f),
+            )
+            // KMK <--
 
             HorizontalPager(
                 modifier = Modifier.fillMaxSize(),

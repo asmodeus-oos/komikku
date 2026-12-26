@@ -6,6 +6,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.KmkIconWell
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
+// KMK <--
 
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
@@ -13,6 +18,20 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator()
+        // KMK -->
+        KmkIconWell(
+            size = 72.dp,
+            cornerRadius = KmkRadii.Card,
+            containerColor = KmkTheme.colors.card,
+            contentColor = KmkTheme.colors.inkPill,
+            border = KmkTheme.borderStroke,
+        ) {
+            CircularProgressIndicator(
+                color = KmkTheme.colors.inkPill,
+                trackColor = KmkTheme.colors.well,
+                strokeWidth = 3.dp,
+            )
+        }
+        // KMK <--
     }
 }

@@ -1,6 +1,9 @@
 package eu.kanade.presentation.library.components
 
+// KMK -->
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -48,6 +52,8 @@ import exh.debug.DebugToggles
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.selectedBackground
 import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 
@@ -112,14 +118,12 @@ fun MangaCompactGridItem(
                     // KMK <--
                     MangaCover.Book(
                         modifier = Modifier
-                            // KMK -->
-                            // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
-                            // KMK <--
                             .fillMaxWidth(),
                         data = coverData,
                         // KMK -->
-                        alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                        bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                        shape = RoundedCornerShape(KmkRadii.concentric(16.dp, 5.dp)),
+                        alpha = coverAlpha,
+                        bgColor = bgColor ?: KmkTheme.colors.well,
                         tint = onBgColor,
                         // KMK <--
                     )
@@ -156,49 +160,39 @@ private fun BoxScope.CoverTextOverlay(
     title: String,
     onClickContinueReading: (() -> Unit)? = null,
 ) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
-            .background(
-                Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    1f to Color(0xAA000000),
-                ),
-            )
-            .fillMaxHeight(0.33f)
-            .fillMaxWidth()
-            .align(Alignment.BottomCenter),
-    )
+    // KMK -->
+    // 100% solid opaque plaque (zero translucent scrims, zero text shadow blur)
+    val kmk = KmkTheme.colors
+    val bottomRadius = KmkRadii.concentric(16.dp, 5.dp)
     Row(
-        modifier = Modifier.align(Alignment.BottomStart),
-        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = bottomRadius, bottomEnd = bottomRadius))
+            .background(kmk.plaque)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         GridItemTitle(
             modifier = Modifier
                 .weight(1f)
-                .padding(8.dp),
+                .padding(end = if (onClickContinueReading != null) 6.dp else 0.dp),
             title = title,
-            style = MaterialTheme.typography.titleSmall.copy(
-                color = Color.White,
-                shadow = Shadow(
-                    color = Color.Black,
-                    blurRadius = 4f,
-                ),
+            style = MaterialTheme.typography.labelMedium.copy(
+                color = kmk.onPlaque,
             ),
             minLines = 1,
+            maxLines = 2,
         )
         if (onClickContinueReading != null) {
             ContinueReadingButton(
                 size = ContinueReadingButtonSizeSmall,
                 iconSize = ContinueReadingButtonIconSizeSmall,
                 onClick = onClickContinueReading,
-                modifier = Modifier.padding(
-                    end = ContinueReadingButtonGridPadding,
-                    bottom = ContinueReadingButtonGridPadding,
-                ),
             )
         }
     }
+    // KMK <--
 }
 
 /**
@@ -248,14 +242,12 @@ fun MangaComfortableGridItem(
                         if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {
                             MangaCover.Panorama(
                                 modifier = Modifier
-                                    // KMK -->
-                                    // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
-                                    // KMK <--
                                     .fillMaxWidth(),
                                 data = coverData,
                                 // KMK -->
-                                alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                                bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                                shape = RoundedCornerShape(KmkRadii.concentric(16.dp, 5.dp)),
+                                alpha = coverAlpha,
+                                bgColor = bgColor ?: KmkTheme.colors.well,
                                 tint = onBgColor,
                                 onCoverLoaded = { _, result ->
                                     val image = result.result.image
@@ -267,14 +259,12 @@ fun MangaComfortableGridItem(
                             // KMK <--
                             MangaCover.Book(
                                 modifier = Modifier
-                                    // KMK -->
-                                    // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
-                                    // KMK <--
                                     .fillMaxWidth(),
                                 data = coverData,
                                 // KMK -->
-                                alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                                bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                                shape = RoundedCornerShape(KmkRadii.concentric(16.dp, 5.dp)),
+                                alpha = coverAlpha,
+                                bgColor = bgColor ?: KmkTheme.colors.well,
                                 tint = onBgColor,
                                 onCoverLoaded = { _, result ->
                                     val image = result.result.image
@@ -313,9 +303,13 @@ fun MangaComfortableGridItem(
                 },
             )
             GridItemTitle(
-                modifier = Modifier.padding(4.dp),
+                // KMK -->
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 title = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = KmkTheme.colors.textPrimary,
+                ),
+                // KMK <--
                 minLines = 2,
                 maxLines = titleMaxLines,
             )
@@ -395,25 +389,29 @@ private fun GridItemSelectable(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    // KMK -->
+    // Concentric framed solid studio card modeled on reference pins #29, #32, #33, #67
+    val kmk = KmkTheme.colors
+    val cardShape = RoundedCornerShape(16.dp)
+    val cardColor = if (isSelected) kmk.accentSoft else kmk.card
+    val cardBorder = if (isSelected) KmkTheme.accentBorderStroke(2.dp) else KmkTheme.borderStroke
     Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(cardShape)
+            .background(cardColor)
+            .border(cardBorder, cardShape)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .selectedOutline(isSelected = isSelected, color = MaterialTheme.colorScheme.secondary)
-            .padding(4.dp),
+            .padding(5.dp),
     ) {
-        val contentColor = if (isSelected) {
-            MaterialTheme.colorScheme.onSecondary
-        } else {
-            LocalContentColor.current
-        }
+        val contentColor = kmk.textPrimary
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             content()
         }
     }
+    // KMK <--
 }
 
 /**
@@ -442,18 +440,28 @@ fun MangaListItem(
     // KMK <--
 ) {
     // KMK -->
+    val kmk = KmkTheme.colors
+    val cardShape = RoundedCornerShape(KmkRadii.Card)
     val bgColor = coverData.dominantCoverColors?.first?.let { Color(it) }.takeIf { libraryColored }
     val onBgColor = coverData.dominantCoverColors?.second.takeIf { libraryColored }
     // KMK <--
     Row(
         modifier = Modifier
-            .selectedBackground(isSelected)
-            .height(56.dp)
+            // KMK -->
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(cardShape)
+            .background(if (isSelected) kmk.accentSoft else kmk.card)
+            .border(
+                if (isSelected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
+                cardShape,
+            )
+            .height(64.dp)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
             )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        // KMK <--
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // KMK -->
@@ -461,21 +469,20 @@ fun MangaListItem(
             MangaCoverHide.Square(
                 modifier = Modifier
                     .fillMaxHeight(),
-                bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                shape = RoundedCornerShape(KmkRadii.CoverSmall),
+                bgColor = bgColor ?: kmk.well,
                 tint = onBgColor,
             )
         } else {
             // KMK <--
             MangaCover.Square(
                 modifier = Modifier
-                    // KMK -->
-                    // .alpha(coverAlpha)
-                    // KMK <--
                     .fillMaxHeight(),
                 data = coverData,
                 // KMK -->
+                shape = RoundedCornerShape(KmkRadii.CoverSmall),
                 alpha = coverAlpha,
-                bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                bgColor = bgColor ?: kmk.well,
                 tint = onBgColor,
                 size = MangaCover.Size.Big,
                 // KMK <--
@@ -484,11 +491,14 @@ fun MangaListItem(
         Text(
             text = title,
             modifier = Modifier
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 14.dp)
                 .weight(1f),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            // KMK -->
+            color = kmk.textPrimary,
+            style = MaterialTheme.typography.titleSmall,
+            // KMK <--
         )
         BadgeGroup(content = badge)
         if (onClickContinueReading != null) {
@@ -509,15 +519,20 @@ private fun ContinueReadingButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // KMK -->
+    // 100% solid circular tactile play button modeled on reference pin #33
+    val kmk = KmkTheme.colors
     Box(modifier = modifier) {
         FilledIconButton(
             onClick = onClick,
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
-                contentColor = contentColorFor(MaterialTheme.colorScheme.primaryContainer),
+                containerColor = kmk.inkPill,
+                contentColor = kmk.onInkPill,
             ),
-            modifier = Modifier.size(size),
+            modifier = Modifier
+                .size(size)
+                .border(BorderStroke(1.5.dp, kmk.card), CircleShape),
         ) {
             Icon(
                 imageVector = Icons.Filled.PlayArrow,
@@ -526,4 +541,5 @@ private fun ContinueReadingButton(
             )
         }
     }
+    // KMK <--
 }

@@ -37,6 +37,7 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 enum class ChapterDownloadAction {
@@ -94,15 +95,16 @@ private fun NotDownloadedIndicator(
                 hapticFeedback = LocalHapticFeedback.current,
                 onLongClick = { onClick(ChapterDownloadAction.START_NOW) },
                 onClick = { onClick(ChapterDownloadAction.START) },
-            )
-            .secondaryItemAlpha(),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_download_chapter_24dp),
             contentDescription = stringResource(MR.strings.manga_download),
             modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.primary, // KMK: onSurfaceVariant
+            // KMK -->
+            tint = KmkTheme.colors.textSecondary,
+            // KMK <--
         )
     }
 }
@@ -138,7 +140,9 @@ private fun DownloadingIndicator(
                 modifier = IndicatorModifier,
                 color = strokeColor,
                 strokeWidth = IndicatorStrokeWidth,
-                trackColor = Color.Transparent,
+                // KMK -->
+                trackColor = KmkTheme.colors.well,
+                // KMK <--
                 strokeCap = StrokeCap.Butt,
             )
         } else {
@@ -157,7 +161,9 @@ private fun DownloadingIndicator(
                 modifier = IndicatorModifier,
                 color = strokeColor,
                 strokeWidth = IndicatorSize / 2,
-                trackColor = Color.Transparent,
+                // KMK -->
+                trackColor = KmkTheme.colors.well,
+                // KMK <--
                 strokeCap = StrokeCap.Butt,
                 gapSize = 0.dp,
             )

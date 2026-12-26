@@ -21,23 +21,32 @@ import eu.kanade.tachiyomi.R
 import tachiyomi.domain.source.model.Source
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.source.local.isLocal
 
 @Composable
 internal fun DownloadsBadge(count: Long) {
     if (count > 0) {
+        // KMK -->
         Badge(
             text = "$count",
-            color = MaterialTheme.colorScheme.tertiary,
-            textColor = MaterialTheme.colorScheme.onTertiary,
+            color = KmkTheme.colors.inkPill,
+            textColor = KmkTheme.colors.onInkPill,
         )
+        // KMK <--
     }
 }
 
 @Composable
 internal fun UnreadBadge(count: Long) {
     if (count > 0) {
-        Badge(text = "$count")
+        // KMK -->
+        Badge(
+            text = "$count",
+            color = KmkTheme.colors.accent,
+            textColor = KmkTheme.colors.onAccent,
+        )
+        // KMK <--
     }
 }
 
@@ -55,7 +64,7 @@ internal fun LanguageBadge(
             val iconResId = getLanguageIconID(sourceLanguage) ?: R.drawable.globe
             Badge(
                 painter = painterResource(id = iconResId),
-                color = Color.Transparent,
+                color = KmkTheme.colors.well,
                 modifier = Modifier
                     .width(25.dp)
                     .height(18.dp),
@@ -64,8 +73,8 @@ internal fun LanguageBadge(
             // KMK <--
             Badge(
                 text = sourceLanguage.uppercase(),
-                color = MaterialTheme.colorScheme.tertiary,
-                textColor = MaterialTheme.colorScheme.onTertiary,
+                color = KmkTheme.colors.well,
+                textColor = KmkTheme.colors.textPrimary,
             )
         }
     }

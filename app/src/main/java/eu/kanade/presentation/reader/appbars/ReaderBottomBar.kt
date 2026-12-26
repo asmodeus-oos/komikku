@@ -24,6 +24,8 @@ import kotlinx.collections.immutable.ImmutableSet
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
+// KMK <--
 
 @Composable
 fun ReaderBottomBar(
@@ -51,7 +53,7 @@ fun ReaderBottomBar(
     modifier: Modifier = Modifier,
 ) {
     // KMK -->
-    val iconColor = MaterialTheme.colorScheme.primary
+    val iconColor = KmkTheme.colors.textPrimary
     // KMK <--
     Row(
         modifier = modifier
