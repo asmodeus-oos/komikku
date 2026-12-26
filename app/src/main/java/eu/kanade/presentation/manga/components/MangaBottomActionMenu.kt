@@ -49,6 +49,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
@@ -57,6 +59,8 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInputScale
+import dev.chrisbanes.haze.hazeEffect
 import eu.kanade.presentation.components.DownloadDropdownMenu
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.manga.DownloadAction
@@ -70,7 +74,10 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.LocalHazeState
+import tachiyomi.presentation.core.theme.kmkFloatingActionBarHazeStyle
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -92,17 +99,30 @@ fun MangaBottomActionMenu(
     ) {
         val scope = rememberCoroutineScope()
         // KMK -->
+        val kmk = KmkTheme.colors
+        val hazeState = LocalHazeState.current
+        val hazeStyle = remember(kmk) { kmkFloatingActionBarHazeStyle(kmk) }
         Surface(
             modifier = modifier
                 .windowInsetsPadding(
                     WindowInsets.navigationBars
                         .only(WindowInsetsSides.Bottom),
                 )
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = KmkTheme.colors.card,
-            contentColor = KmkTheme.colors.textPrimary,
-            border = KmkTheme.borderStroke,
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .clip(KmkShapeTokens.Dock)
+                .then(
+                    if (hazeState != null) {
+                        Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
+                            inputScale = HazeInputScale.Fixed(0.5f)
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
+            shape = KmkShapeTokens.Dock,
+            color = if (hazeState != null) Color.Transparent else kmk.card.copy(alpha = 0.90f),
+            contentColor = kmk.textPrimary,
+            border = KmkTheme.strongBorderStroke,
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
         ) {
@@ -285,17 +305,30 @@ fun LibraryBottomActionMenu(
     ) {
         val scope = rememberCoroutineScope()
         // KMK -->
+        val kmk = KmkTheme.colors
+        val hazeState = LocalHazeState.current
+        val hazeStyle = remember(kmk) { kmkFloatingActionBarHazeStyle(kmk) }
         Surface(
             modifier = modifier
                 .windowInsetsPadding(
                     WindowInsets.navigationBars
                         .only(WindowInsetsSides.Bottom),
                 )
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = KmkTheme.colors.card,
-            contentColor = KmkTheme.colors.textPrimary,
-            border = KmkTheme.borderStroke,
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .clip(KmkShapeTokens.Dock)
+                .then(
+                    if (hazeState != null) {
+                        Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
+                            inputScale = HazeInputScale.Fixed(0.5f)
+                        }
+                    } else {
+                        Modifier
+                    },
+                ),
+            shape = KmkShapeTokens.Dock,
+            color = if (hazeState != null) Color.Transparent else kmk.card.copy(alpha = 0.90f),
+            contentColor = kmk.textPrimary,
+            border = KmkTheme.strongBorderStroke,
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
         ) {

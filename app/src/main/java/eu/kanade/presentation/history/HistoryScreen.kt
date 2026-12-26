@@ -66,6 +66,9 @@ fun HistoryScreen(
     // KMK <--
 
     Scaffold(
+        // KMK -->
+        containerColor = tachiyomi.presentation.core.theme.KmkTheme.colors.canvas,
+        // KMK <--
         topBar = { scrollBehavior ->
             // KMK -->
             when {

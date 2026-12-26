@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.hazeEffect
 import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
@@ -48,7 +49,9 @@ fun NavigationBar(
         .clip(KmkShapeTokens.Dock)
         .then(
             if (hazeState != null) {
-                Modifier.hazeEffect(state = hazeState, style = hazeStyle)
+                Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
+                    inputScale = HazeInputScale.Fixed(0.5f)
+                }
             } else {
                 Modifier
             },

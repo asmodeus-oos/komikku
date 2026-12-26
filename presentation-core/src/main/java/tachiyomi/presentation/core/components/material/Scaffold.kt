@@ -18,6 +18,7 @@
 
 package tachiyomi.presentation.core.components.material
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.MutableWindowInsets
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -38,6 +39,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -53,7 +55,10 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMapNotNull
 import androidx.compose.ui.util.fastMaxBy
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import tachiyomi.presentation.core.theme.LocalBottomBarPadding
+import tachiyomi.presentation.core.theme.LocalTopBarHazeState
 import kotlin.math.max
 
 /**
@@ -124,6 +129,7 @@ fun Scaffold(
     val remainingWindowInsets = remember { MutableWindowInsets() }
     // KMK -->
     val inheritedBottomBarPadding = LocalBottomBarPadding.current
+    val topBarHazeState = remember { HazeState() }
     // KMK <--
     androidx.compose.material3.Surface(
         modifier = Modifier
@@ -139,10 +145,20 @@ fun Scaffold(
     ) {
         ScaffoldLayout(
             fabPosition = floatingActionButtonPosition,
-            topBar = { topBar(topBarScrollBehavior) },
+            // KMK -->
+            topBar = {
+                CompositionLocalProvider(LocalTopBarHazeState provides topBarHazeState) {
+                    topBar(topBarScrollBehavior)
+                }
+            },
             startBar = startBar,
             bottomBar = bottomBar,
-            content = content,
+            content = { innerPadding ->
+                Box(modifier = Modifier.hazeSource(state = topBarHazeState)) {
+                    content(innerPadding)
+                }
+            },
+            // KMK <--
             snackbar = snackbarHost,
             contentWindowInsets = remainingWindowInsets,
             fab = floatingActionButton,

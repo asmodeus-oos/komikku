@@ -1,11 +1,11 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -20,7 +20,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import dev.chrisbanes.haze.HazeInputScale
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteScreenModel
 import eu.kanade.tachiyomi.ui.browse.feed.FeedScreenModel
@@ -30,9 +35,9 @@ import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.KmkPillTabItem
 import tachiyomi.presentation.core.components.KmkPillTabRow
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.kmkTopBarHazeStyle
 
 @Composable
 fun TabbedScreen(
@@ -50,13 +55,17 @@ fun TabbedScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     // KMK -->
+    val kmk = KmkTheme.colors
     val feedState by feedScreenModel.state.collectAsState()
     val bulkFavoriteState by bulkFavoriteScreenModel.state.collectAsState()
+    val tabsHazeState = remember { HazeState() }
+    val tabsHazeStyle = remember(kmk) { kmkTopBarHazeStyle(kmk) }
+    val layoutDirection = LocalLayoutDirection.current
     // KMK <--
 
     Scaffold(
         // KMK -->
-        containerColor = KmkTheme.colors.canvas,
+        containerColor = kmk.canvas,
         // KMK <--
         topBar = {
             val tab = tabs[state.currentPage]
@@ -96,14 +105,33 @@ fun TabbedScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
-        Column(
-            modifier = Modifier.padding(
-                top = contentPadding.calculateTopPadding(),
-                start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
-                end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-            ),
+        // KMK -->
+        val topBarInset = contentPadding.calculateTopPadding()
+        val tabsHeight = 52.dp
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = contentPadding.calculateStartPadding(layoutDirection),
+                    end = contentPadding.calculateEndPadding(layoutDirection),
+                ),
         ) {
-            // KMK -->
+            HorizontalPager(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .hazeSource(state = tabsHazeState),
+                state = state,
+                verticalAlignment = Alignment.Top,
+            ) { page ->
+                tabs[page].content(
+                    PaddingValues(
+                        top = topBarInset + tabsHeight,
+                        bottom = contentPadding.calculateBottomPadding(),
+                    ),
+                    snackbarHostState,
+                )
+            }
+
             val pillTabs = tabs.map { tab ->
                 KmkPillTabItem(
                     label = stringResource(tab.titleRes),
@@ -115,22 +143,16 @@ fun TabbedScreen(
                 selectedIndex = state.currentPage,
                 onTabSelected = { index -> scope.launch { state.animateScrollToPage(index) } },
                 modifier = Modifier
-                    .background(KmkTheme.colors.canvas)
+                    .align(Alignment.TopCenter)
+                    .padding(top = topBarInset)
+                    .fillMaxWidth()
+                    .hazeEffect(state = tabsHazeState, style = tabsHazeStyle) {
+                        inputScale = HazeInputScale.Fixed(0.5f)
+                    }
                     .zIndex(1f),
             )
-            // KMK <--
-
-            HorizontalPager(
-                modifier = Modifier.fillMaxSize(),
-                state = state,
-                verticalAlignment = Alignment.Top,
-            ) { page ->
-                tabs[page].content(
-                    PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                    snackbarHostState,
-                )
-            }
         }
+        // KMK <--
     }
 }
 

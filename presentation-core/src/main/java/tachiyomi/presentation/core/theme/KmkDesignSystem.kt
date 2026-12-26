@@ -391,6 +391,12 @@ val LocalKmkColors = staticCompositionLocalOf { DefaultLightKmkColors }
 val LocalHazeState = staticCompositionLocalOf<HazeState?> { null }
 
 /**
+ * Provides the active [HazeState] from a [Scaffold] scrolling body so [AppBar] / top toolbars
+ * render frosted blur over content scrolling underneath them.
+ */
+val LocalTopBarHazeState = staticCompositionLocalOf<HazeState?> { null }
+
+/**
  * Provides bottom overlay padding from a floating dock so nested tab [Scaffold]s
  * pad their scrollable content & FABs cleanly above the dock while still letting
  * content scroll visibly behind the frosted capsule dock.
@@ -402,11 +408,60 @@ val LocalBottomBarPadding = staticCompositionLocalOf { 0.dp }
  */
 fun kmkHazeStyle(
     kmk: KmkColors,
-    blurRadius: Dp = 18.dp,
+    blurRadius: Dp = 16.dp,
     alpha: Float = if (kmk.isDark) 0.78f else 0.82f,
 ): HazeStyle = HazeStyle(
     backgroundColor = kmk.card,
     tint = HazeDefaults.tint(kmk.card.copy(alpha = alpha)),
+    blurRadius = blurRadius,
+)
+
+/**
+ * Frosted haze style for top app bars and floating category/browse pill tab rows.
+ */
+fun kmkTopBarHazeStyle(
+    kmk: KmkColors,
+    blurRadius: Dp = 18.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = kmk.canvas,
+    tint = HazeDefaults.tint(kmk.canvas.copy(alpha = if (kmk.isDark) 0.72f else 0.78f)),
+    blurRadius = blurRadius,
+)
+
+/**
+ * Frosted glass style for blurred manga title overlays anchored on cover artwork.
+ * Maintains strong contrast for crisp white title text across bright and dark covers.
+ */
+fun kmkCoverTitleHazeStyle(
+    isDark: Boolean,
+    blurRadius: Dp = 14.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = if (isDark) Color(0xFF121216) else Color(0xFF1A1A20),
+    tint = HazeDefaults.tint(Color(0xFF101014).copy(alpha = 0.56f)),
+    blurRadius = blurRadius,
+)
+
+/**
+ * Frosted glass style for chapter-count, unread, and download badges floating on manga covers.
+ */
+fun kmkBadgeHazeStyle(
+    accentTint: Color,
+    blurRadius: Dp = 10.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = accentTint.copy(alpha = 1f),
+    tint = HazeDefaults.tint(accentTint),
+    blurRadius = blurRadius,
+)
+
+/**
+ * Frosted haze style for floating contextual selection bottom bars.
+ */
+fun kmkFloatingActionBarHazeStyle(
+    kmk: KmkColors,
+    blurRadius: Dp = 16.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = kmk.card,
+    tint = HazeDefaults.tint(kmk.card.copy(alpha = if (kmk.isDark) 0.80f else 0.86f)),
     blurRadius = blurRadius,
 )
 

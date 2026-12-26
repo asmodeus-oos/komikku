@@ -66,12 +66,17 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeInputScale
+import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.hazeEffect
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.KmkCircleIconButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.KmkRadii
 import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.LocalTopBarHazeState
+import tachiyomi.presentation.core.theme.kmkTopBarHazeStyle
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -152,14 +157,35 @@ fun AppBar(
 ) {
     // KMK -->
     val kmk = KmkTheme.colors
-    val containerColor = backgroundColor ?: if (isActionMode) kmk.inkPill else kmk.canvas
+    val topBarHazeState = LocalTopBarHazeState.current
+    val useHaze = backgroundColor == null && !isActionMode && topBarHazeState != null
+    val hazeStyle = remember(kmk) { kmkTopBarHazeStyle(kmk) }
+    val containerColor = when {
+        useHaze -> Color.Transparent
+        backgroundColor != null -> backgroundColor
+        isActionMode -> kmk.inkPill
+        else -> kmk.canvas
+    }
     val contentColor = if (isActionMode) kmk.onInkPill else kmk.textPrimary
-    val buttonContainer = if (isActionMode) kmk.inkPill else kmk.card
+    val buttonContainer = when {
+        isActionMode -> kmk.inkPill
+        useHaze -> kmk.card.copy(alpha = if (kmk.isDark) 0.72f else 0.84f)
+        else -> kmk.card
+    }
     val buttonBorder = if (isActionMode) BorderStroke(1.dp, kmk.onInkPill) else KmkTheme.borderStroke
-    // KMK <--
     Column(
-        modifier = modifier,
+        modifier = modifier.then(
+            if (useHaze) {
+                Modifier.hazeEffect(state = topBarHazeState, style = hazeStyle) {
+                    inputScale = HazeInputScale.Fixed(0.5f)
+                    progressive = HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0.72f)
+                }
+            } else {
+                Modifier
+            },
+        ),
     ) {
+        // KMK <--
         TopAppBar(
             navigationIcon = {
                 if (isActionMode) {
@@ -226,6 +252,16 @@ fun AppBar(
             ),
             scrollBehavior = scrollBehavior,
         )
+        // KMK -->
+        if (useHaze) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(kmk.border.copy(alpha = 0.45f)),
+            )
+        }
+        // KMK <--
     }
 }
 
