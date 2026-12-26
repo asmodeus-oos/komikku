@@ -94,8 +94,8 @@ class ExtensionStoreTest {
         store(KEIYOUSHI_LEGACY_URL, KEIYOUSHI_KEY).githubOwner shouldBe "keiyoushi"
         store(KEIYOUSHI_V2_URL, KEIYOUSHI_KEY).githubOwner shouldBe "keiyoushi"
         store("https://github.com/some-org/repo/blob/main/index.min.json", "k").githubOwner shouldBe "some-org"
-        store("https://Komikku-App.github.io/extensions/index.min.json", "k").githubOwner shouldBe "Komikku-App"
-        store("https://komikku-app.github.io", "k").githubOwner shouldBe "komikku-app"
+        store("https://Asmodeus-Oos.github.io/extensions/index.min.json", "k").githubOwner shouldBe "Asmodeus-Oos"
+        store("https://asmodeus-oos.github.io", "k").githubOwner shouldBe "asmodeus-oos"
     }
 
     @Test

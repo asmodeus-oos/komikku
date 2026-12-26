@@ -28,7 +28,7 @@ android {
     namespace = "eu.kanade.tachiyomi"
 
     defaultConfig {
-        applicationId = "app.komikku"
+        applicationId = "app.kokruin"
 
         versionCode = 82
         versionName = "1.14.2"
@@ -42,6 +42,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // KMK -->
+    val komikuruKeystorePath = System.getenv("KOMIKURU_KEYSTORE_PATH")
+        ?: project.findProperty("KOMIKURU_KEYSTORE_PATH")?.toString()
+    val komikuruKeystoreFile = komikuruKeystorePath?.let { file(it) }?.takeIf { it.exists() }
+    if (komikuruKeystoreFile != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = komikuruKeystoreFile
+                storePassword = System.getenv("KOMIKURU_KEYSTORE_PASSWORD")
+                    ?: project.findProperty("KOMIKURU_KEYSTORE_PASSWORD")?.toString()
+                keyAlias = System.getenv("KOMIKURU_KEY_ALIAS")
+                    ?: project.findProperty("KOMIKURU_KEY_ALIAS")?.toString()
+                keyPassword = System.getenv("KOMIKURU_KEY_PASSWORD")
+                    ?: project.findProperty("KOMIKURU_KEY_PASSWORD")?.toString()
+            }
+        }
+    }
+    // KMK <--
+
     buildTypes {
         val debug = getByName("debug") {
             applicationIdSuffix = ".dev"
@@ -53,6 +72,12 @@ android {
             isShrinkResources = Config.enableCodeShrink
 
             proguardFiles("proguard-android-optimize.txt", "proguard-rules.pro")
+
+            // KMK -->
+            if (komikuruKeystoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            // KMK <--
 
             buildConfigField("String", "BUILD_TIME", "\"${getBuildTime(useLatestCommitTime = true)}\"")
         }

@@ -15,14 +15,14 @@ data class ExtensionStore(
     )
 }
 
-const val REPO_HELP = "https://komikku-app.github.io/docs/guides/getting-started#adding-sources"
+const val REPO_HELP = "https://github.com/asmodeus-oos/komikku"
 
-// cuong-tran's key
+// Trusted extension signing key
 const val KOMIKKU_SIGNATURE = "cbec121aa82ebb02aaa73806992e0368a97d47b5451ed6524816d03084c45905"
 const val REPO_SIGNATURE = "9add655a78e96c4ec7a53ef89dccb557cb5d767489fac5e785d671a5a75d4da2"
 
 // KMK -->
-// cuong-tran's second key
+// Secondary trusted signing key
 const val ANIKKU_SIGNATURE = "a5e2027162d4b7294d54fd069af923eee4078cc097765d3a0d84a747d3a8356e"
 
 /** Signing key of a store migrated from the old repo preference, until its first refresh fills in the real one. */

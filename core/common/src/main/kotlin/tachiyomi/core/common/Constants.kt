@@ -4,8 +4,8 @@ object Constants {
     // KMK -->
     // Sponsor link removed per project rule
     // KMK <--
-    const val URL_HELP = "https://komikku-app.github.io/docs/guides/troubleshooting/"
-    const val URL_HELP_UPCOMING = "https://komikku-app.github.io/docs/faq/updates/upcoming"
+    const val URL_HELP = "https://github.com/asmodeus-oos/komikku"
+    const val URL_HELP_UPCOMING = "https://github.com/asmodeus-oos/komikku"
 
     const val MANGA_EXTRA = "manga"
 

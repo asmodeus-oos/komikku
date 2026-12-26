@@ -24,7 +24,7 @@ import dev.chrisbanes.haze.HazeStyle
 import tachiyomi.presentation.core.R
 
 /**
- * Komikku Tactile Studio Design System
+ * KomiKuru Tactile Studio Design System
  *
  * Non-negotiable directives:
  * - Never generic, never Material / Material 3 / Material 3 Expressive look.

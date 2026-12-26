@@ -20,10 +20,10 @@
 #
 # STRIKES: every hard-tier close counts one strike against the author (counted live
 # from their `ai-slop`-labelled PRs, so it survives workflow restarts). At
-# STRIKE_LIMIT the author is blocked from the komikku-app organization, IF the
+# STRIKE_LIMIT the author is blocked from the asmodeus-oos organization, IF the
 # BLOCK_USERS_TOKEN secret exists. GITHUB_TOKEN cannot block users (that API is
 # organization-scoped); an organization owner mints a fine-grained PAT with
-# resource owner `komikku-app` whose ONLY permission is the organization permission
+# resource owner `asmodeus-oos` whose ONLY permission is the organization permission
 # "Blocking users: write" (no repository access), and stores it as the
 # BLOCK_USERS_TOKEN Actions secret. Without the secret the workflow still counts
 # and announces strikes; blocking just stays manual.

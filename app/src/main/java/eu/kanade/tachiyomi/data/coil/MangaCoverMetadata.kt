@@ -14,7 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Object that holds info about a covers size ratio + dominant colors
- * @author Jays2Kings
+ *
  */
 object MangaCoverMetadata {
     private val preferences by injectLazy<LibraryPreferences>()
@@ -72,7 +72,7 @@ object MangaCoverMetadata {
      * This is only for loading color first time it appears on Library/Browse. Any new colors caused by loading new
      * cover when open a manga detail or change cover will be updated separately on [MangaScreenModel.setPaletteColor].
      *
-     * @author Jays2Kings, cuong-tran
+     *
      */
     fun setRatioAndColors(
         mangaCover: MangaCover,

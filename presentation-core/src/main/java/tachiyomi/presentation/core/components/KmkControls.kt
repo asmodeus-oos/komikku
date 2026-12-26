@@ -84,7 +84,7 @@ import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
 
 /**
- * Bespoke Komikku Tactile Studio Dialog — NEVER stock Material 3 AlertDialog.
+ * Bespoke KomiKuru Tactile Studio Dialog — NEVER stock Material 3 AlertDialog.
  * 28.dp rounded elevated container, 1.dp crisp hairline border, optional icon well,
  * tight-tracked Plus Jakarta Sans title, spacious content, and aligned full-pill actions.
  */

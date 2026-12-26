@@ -47,7 +47,7 @@ private val customDecoderKey = Extras.Key(default = false)
 // KMK -->
 /**
  * Calculate the best [Palette.Swatch] from [Palette]
- * @author Jays2Kings
+ *
  */
 fun Palette.getBestColor(): Int? {
     // How big is the vibrant color

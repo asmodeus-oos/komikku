@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,7 +58,6 @@ import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.CustomIcons
-import tachiyomi.presentation.core.icons.Discord
 import tachiyomi.presentation.core.icons.Github
 import tachiyomi.presentation.core.theme.KmkTheme
 import uy.kohesive.injekt.Injekt
@@ -230,20 +227,13 @@ class AboutScreen : Screen() {
                             .padding(horizontal = 16.dp, vertical = 6.dp),
                     ) {
                         TextPreferenceWidget(
-                            title = stringResource(MR.strings.help_translate),
-                            onPreferenceClick = {
-                                uriHandler.openUri("https://hosted.weblate.org/engage/komikku-app/")
-                            },
-                        )
-                        KmkHairlineDivider(horizontalInset = 16.dp)
-                        TextPreferenceWidget(
                             title = stringResource(MR.strings.licenses),
                             onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
                         )
                         KmkHairlineDivider(horizontalInset = 16.dp)
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.privacy_policy),
-                            onPreferenceClick = { uriHandler.openUri("https://komikku-app.github.io/privacy/") },
+                            onPreferenceClick = { uriHandler.openUri("https://github.com/asmodeus-oos/komikku") },
                         )
                     }
                 }
@@ -257,27 +247,7 @@ class AboutScreen : Screen() {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         KmkCircleIconButton(
-                            onClick = { uriHandler.openUri("https://komikku-app.github.io") },
-                            size = 46.dp,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Public,
-                                contentDescription = stringResource(MR.strings.website),
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                        KmkCircleIconButton(
-                            onClick = { uriHandler.openUri("https://discord.gg/85jB7V5AJR") },
-                            size = 46.dp,
-                        ) {
-                            Icon(
-                                imageVector = CustomIcons.Discord,
-                                contentDescription = "Discord",
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                        KmkCircleIconButton(
-                            onClick = { uriHandler.openUri("https://github.com/komikku-app") },
+                            onClick = { uriHandler.openUri("https://github.com/asmodeus-oos/komikku") },
                             size = 46.dp,
                         ) {
                             Icon(

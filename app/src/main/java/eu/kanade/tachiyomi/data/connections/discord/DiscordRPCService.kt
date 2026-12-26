@@ -1,7 +1,6 @@
 // AM (DISCORD) -->
 
 // Taken from Animiru. Thank you Quickdev for permission!
-// Much improved by Cuong-Tran
 
 package eu.kanade.tachiyomi.data.connections.discord
 
