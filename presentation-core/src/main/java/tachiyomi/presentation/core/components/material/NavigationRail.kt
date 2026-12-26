@@ -51,7 +51,7 @@ fun NavigationRail(
         .then(
             if (hazeState != null) {
                 Modifier.hazeEffect(state = hazeState, style = hazeStyle) {
-                    inputScale = HazeInputScale.Fixed(0.5f)
+                    inputScale = HazeInputScale.Fixed(0.35f)
                 }
             } else {
                 Modifier

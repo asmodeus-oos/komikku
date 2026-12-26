@@ -67,7 +67,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeInputScale
-import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.hazeEffect
 import kotlinx.collections.immutable.ImmutableList
 import tachiyomi.i18n.MR
@@ -151,6 +150,7 @@ fun AppBar(
 
     // KMK -->
     goHome: (() -> Boolean?)? = null,
+    overlayOverHero: Boolean = false,
     // KMK <--
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
@@ -166,19 +166,27 @@ fun AppBar(
         isActionMode -> kmk.inkPill
         else -> kmk.canvas
     }
-    val contentColor = if (isActionMode) kmk.onInkPill else kmk.textPrimary
+    val contentColor = when {
+        isActionMode -> kmk.onInkPill
+        overlayOverHero -> Color.White
+        else -> kmk.textPrimary
+    }
     val buttonContainer = when {
         isActionMode -> kmk.inkPill
+        overlayOverHero -> Color(0xFF101014).copy(alpha = 0.44f)
         useHaze -> kmk.card.copy(alpha = if (kmk.isDark) 0.72f else 0.84f)
         else -> kmk.card
     }
-    val buttonBorder = if (isActionMode) BorderStroke(1.dp, kmk.onInkPill) else KmkTheme.borderStroke
+    val buttonBorder = when {
+        isActionMode -> BorderStroke(1.dp, kmk.onInkPill)
+        overlayOverHero -> BorderStroke(0.5.dp, Color.White.copy(alpha = 0.28f))
+        else -> KmkTheme.borderStroke
+    }
     Column(
         modifier = modifier.then(
             if (useHaze) {
                 Modifier.hazeEffect(state = topBarHazeState, style = hazeStyle) {
-                    inputScale = HazeInputScale.Fixed(0.5f)
-                    progressive = HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0.72f)
+                    inputScale = HazeInputScale.Fixed(0.35f)
                 }
             } else {
                 Modifier

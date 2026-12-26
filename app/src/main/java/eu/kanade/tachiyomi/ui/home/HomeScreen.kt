@@ -2,9 +2,14 @@ package eu.kanade.tachiyomi.ui.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -60,6 +66,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
@@ -81,6 +88,7 @@ import tachiyomi.presentation.core.components.material.NavigationBar
 import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.LocalBottomBarPadding
@@ -154,36 +162,40 @@ object HomeScreen : Screen() {
             val pagerFlingBehavior = PagerDefaults.flingBehavior(
                 state = pagerState,
                 pagerSnapDistance = PagerSnapDistance.atMost(1),
-                snapPositionalThreshold = 0.28f,
+                snapPositionalThreshold = 0.22f,
                 snapAnimationSpec = spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
+                    stiffness = Spring.StiffnessMedium,
                 ),
             )
 
-            // Sync swipes -> tabNavigator immediately
-            LaunchedEffect(pagerState.currentPage, enabledTabs) {
-                val targetTab = enabledTabs.getOrNull(pagerState.currentPage)
+            // Instant Frame-0 highlight on tap/swipe without waiting for pager settle
+            val selectedPage by remember(pagerState) {
+                derivedStateOf { pagerState.targetPage }
+            }
+
+            // Sync Voyager TabNavigator ONLY after swipe/click settles to avoid mid-animation recomposition
+            LaunchedEffect(pagerState.settledPage, enabledTabs) {
+                val targetTab = enabledTabs.getOrNull(pagerState.settledPage)
                 if (targetTab != null && tabNavigator.current::class != targetTab::class) {
                     tabNavigator.current = targetTab
                 }
             }
 
-            val switchToTab = remember(pagerState, enabledTabs, scope, tabNavigator) {
+            val switchToTab = remember(pagerState, enabledTabs, scope) {
                 { targetTab: eu.kanade.presentation.util.Tab ->
                     val targetIdx = enabledTabs.indexOfFirst { it::class == targetTab::class }
                     if (targetIdx >= 0) {
-                        tabNavigator.current = targetTab
                         scope.launch {
-                            if (abs(targetIdx - pagerState.currentPage) <= 1) {
+                            if (abs(targetIdx - pagerState.currentPage) == 1) {
                                 pagerState.animateScrollToPage(
                                     page = targetIdx,
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioNoBouncy,
-                                        stiffness = Spring.StiffnessMedium,
+                                    animationSpec = tween(
+                                        durationMillis = 180,
+                                        easing = FastOutSlowInEasing,
                                     ),
                                 )
-                            } else {
+                            } else if (targetIdx != pagerState.currentPage) {
                                 // Instant jump when skipping multiple tabs — zero sluggish drag
                                 pagerState.scrollToPage(targetIdx)
                             }
@@ -198,13 +210,14 @@ object HomeScreen : Screen() {
             ) {
                 Scaffold(
                     containerColor = KmkTheme.colors.canvas,
+                    enableTopBarHaze = false,
                     startBar = {
                         if (isTabletUi()) {
                             NavigationRail {
                                 enabledTabs.fastForEachIndexed { index, tab ->
                                     NavigationRailItem(
                                         tab = tab,
-                                        selected = pagerState.currentPage == index,
+                                        selected = selectedPage == index,
                                         alwaysShowLabel = alwaysShowLabel,
                                         hideAllLabels = hideBottomBarLabels,
                                         badgeCount = when {
@@ -232,7 +245,7 @@ object HomeScreen : Screen() {
                                     enabledTabs.fastForEachIndexed { index, tab ->
                                         NavigationBarItem(
                                             tab = tab,
-                                            selected = pagerState.currentPage == index,
+                                            selected = selectedPage == index,
                                             alwaysShowLabel = alwaysShowLabel,
                                             hideAllLabels = hideBottomBarLabels,
                                             badgeCount = when {
@@ -368,12 +381,13 @@ object HomeScreen : Screen() {
                 ) {
                     NavigationIconItem(
                         tab = tab,
+                        selected = selected,
                         badgeCount = badgeCount,
                         iconSize = if (hideAllLabels) 24.dp else 22.dp,
                     )
                     if (showLabel) {
                         Text(
-                            text = tab.options.title,
+                            text = rememberTabTitle(tab),
                             style = MaterialTheme.typography.labelSmall,
                             color = fg,
                             maxLines = 1,
@@ -427,12 +441,13 @@ object HomeScreen : Screen() {
                 ) {
                     NavigationIconItem(
                         tab = tab,
+                        selected = selected,
                         badgeCount = badgeCount,
                         iconSize = if (hideAllLabels) 24.dp else 22.dp,
                     )
                     if (showLabel) {
                         Text(
-                            text = tab.options.title,
+                            text = rememberTabTitle(tab),
                             style = MaterialTheme.typography.labelSmall,
                             color = fg,
                             maxLines = 1,
@@ -445,12 +460,40 @@ object HomeScreen : Screen() {
     }
 
     @Composable
+    private fun rememberTabTitle(tab: eu.kanade.presentation.util.Tab): String = when (tab) {
+        LibraryTab -> stringResource(MR.strings.label_library)
+        UpdatesTab -> stringResource(MR.strings.label_recent_updates)
+        HistoryTab -> stringResource(MR.strings.label_recent_manga)
+        BrowseTab -> stringResource(MR.strings.browse)
+        MoreTab -> stringResource(MR.strings.label_more)
+        else -> tab.options.title
+    }
+
+    @Composable
     private fun NavigationIconItem(
         tab: eu.kanade.presentation.util.Tab,
+        selected: Boolean,
         badgeCount: Int,
         iconSize: androidx.compose.ui.unit.Dp,
     ) {
         val kmk = KmkTheme.colors
+        val title = rememberTabTitle(tab)
+        val iconRes = remember(tab) {
+            when (tab) {
+                LibraryTab -> R.drawable.anim_library_enter
+                UpdatesTab -> R.drawable.anim_updates_enter
+                HistoryTab -> R.drawable.anim_history_enter
+                BrowseTab -> R.drawable.anim_browse_enter
+                MoreTab -> R.drawable.anim_more_enter
+                else -> null
+            }
+        }
+        val painter = if (iconRes != null) {
+            val image = AnimatedImageVector.animatedVectorResource(iconRes)
+            rememberAnimatedVectorPainter(image, atEnd = selected)
+        } else {
+            tab.options.icon!!
+        }
         BadgedBox(
             badge = {
                 if (badgeCount > 0) {
@@ -476,8 +519,8 @@ object HomeScreen : Screen() {
             },
         ) {
             Icon(
-                painter = tab.options.icon!!,
-                contentDescription = tab.options.title,
+                painter = painter,
+                contentDescription = title,
                 modifier = Modifier.size(iconSize),
             )
         }

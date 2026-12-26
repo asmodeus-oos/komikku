@@ -123,13 +123,16 @@ fun Scaffold(
     containerColor: Color = MaterialTheme.colorScheme.background,
     contentColor: Color = contentColorFor(containerColor),
     contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
+    // KMK -->
+    enableTopBarHaze: Boolean = true,
+    // KMK <--
     content: @Composable (PaddingValues) -> Unit,
 ) {
     // Tachiyomi: Handle consumed window insets
     val remainingWindowInsets = remember { MutableWindowInsets() }
     // KMK -->
     val inheritedBottomBarPadding = LocalBottomBarPadding.current
-    val topBarHazeState = remember { HazeState() }
+    val topBarHazeState = if (enableTopBarHaze) remember { HazeState() } else null
     // KMK <--
     androidx.compose.material3.Surface(
         modifier = Modifier
@@ -154,7 +157,11 @@ fun Scaffold(
             startBar = startBar,
             bottomBar = bottomBar,
             content = { innerPadding ->
-                Box(modifier = Modifier.hazeSource(state = topBarHazeState)) {
+                if (topBarHazeState != null) {
+                    Box(modifier = Modifier.hazeSource(state = topBarHazeState)) {
+                        content(innerPadding)
+                    }
+                } else {
                     content(innerPadding)
                 }
             },

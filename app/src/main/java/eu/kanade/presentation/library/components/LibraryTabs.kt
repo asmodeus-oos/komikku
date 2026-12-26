@@ -13,7 +13,7 @@ import tachiyomi.presentation.core.components.KmkPillTabRow
 // KMK <--
 
 @Composable
-internal fun LibraryTabs(
+fun LibraryTabs(
     categories: List<Category>,
     pagerState: PagerState,
     getItemCountForCategory: (Category) -> Int?,
