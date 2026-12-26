@@ -328,6 +328,9 @@ object SettingsAppearanceScreen : SearchableSettings {
 
     @Composable
     fun getNavbarGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
+        // KMK -->
+        val hideBottomBarLabels by uiPreferences.hideBottomBarLabels.collectAsState()
+        // KMK <--
         return Preference.PreferenceGroup(
             stringResource(SYMR.strings.pref_category_navbar),
             preferenceItems = persistentListOf(
@@ -339,10 +342,18 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.showNavHistory,
                     title = stringResource(SYMR.strings.pref_hide_history_button),
                 ),
+                // KMK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.hideBottomBarLabels,
+                    title = stringResource(KMR.strings.pref_hide_bottom_bar_labels),
+                    subtitle = stringResource(KMR.strings.pref_hide_bottom_bar_labels_summary),
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
+                    enabled = !hideBottomBarLabels,
                 ),
+                // KMK <--
             ),
         )
     }

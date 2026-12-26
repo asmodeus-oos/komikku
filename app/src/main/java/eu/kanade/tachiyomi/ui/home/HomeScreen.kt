@@ -1,11 +1,11 @@
 package eu.kanade.tachiyomi.ui.home
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,10 +17,15 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerSnapDistance
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -43,7 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
-import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.util.fastForEachIndexed
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
@@ -69,8 +74,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.KmkCountBadge
@@ -84,6 +87,7 @@ import tachiyomi.presentation.core.theme.LocalBottomBarPadding
 import tachiyomi.presentation.core.theme.LocalHazeState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import kotlin.math.abs
 
 object HomeScreen : Screen() {
     @Suppress("unused")
@@ -92,9 +96,6 @@ object HomeScreen : Screen() {
     private val librarySearchEvent = Channel<String>()
     private val openTabEvent = Channel<Tab>()
     private val showBottomNavEvent = Channel<Boolean>()
-
-    @Suppress("ConstPropertyName")
-    private const val TabFadeDuration = 200
 
     @Suppress("ConstPropertyName")
     private const val TabNavigatorKey = "HomeTabs"
@@ -111,12 +112,30 @@ object HomeScreen : Screen() {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
 
-        // SY -->
+        // KMK -->
         val scope = rememberCoroutineScope()
-        val alwaysShowLabel by remember {
-            Injekt.get<UiPreferences>().bottomBarLabels.asState(scope)
+        val uiPreferences = remember { Injekt.get<UiPreferences>() }
+        val alwaysShowLabel by remember { uiPreferences.bottomBarLabels.asState(scope) }
+        val hideBottomBarLabels by remember { uiPreferences.hideBottomBarLabels.asState(scope) }
+        val showNavUpdates by remember { uiPreferences.showNavUpdates.asState(scope) }
+        val showNavHistory by remember { uiPreferences.showNavHistory.asState(scope) }
+
+        val enabledTabs = TABS.fastFilter { it.isEnabled() }
+
+        // Hoist badge counters once so tapping or swiping tabs never hits Injekt or restarts flows
+        val updatesCount by produceState(initialValue = 0) {
+            val pref = Injekt.get<LibraryPreferences>()
+            combine(
+                pref.newShowUpdatesCount.changes(),
+                pref.newUpdatesCount.changes(),
+            ) { show, count -> if (show) count else 0 }
+                .collectLatest { value = it }
         }
-        // SY <--
+        val extensionUpdatesCount by produceState(initialValue = 0) {
+            Injekt.get<SourcePreferences>().extensionUpdatesCount.changes()
+                .collectLatest { value = it }
+        }
+        // KMK <--
 
         TabNavigator(
             tab = LibraryTab,
@@ -125,7 +144,54 @@ object HomeScreen : Screen() {
             // KMK -->
             val hazeState = remember { HazeState() }
             val layoutDirection = LocalLayoutDirection.current
-            // Provide usable navigator and hazeState to content screen & floating dock
+            val initialPage = remember(enabledTabs) {
+                enabledTabs.indexOfFirst { it::class == tabNavigator.current::class }.coerceAtLeast(0)
+            }
+            val pagerState = rememberPagerState(
+                initialPage = initialPage,
+                pageCount = { enabledTabs.size },
+            )
+            val pagerFlingBehavior = PagerDefaults.flingBehavior(
+                state = pagerState,
+                pagerSnapDistance = PagerSnapDistance.atMost(1),
+                snapPositionalThreshold = 0.28f,
+                snapAnimationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow,
+                ),
+            )
+
+            // Sync swipes -> tabNavigator immediately
+            LaunchedEffect(pagerState.currentPage, enabledTabs) {
+                val targetTab = enabledTabs.getOrNull(pagerState.currentPage)
+                if (targetTab != null && tabNavigator.current::class != targetTab::class) {
+                    tabNavigator.current = targetTab
+                }
+            }
+
+            val switchToTab = remember(pagerState, enabledTabs, scope, tabNavigator) {
+                { targetTab: eu.kanade.presentation.util.Tab ->
+                    val targetIdx = enabledTabs.indexOfFirst { it::class == targetTab::class }
+                    if (targetIdx >= 0) {
+                        tabNavigator.current = targetTab
+                        scope.launch {
+                            if (abs(targetIdx - pagerState.currentPage) <= 1) {
+                                pagerState.animateScrollToPage(
+                                    page = targetIdx,
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioNoBouncy,
+                                        stiffness = Spring.StiffnessMedium,
+                                    ),
+                                )
+                            } else {
+                                // Instant jump when skipping multiple tabs — zero sluggish drag
+                                pagerState.scrollToPage(targetIdx)
+                            }
+                        }
+                    }
+                }
+            }
+
             CompositionLocalProvider(
                 LocalNavigator provides navigator,
                 LocalHazeState provides hazeState,
@@ -135,13 +201,20 @@ object HomeScreen : Screen() {
                     startBar = {
                         if (isTabletUi()) {
                             NavigationRail {
-                                TABS
-                                    // SY -->
-                                    .fastFilter { it.isEnabled() }
-                                    // SY <--
-                                    .fastForEach {
-                                        NavigationRailItem(it/* SY --> */, alwaysShowLabel/* SY <-- */)
-                                    }
+                                enabledTabs.fastForEachIndexed { index, tab ->
+                                    NavigationRailItem(
+                                        tab = tab,
+                                        selected = pagerState.currentPage == index,
+                                        alwaysShowLabel = alwaysShowLabel,
+                                        hideAllLabels = hideBottomBarLabels,
+                                        badgeCount = when {
+                                            tab is UpdatesTab -> updatesCount
+                                            BrowseTab::class.isInstance(tab) -> extensionUpdatesCount
+                                            else -> 0
+                                        },
+                                        onSelect = { switchToTab(tab) },
+                                    )
+                                }
                             }
                         }
                     },
@@ -156,13 +229,20 @@ object HomeScreen : Screen() {
                                 exit = shrinkVertically(),
                             ) {
                                 NavigationBar {
-                                    TABS
-                                        // SY -->
-                                        .fastFilter { it.isEnabled() }
-                                        // SY <--
-                                        .fastForEach {
-                                            NavigationBarItem(it/* SY --> */, alwaysShowLabel/* SY <-- */)
-                                        }
+                                    enabledTabs.fastForEachIndexed { index, tab ->
+                                        NavigationBarItem(
+                                            tab = tab,
+                                            selected = pagerState.currentPage == index,
+                                            alwaysShowLabel = alwaysShowLabel,
+                                            hideAllLabels = hideBottomBarLabels,
+                                            badgeCount = when {
+                                                tab is UpdatesTab -> updatesCount
+                                                BrowseTab::class.isInstance(tab) -> extensionUpdatesCount
+                                                else -> 0
+                                            },
+                                            onSelect = { switchToTab(tab) },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -172,6 +252,7 @@ object HomeScreen : Screen() {
                     val bottomBarHeight = contentPadding.calculateBottomPadding()
                     Box(
                         modifier = Modifier
+                            .fillMaxSize()
                             .padding(
                                 start = contentPadding.calculateStartPadding(layoutDirection),
                                 top = contentPadding.calculateTopPadding(),
@@ -181,28 +262,26 @@ object HomeScreen : Screen() {
                             .hazeSource(state = hazeState),
                     ) {
                         CompositionLocalProvider(LocalBottomBarPadding provides bottomBarHeight) {
-                            AnimatedContent(
-                                targetState = tabNavigator.current,
-                                transitionSpec = {
-                                    materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
-                                        materialFadeThroughOut(durationMillis = TabFadeDuration)
-                                },
-                                label = "tabContent",
-                                contentKey = { it.key },
-                            ) {
-                                tabNavigator.saveableState(key = "currentTab", it) {
-                                    it.Content()
+                            HorizontalPager(
+                                state = pagerState,
+                                modifier = Modifier.fillMaxSize(),
+                                beyondViewportPageCount = 1,
+                                flingBehavior = pagerFlingBehavior,
+                                key = { index -> enabledTabs[index].key },
+                            ) { page ->
+                                val tab = enabledTabs[page]
+                                tabNavigator.saveableState(key = "currentTab", tab) {
+                                    tab.Content()
                                 }
                             }
                         }
                     }
                 }
             }
-            // KMK <--
 
-            val goToLibraryTab = { tabNavigator.current = LibraryTab }
+            val goToLibraryTab = { switchToTab(LibraryTab) }
 
-            BackHandler(enabled = tabNavigator.current != LibraryTab, onBack = goToLibraryTab)
+            BackHandler(enabled = pagerState.currentPage != 0, onBack = goToLibraryTab)
 
             LaunchedEffect(Unit) {
                 launch {
@@ -213,7 +292,7 @@ object HomeScreen : Screen() {
                 }
                 launch {
                     openTabEvent.receiveAsFlow().collectLatest {
-                        tabNavigator.current = when (it) {
+                        val dest = when (it) {
                             is Tab.Library -> LibraryTab
                             Tab.Updates -> UpdatesTab
                             Tab.History -> HistoryTab
@@ -225,6 +304,7 @@ object HomeScreen : Screen() {
                             }
                             is Tab.More -> MoreTab
                         }
+                        switchToTab(dest)
 
                         if (it is Tab.Library && it.mangaIdToOpen != null) {
                             navigator.push(MangaScreen(it.mangaIdToOpen))
@@ -232,35 +312,44 @@ object HomeScreen : Screen() {
                         if (it is Tab.More) {
                             if (it.toDownloads) {
                                 navigator.push(DownloadQueueScreen)
-                                // KMK -->
                             } else if (it.toLibraryUpdateErrors) {
                                 navigator.push(LibraryUpdateErrorScreen())
                             } else if (it.toMangadexSettings) {
                                 navigator.push(SettingsScreen(SettingsScreen.Destination.Mangadex))
-                                // KMK <--
                             }
                         }
                     }
                 }
             }
+            // KMK <--
         }
     }
 
     @Composable
     private fun RowScope.NavigationBarItem(
         tab: eu.kanade.presentation.util.Tab,
-        // SY -->
+        selected: Boolean,
         alwaysShowLabel: Boolean,
-        // SY <--
+        hideAllLabels: Boolean,
+        badgeCount: Int,
+        onSelect: () -> Unit,
     ) {
-        val tabNavigator = LocalTabNavigator.current
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
-        val selected = tabNavigator.current::class == tab::class
-        // KMK -->
         val kmk = KmkTheme.colors
         val bg = if (selected) kmk.inkPill else Color.Transparent
         val fg = if (selected) kmk.onInkPill else kmk.textSecondary
+        val showLabel = !hideAllLabels && (alwaysShowLabel || selected)
+        val onClick = remember(tab, selected, navigator, onSelect) {
+            {
+                if (!selected) {
+                    onSelect()
+                } else {
+                    scope.launch { tab.onReselect(navigator) }
+                }
+                Unit
+            }
+        }
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -268,13 +357,7 @@ object HomeScreen : Screen() {
                 .padding(vertical = 6.dp)
                 .clip(KmkShapeTokens.Pill)
                 .background(bg)
-                .clickable {
-                    if (!selected) {
-                        tabNavigator.current = tab
-                    } else {
-                        scope.launch { tab.onReselect(navigator) }
-                    }
-                },
+                .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(LocalContentColor provides fg) {
@@ -283,8 +366,12 @@ object HomeScreen : Screen() {
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     modifier = Modifier.padding(horizontal = 4.dp),
                 ) {
-                    NavigationIconItem(tab)
-                    if (alwaysShowLabel || selected) {
+                    NavigationIconItem(
+                        tab = tab,
+                        badgeCount = badgeCount,
+                        iconSize = if (hideAllLabels) 24.dp else 22.dp,
+                    )
+                    if (showLabel) {
                         Text(
                             text = tab.options.title,
                             style = MaterialTheme.typography.labelSmall,
@@ -296,37 +383,40 @@ object HomeScreen : Screen() {
                 }
             }
         }
-        // KMK <--
     }
 
     @Composable
-    fun NavigationRailItem(
+    private fun NavigationRailItem(
         tab: eu.kanade.presentation.util.Tab,
-        // SY -->
+        selected: Boolean,
         alwaysShowLabel: Boolean,
-        // SY <--
+        hideAllLabels: Boolean,
+        badgeCount: Int,
+        onSelect: () -> Unit,
     ) {
-        val tabNavigator = LocalTabNavigator.current
         val navigator = LocalNavigator.currentOrThrow
         val scope = rememberCoroutineScope()
-        val selected = tabNavigator.current::class == tab::class
-        // KMK -->
         val kmk = KmkTheme.colors
         val bg = if (selected) kmk.inkPill else Color.Transparent
         val fg = if (selected) kmk.onInkPill else kmk.textSecondary
+        val showLabel = !hideAllLabels && (alwaysShowLabel || selected)
+        val onClick = remember(tab, selected, navigator, onSelect) {
+            {
+                if (!selected) {
+                    onSelect()
+                } else {
+                    scope.launch { tab.onReselect(navigator) }
+                }
+                Unit
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
                 .clip(KmkShapeTokens.Tile)
                 .background(bg)
-                .clickable {
-                    if (!selected) {
-                        tabNavigator.current = tab
-                    } else {
-                        scope.launch { tab.onReselect(navigator) }
-                    }
-                },
+                .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(LocalContentColor provides fg) {
@@ -335,8 +425,12 @@ object HomeScreen : Screen() {
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                     modifier = Modifier.padding(horizontal = 4.dp),
                 ) {
-                    NavigationIconItem(tab)
-                    if (alwaysShowLabel || selected) {
+                    NavigationIconItem(
+                        tab = tab,
+                        badgeCount = badgeCount,
+                        iconSize = if (hideAllLabels) 24.dp else 22.dp,
+                    )
+                    if (showLabel) {
                         Text(
                             text = tab.options.title,
                             style = MaterialTheme.typography.labelSmall,
@@ -348,72 +442,43 @@ object HomeScreen : Screen() {
                 }
             }
         }
-        // KMK <--
     }
 
     @Composable
-    private fun NavigationIconItem(tab: eu.kanade.presentation.util.Tab) {
-        // KMK -->
+    private fun NavigationIconItem(
+        tab: eu.kanade.presentation.util.Tab,
+        badgeCount: Int,
+        iconSize: androidx.compose.ui.unit.Dp,
+    ) {
         val kmk = KmkTheme.colors
-        // KMK <--
         BadgedBox(
             badge = {
-                when {
-                    tab is UpdatesTab -> {
-                        val count by produceState(initialValue = 0) {
-                            val pref = Injekt.get<LibraryPreferences>()
-                            combine(
-                                pref.newShowUpdatesCount.changes(),
-                                pref.newUpdatesCount.changes(),
-                            ) { show, count -> if (show) count else 0 }
-                                .collectLatest { value = it }
-                        }
-                        if (count > 0) {
-                            // KMK -->
-                            val desc = pluralStringResource(
-                                MR.plurals.notification_chapters_generic,
-                                count = count,
-                                count,
-                            )
-                            KmkCountBadge(
-                                count = count,
-                                containerColor = kmk.accent,
-                                contentColor = kmk.onAccent,
-                                modifier = Modifier.semantics { contentDescription = desc },
-                            )
-                            // KMK <--
-                        }
+                if (badgeCount > 0) {
+                    val desc = when {
+                        tab is UpdatesTab -> pluralStringResource(
+                            MR.plurals.notification_chapters_generic,
+                            count = badgeCount,
+                            badgeCount,
+                        )
+                        else -> pluralStringResource(
+                            MR.plurals.update_check_notification_ext_updates,
+                            count = badgeCount,
+                            badgeCount,
+                        )
                     }
-                    BrowseTab::class.isInstance(tab) -> {
-                        val count by produceState(initialValue = 0) {
-                            Injekt.get<SourcePreferences>().extensionUpdatesCount.changes()
-                                .collectLatest { value = it }
-                        }
-                        if (count > 0) {
-                            // KMK -->
-                            val desc = pluralStringResource(
-                                MR.plurals.update_check_notification_ext_updates,
-                                count = count,
-                                count,
-                            )
-                            KmkCountBadge(
-                                count = count,
-                                containerColor = kmk.accent,
-                                contentColor = kmk.onAccent,
-                                modifier = Modifier.semantics { contentDescription = desc },
-                            )
-                            // KMK <--
-                        }
-                    }
+                    KmkCountBadge(
+                        count = badgeCount,
+                        containerColor = kmk.accent,
+                        contentColor = kmk.onAccent,
+                        modifier = Modifier.semantics { contentDescription = desc },
+                    )
                 }
             },
         ) {
             Icon(
                 painter = tab.options.icon!!,
                 contentDescription = tab.options.title,
-                // KMK -->
-                modifier = Modifier.size(22.dp),
-                // KMK <--
+                modifier = Modifier.size(iconSize),
             )
         }
     }
