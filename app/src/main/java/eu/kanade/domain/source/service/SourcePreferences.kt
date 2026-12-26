@@ -58,6 +58,8 @@ class SourcePreferences(
 
     // KMK -->
     val hideInLibraryFeedItems: Preference<Boolean> = preferenceStore.getBoolean("feed_hide_in_library_items", false)
+
+    val defaultExtensionStoresSeeded: Preference<Boolean> = preferenceStore.getBoolean("default_extension_stores_seeded", false)
     // KMK <--
 
     @Deprecated("Use ExtensionRepoRepository instead", replaceWith = ReplaceWith("ExtensionRepoRepository.getAll()"))

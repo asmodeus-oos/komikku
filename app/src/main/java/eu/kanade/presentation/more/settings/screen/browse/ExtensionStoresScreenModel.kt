@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import eu.kanade.domain.extension.interactor.RefreshExtensionStores
+import eu.kanade.domain.extension.seedDefaultExtensionStores
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import kotlinx.coroutines.flow.collectLatest
@@ -168,6 +169,19 @@ class ExtensionStoresScreenModel(
     fun refreshExtensionList() {
         screenModelScope.launchIO {
             extensionManager.findAvailableExtensions()
+        }
+    }
+
+    fun restoreDefaultStores(onComplete: (Int) -> Unit = {}) {
+        screenModelScope.launchIO {
+            val added = seedDefaultExtensionStores(
+                addExtensionStore = addExtensionStore,
+                getExtensionStores = getExtensionStores,
+                extensionManager = extensionManager,
+                sourcePreferences = sourcePreferences,
+                force = true,
+            )
+            onComplete(added)
         }
     }
     // KMK <--

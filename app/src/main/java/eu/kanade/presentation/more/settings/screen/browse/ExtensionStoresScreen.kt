@@ -62,6 +62,11 @@ class ExtensionStoresScreen(
             // KMK <--
             onClickDelete = { screenModel.showDialog(ExtensionStoreDialog.Delete(it)) },
             onClickRefresh = { screenModel.refreshRepos() },
+            onClickRestoreDefaults = {
+                screenModel.restoreDefaultStores {
+                    context.toast(KMR.strings.extensions_page_need_refresh)
+                }
+            },
             navigateUp = navigator::pop,
         )
 
