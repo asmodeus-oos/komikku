@@ -123,25 +123,29 @@ class UpdatesScreenModel(
                     _events.send(Event.InternalError)
                 }
                 .collectLatest { updateItems ->
+                    // KMK -->
+                    // Group, sort, and build uiModels off the main thread to keep Updates tab scrolling silky smooth
+                    val groupedItems = updateItems
+                        .groupBy { it.update.dateFetch.toLocalDate() }
+                        .flatMap { (_, mangas) ->
+                            mangas.groupBy { it.update.mangaId }
+                                .values
+                                .flatMap { mangaChapters ->
+                                    val (unread, read) = mangaChapters.partition { !it.update.read }
+                                    unread.sortedBy { it.update.dateFetch } +
+                                        read.sortedByDescending { it.update.dateFetch }
+                                }
+                        }
+                        .toPersistentList()
+                    val builtUiModels = buildUiModels(groupedItems)
                     mutableState.update { state ->
                         state.copy(
                             isLoading = false,
-                            items = updateItems
-                                // KMK -->
-                                .groupBy { it.update.dateFetch.toLocalDate() }
-                                .flatMap { (_, mangas) ->
-                                    mangas.groupBy { it.update.mangaId }
-                                        .values
-                                        .flatMap { mangaChapters ->
-                                            val (unread, read) = mangaChapters.partition { !it.update.read }
-                                            unread.sortedBy { it.update.dateFetch } +
-                                                read.sortedByDescending { it.update.dateFetch }
-                                        }
-                                }
-                                .toPersistentList(),
-                            // KMK <--
+                            items = groupedItems,
+                            uiModels = builtUiModels,
                         )
                     }
+                    // KMK <--
                 }
         }
 
@@ -592,6 +596,7 @@ class UpdatesScreenModel(
         val hasActiveFilters: Boolean = false,
         val items: PersistentList<UpdatesItem> = persistentListOf(),
         // KMK -->
+        val uiModels: PersistentList<UpdatesUiModel> = persistentListOf(),
         val expandedState: Set<String> = persistentSetOf(),
         // KMK <--
         val dialog: Dialog? = null,
@@ -599,38 +604,40 @@ class UpdatesScreenModel(
         val selected = items.filter { it.selected }
         val selectionMode = selected.isNotEmpty()
 
-        fun getUiModel(): List<UpdatesUiModel> {
-            // KMK -->
-            return items
-                .groupBy { it.update.dateFetch.toLocalDate() }
-                .flatMap { (date, mangas) ->
-                    val header = UpdatesUiModel.Header(date, mangas.size)
-                    val mangaItems = mangas
-                        .groupBy { it.update.mangaId }
-                        .values
-                        .flatMap { mangaChapters ->
-                            val isExpandable = mangaChapters.size > 1
-                            var lastMangaId = -1L
-                            mangaChapters.map { chapter ->
-                                if (chapter.update.mangaId != lastMangaId) {
-                                    lastMangaId = chapter.update.mangaId
-                                    UpdatesUiModel.Leader(chapter, isExpandable)
-                                } else {
-                                    UpdatesUiModel.Item(chapter, isExpandable)
-                                }
+        fun getUiModel(): List<UpdatesUiModel> = uiModels
+    }
+
+    // KMK -->
+    private fun buildUiModels(items: List<UpdatesItem>): PersistentList<UpdatesUiModel> {
+        return items
+            .groupBy { it.update.dateFetch.toLocalDate() }
+            .flatMap { (date, mangas) ->
+                val header = UpdatesUiModel.Header(date, mangas.size)
+                val mangaItems = mangas
+                    .groupBy { it.update.mangaId }
+                    .values
+                    .flatMap { mangaChapters ->
+                        val isExpandable = mangaChapters.size > 1
+                        val groupKey = mangaChapters.first().update.groupByDateAndManga()
+                        mangaChapters.mapIndexed { idx, chapter ->
+                            if (idx == 0) {
+                                UpdatesUiModel.Leader(chapter, isExpandable, groupKey)
+                            } else {
+                                UpdatesUiModel.Item(chapter, isExpandable, groupKey)
                             }
                         }
-                    listOf(header) + mangaItems
-                }
-                .distinctBy {
-                    when (it) {
-                        is UpdatesUiModel.Header -> it.hashCode()
-                        is UpdatesUiModel.Item -> "${it.item.update.mangaId}-${it.item.update.chapterId}"
                     }
+                listOf(header) + mangaItems
+            }
+            .distinctBy {
+                when (it) {
+                    is UpdatesUiModel.Header -> "h-${it.date.toEpochDay()}"
+                    is UpdatesUiModel.Item -> "${it.item.update.mangaId}-${it.item.update.chapterId}"
                 }
-            // KMK <--
-        }
+            }
+            .toPersistentList()
     }
+    // KMK <--
 
     sealed interface Dialog {
         data class DeleteConfirmation(val toDelete: List<UpdatesItem>) : Dialog

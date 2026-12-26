@@ -81,6 +81,9 @@ fun UpdateScreen(
     }
 
     Scaffold(
+        // KMK -->
+        containerColor = tachiyomi.presentation.core.theme.KmkTheme.colors.canvas,
+        // KMK <--
         topBar = { scrollBehavior ->
             UpdatesAppBar(
                 onCalendarClicked = { onCalendarClicked() },
@@ -115,7 +118,16 @@ fun UpdateScreen(
                 val scope = rememberCoroutineScope()
                 var isRefreshing by remember { mutableStateOf(false) }
                 // KMK -->
-                val uiModels = remember(state.items) { state.getUiModel() }
+                // Filter collapsed non-leader items out before LazyColumn so invisible rows never compose
+                val visibleUiModels = remember(state.uiModels, state.expandedState) {
+                    state.uiModels.filter { model ->
+                        when (model) {
+                            is UpdatesUiModel.Header -> true
+                            is UpdatesUiModel.Leader -> true
+                            is UpdatesUiModel.Item -> model.groupKey in state.expandedState
+                        }
+                    }
+                }
                 // KMK <--
 
                 PullRefresh(
@@ -140,7 +152,7 @@ fun UpdateScreen(
 
                         updatesUiItems(
                             // KMK -->
-                            uiModels = uiModels,
+                            uiModels = visibleUiModels,
                             expandedState = state.expandedState,
                             collapseToggle = collapseToggle,
                             usePanoramaCover = usePanoramaCover,
@@ -263,10 +275,20 @@ private fun UpdatesBottomBar(
 
 sealed interface UpdatesUiModel {
     data class Header(val date: LocalDate, val mangaCount: Int) : UpdatesUiModel
-    open class Item(open val item: UpdatesItem, open val isExpandable: Boolean = false) : UpdatesUiModel
+    open class Item(
+        open val item: UpdatesItem,
+        open val isExpandable: Boolean = false,
+        // KMK -->
+        open val groupKey: String = "",
+        // KMK <--
+    ) : UpdatesUiModel
 
     // KMK -->
     /** The first [Item] in a group of chapters from same manga */
-    data class Leader(override val item: UpdatesItem, override val isExpandable: Boolean) : Item(item)
+    data class Leader(
+        override val item: UpdatesItem,
+        override val isExpandable: Boolean,
+        override val groupKey: String = "",
+    ) : Item(item, isExpandable, groupKey)
     // KMK <--
 }

@@ -127,7 +127,9 @@ internal fun LazyListScope.updatesUiItems(
         },
         key = {
             when (it) {
-                is UpdatesUiModel.Header -> "updatesHeader-${it.hashCode()}"
+                // KMK -->
+                is UpdatesUiModel.Header -> "updatesHeader-${it.date.toEpochDay()}"
+                // KMK <--
                 is UpdatesUiModel.Item -> "updates-${it.item.update.mangaId}-${it.item.update.chapterId}"
             }
         },
@@ -147,81 +149,71 @@ internal fun LazyListScope.updatesUiItems(
                 val updatesItem = item.item
                 // KMK -->
                 val isLeader = item is UpdatesUiModel.Leader
-                val isExpanded = expandedState.contains(updatesItem.update.groupByDateAndManga())
+                val groupKey = item.groupKey
+                val isExpanded = groupKey in expandedState
 
-                AnimatedVisibility(
-                    visible = isLeader || isExpanded,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
-                ) {
-                    // KMK <--
-                    UpdatesUiItem(
-                        modifier = Modifier.animateItemFastScroll(),
-                        update = updatesItem.update,
-                        selected = updatesItem.selected,
-                        readProgress = updatesItem.update.lastPageRead
-                            .takeIf {
-                                /* SY --> */(
-                                    !updatesItem.update.read ||
-                                        (preserveReadingPosition && updatesItem.isEhBasedUpdate())
-                                    )/* SY <-- */ &&
-                                    it > 0L
-                            }
-                            ?.let {
-                                stringResource(
-                                    MR.strings.chapter_progress,
-                                    it + 1,
-                                )
-                            },
-                        onLongClick = {
-                            onUpdateSelected(
+                UpdatesUiItem(
+                    modifier = Modifier.animateItemFastScroll(),
+                    update = updatesItem.update,
+                    selected = updatesItem.selected,
+                    readProgress = updatesItem.update.lastPageRead
+                        .takeIf {
+                            (
+                                !updatesItem.update.read ||
+                                    (preserveReadingPosition && updatesItem.isEhBasedUpdate())
+                                ) &&
+                                it > 0L
+                        }
+                        ?.let {
+                            stringResource(
+                                MR.strings.chapter_progress,
+                                it + 1,
+                            )
+                        },
+                    onLongClick = {
+                        onUpdateSelected(
+                            updatesItem,
+                            UpdateSelectionOptions(
+                                selected = !updatesItem.selected,
+                                fromLongPress = true,
+                                isGroup = isLeader && item.isExpandable,
+                                isExpanded = isExpanded,
+                            ),
+                        )
+                    },
+                    onClick = {
+                        when {
+                            selectionMode -> onUpdateSelected(
                                 updatesItem,
-                                // KMK -->
                                 UpdateSelectionOptions(
                                     selected = !updatesItem.selected,
-                                    fromLongPress = true,
+                                    fromLongPress = false,
                                     isGroup = isLeader && item.isExpandable,
                                     isExpanded = isExpanded,
                                 ),
-                                // KMK <--
                             )
-                        },
-                        onClick = {
-                            when {
-                                selectionMode -> onUpdateSelected(
-                                    updatesItem,
-                                    // KMK -->
-                                    UpdateSelectionOptions(
-                                        selected = !updatesItem.selected,
-                                        fromLongPress = false,
-                                        isGroup = isLeader && item.isExpandable,
-                                        isExpanded = isExpanded,
-                                    ),
-                                    // KMK <--
-                                )
-                                else -> onClickUpdate(updatesItem)
-                            }
-                        },
-                        onClickCover = { onClickCover(updatesItem) }.takeIf { !selectionMode },
-                        onDownloadChapter = { action: ChapterDownloadAction ->
-                            onDownloadChapter(listOf(updatesItem), action)
-                        }.takeIf { !selectionMode },
-                        downloadStateProvider = updatesItem.downloadStateProvider,
-                        downloadProgressProvider = updatesItem.downloadProgressProvider,
-                        // KMK -->
-                        updateSwipeStartAction = updateSwipeStartAction,
-                        updateSwipeEndAction = updateSwipeEndAction,
-                        onUpdateSwipe = {
-                            onUpdateSwipe(updatesItem, it)
-                        },
-                        isLeader = isLeader,
-                        isExpandable = item.isExpandable,
-                        expanded = isExpanded,
-                        collapseToggle = collapseToggle,
-                        usePanoramaCover = usePanoramaCover,
-                        // KMK <--
-                    )
-                }
+                            else -> onClickUpdate(updatesItem)
+                        }
+                    },
+                    onClickCover = { onClickCover(updatesItem) }.takeIf { !selectionMode },
+                    onDownloadChapter = { action: ChapterDownloadAction ->
+                        onDownloadChapter(listOf(updatesItem), action)
+                    }.takeIf { !selectionMode },
+                    downloadStateProvider = updatesItem.downloadStateProvider,
+                    downloadProgressProvider = updatesItem.downloadProgressProvider,
+                    updateSwipeStartAction = updateSwipeStartAction,
+                    updateSwipeEndAction = updateSwipeEndAction,
+                    onUpdateSwipe = {
+                        onUpdateSwipe(updatesItem, it)
+                    },
+                    isLeader = isLeader,
+                    isExpandable = item.isExpandable,
+                    expanded = isExpanded,
+                    groupKey = groupKey,
+                    collapseToggle = collapseToggle,
+                    usePanoramaCover = usePanoramaCover,
+                )
+                // KMK <--
             }
         }
     }
@@ -246,6 +238,7 @@ private fun UpdatesUiItem(
     isLeader: Boolean,
     isExpandable: Boolean,
     expanded: Boolean,
+    groupKey: String,
     collapseToggle: (key: String) -> Unit,
     usePanoramaCover: Boolean,
     // KMK <--
@@ -259,48 +252,11 @@ private fun UpdatesUiItem(
     val kmk = KmkTheme.colors
     val titleColor = if (update.read) kmk.textTertiary else kmk.textPrimary
     val subtitleColor = if (update.read) kmk.textTertiary else kmk.textSecondary
+    val cardShape = tachiyomi.presentation.core.theme.KmkShapeTokens.Card
+    val hasSwipeActions = updateSwipeStartAction != LibraryPreferences.ChapterSwipeAction.Disabled ||
+        updateSwipeEndAction != LibraryPreferences.ChapterSwipeAction.Disabled
 
-    val swipeBackground = kmk.accentSoft
-    val swipeStart = remember(updateSwipeStartAction, update.read, update.bookmark, downloadStateProvider()) {
-        getSwipeAction(
-            action = updateSwipeStartAction,
-            read = update.read,
-            bookmark = update.bookmark,
-            downloadState = downloadStateProvider(),
-            background = swipeBackground,
-            onSwipe = { onUpdateSwipe(updateSwipeStartAction) },
-        )
-    }
-    val swipeEnd = remember(updateSwipeEndAction, update.read, update.bookmark, downloadStateProvider()) {
-        getSwipeAction(
-            action = updateSwipeEndAction,
-            read = update.read,
-            bookmark = update.bookmark,
-            downloadState = downloadStateProvider(),
-            background = swipeBackground,
-            onSwipe = { onUpdateSwipe(updateSwipeEndAction) },
-        )
-    }
-
-    val cardShape = RoundedCornerShape(KmkRadii.Card)
-    SwipeableActionsBox(
-        modifier = modifier
-            .padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = if (isLeader) 5.dp else 2.dp,
-                bottom = 2.dp,
-            )
-            .clip(cardShape)
-            .border(
-                if (selected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
-                cardShape,
-            ),
-        startActions = listOfNotNull(swipeStart),
-        endActions = listOfNotNull(swipeEnd),
-        swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = kmk.well,
-    ) {
+    val rowContent: @Composable () -> Unit = {
         Row(
             modifier = Modifier
                 .background(if (selected) kmk.accentSoft else kmk.card)
@@ -314,64 +270,53 @@ private fun UpdatesUiItem(
                 .padding(horizontal = 12.dp, vertical = if (isLeader) 10.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // KMK <--
-            // KMK -->
             val mangaCover = update.coverData
-            val coverIsWide = coverRatio.floatValue <= RatioSwitchToPanorama
+            val coverIsWide = usePanoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama
             val bgColor = mangaCover.dominantCoverColors?.first?.let { Color(it) }
             val onBgColor = mangaCover.dominantCoverColors?.second
             if (isLeader) {
                 if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
                     MangaCoverHide.Book(
-                        modifier = Modifier
-                            .width(UpdateItemWidth),
+                        modifier = Modifier.width(UpdateItemWidth),
                         bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { selected },
                         tint = onBgColor,
                         size = MangaCover.Size.Medium,
                     )
+                } else if (coverIsWide) {
+                    MangaCover.Panorama(
+                        modifier = Modifier.width(UpdateItemPanoramaWidth),
+                        data = mangaCover,
+                        onClick = onClickCover,
+                        bgColor = bgColor,
+                        tint = onBgColor,
+                        size = MangaCover.Size.Medium,
+                        onCoverLoaded = { _, result ->
+                            val image = result.result.image
+                            coverRatio.floatValue = image.height.toFloat() / image.width
+                        },
+                    )
                 } else {
-                    if (usePanoramaCover && coverIsWide) {
-                        MangaCover.Panorama(
-                            modifier = Modifier
-                                .width(UpdateItemPanoramaWidth),
-                            data = mangaCover,
-                            onClick = onClickCover,
-                            // KMK -->
-                            bgColor = bgColor,
-                            tint = onBgColor,
-                            size = MangaCover.Size.Medium,
-                            onCoverLoaded = { _, result ->
+                    MangaCover.Book(
+                        modifier = Modifier.width(UpdateItemWidth),
+                        data = mangaCover,
+                        onClick = onClickCover,
+                        bgColor = bgColor,
+                        tint = onBgColor,
+                        size = MangaCover.Size.Medium,
+                        onCoverLoaded = if (usePanoramaCover) {
+                            { _, result ->
                                 val image = result.result.image
                                 coverRatio.floatValue = image.height.toFloat() / image.width
-                            },
-                            // KMK <--
-                        )
-                    } else {
-                        // KMK <--
-                        MangaCover.Book(
-                            modifier = Modifier
-                                // KMK -->
-                                .width(UpdateItemWidth),
-                            // KMK <--
-                            data = mangaCover,
-                            onClick = onClickCover,
-                            // KMK -->
-                            bgColor = bgColor,
-                            tint = onBgColor,
-                            size = MangaCover.Size.Medium,
-                            onCoverLoaded = { _, result ->
-                                val image = result.result.image
-                                coverRatio.floatValue = image.height.toFloat() / image.width
-                            },
-                        )
-                    }
+                            }
+                        } else {
+                            { _, _ -> }
+                        },
+                    )
                 }
             } else {
                 Box(
-                    modifier = Modifier
-                        .width(if (usePanoramaCover && coverIsWide) UpdateItemPanoramaWidth else UpdateItemWidth),
+                    modifier = Modifier.width(if (coverIsWide) UpdateItemPanoramaWidth else UpdateItemWidth),
                 )
-                // KMK <--
             }
 
             Column(
@@ -379,22 +324,17 @@ private fun UpdatesUiItem(
                     .padding(horizontal = MaterialTheme.padding.medium)
                     .weight(1f),
             ) {
-                // KMK -->
                 if (isLeader) {
-                    // KMK <--
                     Text(
                         text = update.mangaTitle,
                         maxLines = 1,
-                        // KMK -->
                         style = MaterialTheme.typography.titleSmall,
                         color = titleColor,
-                        // KMK <--
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    var textHeight by remember { mutableIntStateOf(0) }
                     if (!update.read) {
                         Icon(
                             imageVector = Icons.Filled.Circle,
@@ -409,8 +349,7 @@ private fun UpdatesUiItem(
                         Icon(
                             imageVector = Icons.Filled.Bookmark,
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
-                            modifier = Modifier
-                                .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
+                            modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(modifier = Modifier.width(2.dp))
@@ -418,38 +357,30 @@ private fun UpdatesUiItem(
                     Text(
                         text = update.chapterName,
                         maxLines = 1,
-                        // KMK -->
                         style = MaterialTheme.typography.bodySmall.tabular(),
                         color = subtitleColor,
-                        // KMK <--
                         overflow = TextOverflow.Ellipsis,
-                        onTextLayout = { textHeight = it.size.height },
-                        modifier = Modifier
-                            .weight(weight = 1f, fill = false),
+                        modifier = Modifier.weight(weight = 1f, fill = false),
                     )
                     if (readProgress != null) {
                         DotSeparatorText()
                         Text(
                             text = readProgress,
                             maxLines = 1,
-                            // KMK -->
                             style = MaterialTheme.typography.bodySmall.tabular(),
                             color = kmk.textTertiary,
-                            // KMK <--
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
             }
 
-            // KMK -->
             if (isLeader && isExpandable) {
                 CollapseButton(
                     expanded = expanded,
-                    collapseToggle = { collapseToggle(update.groupByDateAndManga()) },
+                    collapseToggle = { collapseToggle(groupKey) },
                 )
             }
-            // KMK <--
 
             ChapterDownloadIndicator(
                 enabled = onDownloadChapter != null,
@@ -460,6 +391,57 @@ private fun UpdatesUiItem(
             )
         }
     }
+
+    val containerModifier = modifier
+        .padding(
+            start = 16.dp,
+            end = 16.dp,
+            top = if (isLeader) 5.dp else 2.dp,
+            bottom = 2.dp,
+        )
+        .clip(cardShape)
+        .border(
+            if (selected) KmkTheme.accentBorderStroke(1.5.dp) else KmkTheme.borderStroke,
+            cardShape,
+        )
+
+    if (!hasSwipeActions) {
+        Box(modifier = containerModifier) {
+            rowContent()
+        }
+    } else {
+        val swipeBackground = kmk.accentSoft
+        val dlState = downloadStateProvider()
+        val swipeStart = remember(updateSwipeStartAction, update.read, update.bookmark, dlState) {
+            getSwipeAction(
+                action = updateSwipeStartAction,
+                read = update.read,
+                bookmark = update.bookmark,
+                downloadState = dlState,
+                background = swipeBackground,
+                onSwipe = { onUpdateSwipe(updateSwipeStartAction) },
+            )
+        }
+        val swipeEnd = remember(updateSwipeEndAction, update.read, update.bookmark, dlState) {
+            getSwipeAction(
+                action = updateSwipeEndAction,
+                read = update.read,
+                bookmark = update.bookmark,
+                downloadState = dlState,
+                background = swipeBackground,
+                onSwipe = { onUpdateSwipe(updateSwipeEndAction) },
+            )
+        }
+        SwipeableActionsBox(
+            modifier = containerModifier,
+            startActions = listOfNotNull(swipeStart),
+            endActions = listOfNotNull(swipeEnd),
+            swipeThreshold = swipeActionThreshold,
+            backgroundUntilSwipeThreshold = kmk.well,
+            content = { rowContent() },
+        )
+    }
+    // KMK <--
 }
 
 // KMK -->
