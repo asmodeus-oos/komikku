@@ -85,5 +85,7 @@ fun AdaptiveSheet(
 
 private val dialogProperties = DialogProperties(
     usePlatformDefaultWidth = false,
-    decorFitsSystemWindows = true,
+    // KMK -->
+    decorFitsSystemWindows = false,
+    // KMK <--
 )

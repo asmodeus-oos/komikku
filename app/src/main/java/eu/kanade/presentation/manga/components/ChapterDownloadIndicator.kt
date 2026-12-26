@@ -154,7 +154,9 @@ private fun DownloadingIndicator(
             arrowColor = if (animatedProgress < 0.5f) {
                 strokeColor
             } else {
-                MaterialTheme.colorScheme.background
+                // KMK -->
+                KmkTheme.colors.canvas
+                // KMK <--
             }
             CircularProgressIndicator(
                 progress = { animatedProgress },

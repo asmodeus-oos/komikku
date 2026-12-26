@@ -26,6 +26,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.FlagEmoji
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun SourcesFilterScreen(
@@ -114,7 +115,7 @@ private fun SourcesFilterContent(
                     SourcesFilterToggle(
                         modifier = Modifier
                             // KMK -->
-                            .background(MaterialTheme.colorScheme.background)
+                            .background(KmkTheme.colors.canvas)
                             .padding(end = MaterialTheme.padding.small)
                             // KMK <--
                             .animateItemFastScroll(),

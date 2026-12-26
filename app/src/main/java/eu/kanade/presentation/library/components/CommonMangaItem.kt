@@ -124,7 +124,7 @@ fun MangaCompactGridItem(
                 if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
                     MangaCoverHide.Book(
                         modifier = Modifier.fillMaxWidth(),
-                        bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                        bgColor = bgColor ?: KmkTheme.colors.accentSoft.takeIf { isSelected },
                         tint = onBgColor,
                     )
                 } else {
@@ -297,7 +297,7 @@ fun MangaComfortableGridItem(
                 if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
                     MangaCoverHide.Book(
                         modifier = Modifier.fillMaxWidth(),
-                        bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                        bgColor = bgColor ?: KmkTheme.colors.accentSoft.takeIf { isSelected },
                         tint = onBgColor,
                     )
                 } else if (fitToPanoramaCover && usePanoramaCover && coverIsWide) {

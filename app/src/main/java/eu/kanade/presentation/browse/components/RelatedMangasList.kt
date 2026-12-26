@@ -24,6 +24,7 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun RelatedMangasList(
@@ -47,7 +48,7 @@ fun RelatedMangasList(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.background),
+                                .background(KmkTheme.colors.canvas),
                         ) {
                             Spacer(modifier = Modifier.height(8.dp))
                             RelatedMangaTitle(
@@ -71,7 +72,7 @@ fun RelatedMangasList(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.background),
+                                .background(KmkTheme.colors.canvas),
                         ) {
                             Spacer(modifier = Modifier.height(8.dp))
                             RelatedMangaTitle(

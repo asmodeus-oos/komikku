@@ -38,6 +38,7 @@ import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import tachiyomi.presentation.core.util.selectedBackground
 
@@ -137,7 +138,7 @@ private fun LibraryUpdateErrorUiItem(
     ) {
         Row(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surface)
+                .background(KmkTheme.colors.card)
                 .selectedBackground(selected)
                 .combinedClickable(
                     onClick = onClick,
@@ -192,7 +193,7 @@ fun DismissBackground(dismissState: SwipeToDismissBoxState) {
     val backgroundColor by animateColorAsState(
         when (direction) {
             Settled ->
-                MaterialTheme.colorScheme.surface
+                KmkTheme.colors.card
             StartToEnd ->
                 MaterialTheme.colorScheme.errorContainer
                     .copy(alpha = if (targetState == Settled) 0.45f else 1f)

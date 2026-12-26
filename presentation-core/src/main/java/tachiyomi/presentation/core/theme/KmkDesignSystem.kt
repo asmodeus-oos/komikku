@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import tachiyomi.presentation.core.R
 
 /**
@@ -427,6 +428,24 @@ fun kmkTopBarHazeStyle(
 ): HazeStyle = HazeStyle(
     backgroundColor = kmk.canvas,
     tint = HazeDefaults.tint(kmk.canvas.copy(alpha = if (kmk.isDark) 0.74f else 0.80f)),
+    blurRadius = blurRadius,
+    noiseFactor = 0f,
+)
+
+/**
+ * Frosted haze style for multi-select / action-mode top app bars.
+ * Keeps theme polarity coherent (dark frosted in dark mode, light frosted in light mode)
+ * with a subtle accent wash so selection mode is unmistakable without harsh inversion.
+ */
+fun kmkActionModeHazeStyle(
+    kmk: KmkColors,
+    blurRadius: Dp = 24.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = kmk.cardElevated,
+    tints = listOf(
+        HazeTint(kmk.cardElevated.copy(alpha = if (kmk.isDark) 0.80f else 0.88f)),
+        HazeTint(kmk.accent.copy(alpha = if (kmk.isDark) 0.14f else 0.08f)),
+    ),
     blurRadius = blurRadius,
     noiseFactor = 0f,
 )

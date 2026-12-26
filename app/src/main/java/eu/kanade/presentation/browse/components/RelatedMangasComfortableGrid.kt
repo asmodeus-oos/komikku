@@ -27,6 +27,7 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -56,7 +57,7 @@ fun RelatedMangasComfortableGrid(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.background),
+                                .background(KmkTheme.colors.canvas),
                         ) {
                             Spacer(modifier = Modifier.height(8.dp))
                             RelatedMangaTitle(
@@ -80,7 +81,7 @@ fun RelatedMangasComfortableGrid(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.background),
+                                .background(KmkTheme.colors.canvas),
                         ) {
                             Spacer(modifier = Modifier.height(8.dp))
                             RelatedMangaTitle(

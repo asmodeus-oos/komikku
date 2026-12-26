@@ -112,7 +112,8 @@ fun MangaToolbar(
         },
         modifier = toolbarModifier,
         backgroundColor = when {
-            isActionMode -> kmk.inkPill
+            isActionMode && topBarHazeState != null -> null
+            isActionMode -> kmk.cardElevated
             topBarHazeState != null -> Color.Transparent
             else -> kmk.canvas.copy(alpha = bgAlpha)
         },

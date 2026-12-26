@@ -13,9 +13,12 @@ import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidthIn
@@ -135,6 +138,11 @@ fun AdaptiveSheet(
                 scope.launch { anchoredDraggableState.animateTo(1) }
             }
         }
+        // KMK -->
+        val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val sheetMargin = 14.dp
+        val bottomMargin = if (navBottom > 28.dp) navBottom + sheetMargin else sheetMargin
+        // KMK <--
         Box(
             modifier = Modifier
                 .clickable(
@@ -154,7 +162,10 @@ fun AdaptiveSheet(
         ) {
             Surface(
                 modifier = Modifier
+                    // KMK -->
+                    .fillMaxWidth()
                     .widthIn(max = 460.dp)
+                    // KMK <--
                     .clickable(
                         interactionSource = null,
                         indication = null,
@@ -189,10 +200,14 @@ fun AdaptiveSheet(
                         enabled = enableSwipeDismiss,
                         flingBehavior = flingBehavior,
                     )
-                    .navigationBarsPadding()
                     .statusBarsPadding()
                     // KMK -->
-                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                    .padding(
+                        start = sheetMargin,
+                        end = sheetMargin,
+                        top = sheetMargin,
+                        bottom = bottomMargin,
+                    ),
                 shape = RoundedCornerShape(KmkRadii.Sheet),
                 color = KmkTheme.colors.card,
                 contentColor = KmkTheme.colors.textPrimary,

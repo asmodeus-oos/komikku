@@ -55,6 +55,7 @@ import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.FlagEmoji.Companion.getEmojiLangFlag
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.selectedBackground
 import java.time.Instant
 import java.time.ZoneId
@@ -209,7 +210,7 @@ fun BrowseSourceEHentaiListItem(
                 MangaCoverHide.Book(
                     modifier = Modifier
                         .fillMaxHeight(),
-                    bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                    bgColor = bgColor ?: KmkTheme.colors.accentSoft.takeIf { isSelected },
                     tint = onBgColor,
                 )
             } else {
@@ -219,7 +220,7 @@ fun BrowseSourceEHentaiListItem(
                         .fillMaxHeight(),
                     // KMK -->
                     alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                    bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                    bgColor = bgColor ?: KmkTheme.colors.accentSoft.takeIf { isSelected },
                     tint = onBgColor,
                     // KMK <--
                     data = coverData,
