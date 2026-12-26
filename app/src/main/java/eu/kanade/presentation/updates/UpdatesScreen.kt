@@ -1,9 +1,11 @@
 package eu.kanade.presentation.updates
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FilterList
@@ -22,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
@@ -36,7 +39,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,6 +47,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.util.plus
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
 
@@ -168,6 +172,16 @@ fun UpdatesContent(
                 }
             }
 
+            val groupExtraCounts = remember(state.uiModels) {
+                buildMap<String, Int> {
+                    for (model in state.uiModels) {
+                        if (model is UpdatesUiModel.Item && model !is UpdatesUiModel.Leader && model.groupKey.isNotEmpty()) {
+                            put(model.groupKey, (get(model.groupKey) ?: 0) + 1)
+                        }
+                    }
+                }
+            }
+
             PullRefresh(
                 refreshing = isRefreshing,
                 onRefresh = {
@@ -182,14 +196,18 @@ fun UpdatesContent(
                 enabled = !state.selectionMode,
                 indicatorPadding = contentPadding,
             ) {
-                FastScrollLazyColumn(
-                    contentPadding = contentPadding,
+                FastScrollLazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 156.dp),
+                    contentPadding = contentPadding + PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     updatesLastUpdatedItem(lastUpdated)
 
                     updatesUiItems(
                         uiModels = visibleUiModels,
                         expandedState = state.expandedState,
+                        groupExtraCounts = groupExtraCounts,
                         collapseToggle = collapseToggle,
                         usePanoramaCover = usePanoramaCover,
                         selectionMode = state.selectionMode,
