@@ -622,6 +622,16 @@ private fun MangaScreenSmallImpl(
                         key = MangaScreenItem.INFO_BOX,
                         contentType = MangaScreenItem.INFO_BOX,
                     ) {
+                        val lastUpdateDate = remember(chapters) {
+                            chapters.maxOfOrNull { it.chapter.dateUpload }
+                                ?.takeIf { it > 0L }
+                                ?.let { millis ->
+                                    java.time.Instant.ofEpochMilli(millis)
+                                        .atZone(java.time.ZoneId.systemDefault())
+                                        .toLocalDate()
+                                        .toString()
+                                }
+                        }
                         MangaInfoBox(
                             isTabletUi = false,
                             appBarPadding = topPadding,
@@ -638,6 +648,15 @@ private fun MangaScreenSmallImpl(
                             onSourceClick = onSourceClick,
                             onCoverLoaded = onCoverLoaded,
                             coverRatio = coverRatio,
+                            onContinueReading = onContinueReading,
+                            lastUpdateDate = lastUpdateDate,
+                            scrollOffsetProvider = {
+                                if (chapterListState.firstVisibleItemIndex == 0) {
+                                    chapterListState.firstVisibleItemScrollOffset
+                                } else {
+                                    1000
+                                }
+                            },
                             // KMK <--
                         )
                     }
@@ -1078,6 +1097,16 @@ private fun MangaScreenLargeImpl(
                             .verticalScroll(rememberScrollState())
                             .padding(bottom = contentPadding.calculateBottomPadding()),
                     ) {
+                        val lastUpdateDate = remember(chapters) {
+                            chapters.maxOfOrNull { it.chapter.dateUpload }
+                                ?.takeIf { it > 0L }
+                                ?.let { millis ->
+                                    java.time.Instant.ofEpochMilli(millis)
+                                        .atZone(java.time.ZoneId.systemDefault())
+                                        .toLocalDate()
+                                        .toString()
+                                }
+                        }
                         MangaInfoBox(
                             isTabletUi = true,
                             appBarPadding = contentPadding.calculateTopPadding(),
@@ -1094,6 +1123,8 @@ private fun MangaScreenLargeImpl(
                             onSourceClick = onSourceClick,
                             onCoverLoaded = onCoverLoaded,
                             coverRatio = coverRatio,
+                            onContinueReading = onContinueReading,
+                            lastUpdateDate = lastUpdateDate,
                             // KMK <--
                         )
                         MangaActionRow(

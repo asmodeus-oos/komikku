@@ -1,27 +1,26 @@
 package eu.kanade.presentation.manga.components
 
-// KMK -->
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.tabular
 
@@ -33,39 +32,44 @@ fun ChapterHeader(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     Row(
-        // KMK <--
         modifier = modifier
             .fillMaxWidth()
             .clickable(
                 enabled = enabled,
                 onClick = onClick,
             )
-            // KMK -->
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        // KMK <--
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // KMK <--
         Column(
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = if (chapterCount == null) {
-                    stringResource(MR.strings.chapters)
-                } else {
-                    pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount)
-                },
-                // KMK -->
-                style = MaterialTheme.typography.titleMedium.tabular(),
-                color = KmkTheme.colors.textPrimary,
-                // KMK <--
+                text = stringResource(MR.strings.chapters),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = kmk.textPrimary,
             )
-
             MissingChaptersWarning(missingChapterCount)
         }
+        if (chapterCount != null) {
+            Text(
+                text = pluralStringResource(MR.plurals.manga_num_chapters, count = chapterCount, chapterCount),
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                color = kmk.textSecondary,
+                modifier = Modifier
+                    .clip(KmkShapeTokens.Pill)
+                    .background(kmk.well)
+                    .border(KmkTheme.borderStroke, KmkShapeTokens.Pill)
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
+            )
+        }
     }
+    // KMK <--
 }
 
 @Composable
@@ -80,10 +84,10 @@ private fun MissingChaptersWarning(count: Int) {
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = MaterialTheme.typography.labelSmall.tabular(),
-        color = MaterialTheme.colorScheme.onErrorContainer,
+        color = KmkTheme.colors.accent,
         modifier = Modifier
-            .clip(RoundedCornerShape(KmkRadii.Pill))
-            .background(MaterialTheme.colorScheme.errorContainer)
+            .clip(KmkShapeTokens.Pill)
+            .background(KmkTheme.colors.accentSoft)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
     // KMK <--

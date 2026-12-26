@@ -14,8 +14,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
+import dev.chrisbanes.haze.HazeInputScale
+import dev.chrisbanes.haze.HazeProgressive
+import dev.chrisbanes.haze.hazeEffect
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
@@ -32,7 +36,9 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.LocalTopBarHazeState
 import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.theme.kmkTopBarHazeStyle
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -84,9 +90,20 @@ fun MangaToolbar(
 
     val isActionMode = actionModeCounter > 0
     // KMK -->
-    // 100% solid opaque top bar (zero translucent alpha fade)
+    // Transparent over full-bleed hero artwork at top, transitioning smoothly into frosted haze on scroll
     val kmk = KmkTheme.colors
-    // KMK <--
+    val topBarHazeState = LocalTopBarHazeState.current
+    val bgAlpha = backgroundAlphaProvider().coerceIn(0f, 1f)
+    val hazeStyle = remember(kmk) { kmkTopBarHazeStyle(kmk) }
+    val toolbarModifier = if (!isActionMode && bgAlpha > 0.02f && topBarHazeState != null) {
+        modifier.hazeEffect(state = topBarHazeState, style = hazeStyle) {
+            alpha = bgAlpha
+            inputScale = HazeInputScale.Fixed(0.5f)
+            progressive = HazeProgressive.verticalGradient(startIntensity = 1f, endIntensity = 0.72f)
+        }
+    } else {
+        modifier
+    }
     AppBar(
         titleContent = {
             if (isActionMode) {
@@ -95,8 +112,13 @@ fun MangaToolbar(
                 AppBarTitle(title, modifier = Modifier.alpha(titleAlphaProvider()))
             }
         },
-        modifier = modifier,
-        backgroundColor = if (isActionMode) kmk.inkPill else kmk.canvas,
+        modifier = toolbarModifier,
+        backgroundColor = when {
+            isActionMode -> kmk.inkPill
+            topBarHazeState != null -> Color.Transparent
+            else -> kmk.canvas.copy(alpha = bgAlpha)
+        },
+        // KMK <--
         // KMK -->
         goHome = { onHomeClicked() }.takeIf {
             isHomeEnabled &&
