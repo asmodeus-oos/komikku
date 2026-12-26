@@ -141,7 +141,9 @@ fun MangaToolbar(
                 )
             }
 
-            val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
+            // KMK -->
+            val filterTint = if (hasFilters) KmkTheme.colors.accent else null
+            // KMK <--
             AppBarActions(
                 actions = persistentListOf<AppBar.AppBarAction>().builder().apply {
                     if (isActionMode) {

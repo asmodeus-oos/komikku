@@ -161,15 +161,15 @@ fun TabbedScreen(
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(start = 16.dp, end = 16.dp, bottom = bottomInset + 10.dp)
+                        .padding(start = 12.dp, end = 12.dp, bottom = bottomInset + 10.dp)
                         .clip(KmkShapeTokens.Pill)
                         .hazeEffect(state = browseTabsHazeState, style = dockHazeStyle) {
                             inputScale = HazeInputScale.Fixed(0.5f)
                         }
                         .border(KmkTheme.strongBorderStroke, KmkShapeTokens.Pill)
                         .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        .padding(horizontal = 4.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     tabs.forEachIndexed { index, item ->
@@ -183,13 +183,13 @@ fun TabbedScreen(
                                 .clip(KmkShapeTokens.Pill)
                                 .background(pillBg)
                                 .clickable { scope.launch { state.animateScrollToPage(index) } }
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
                                 text = stringResource(item.titleRes),
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                                 color = pillFg,
                                 maxLines = 1,
