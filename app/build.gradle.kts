@@ -30,7 +30,7 @@ android {
     defaultConfig {
         applicationId = "app.kokruin"
 
-        versionCode = 82
+        versionCode = 83
         versionName = "1.14.2"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
