@@ -62,6 +62,21 @@ Every Komikku addition or modification to existing code **must** be wrapped:
 
 **Self-check before finishing:** `git diff` must not add new `<string name="…">` or `<plurals name="…">` entries under non-`base` locales in `i18n-kmk/src/`, `i18n/src/`, or `i18n-sy/src/`.
 
+### Design System (Mandatory)
+
+Follow [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and [.claude/rules/design-system.md](.claude/rules/design-system.md) for all UI edits:
+
+- **NEVER generic, NEVER Material / Material 3 / Material 3 Expressive.** Never use `MaterialExpressiveTheme`, `DynamicMaterialExpressiveTheme`, stock M3 `AlertDialog`, `OutlinedTextField`, `Switch`, `Checkbox`, `TriStateCheckbox`, `RadioButton`, or `FilterChip` anywhere (including ALL popups and settings).
+- **NEVER sharp corners.** Zero `RectangleShape`, `ZeroCornerSize`, or `0.dp`–`4.dp` corners on visible UI elements; use `KmkShapeTokens` / `KmkRadii` (min `8.dp`).
+- **Frosted Depth (`haze`).** Use `dev.chrisbanes.haze` frosted blur on floating chrome (bottom capsule dock, navigation rail, cover lightbox, floating reader bars) with zero full-width backing band behind floating docks.
+- **Pure Dark (AMOLED) default** in dark mode (`themeDarkAmoled = true`), crisp contrast in both Light and Pure Dark, and exact vertical/horizontal alignment.
+- **ZERO sponsor or donation UI/links** anywhere in the app.
+- Use `KmkTheme` tokens (`KmkTheme.colors`, `KmkRadii`, `KmkShapeTokens`, `KmkTypography`, `KmkShapes`) and custom primitives (`KmkCard`, `KmkSurfaceContainer`, `KmkHairlineDivider`, `KmkCircleIconButton`, `KmkActionTile`, `KmkPillTabRow`, `KmkSegmentedControl`, `KmkInkButton`, `KmkTonalButton`, `KmkDialog`, `KmkAlertDialog`, `KmkTextField`, `KmkSwitch`, `KmkCheckbox`, `KmkTriStateCheckbox`, `KmkRadioButton`, `KmkFilterChip`) from `presentation-core`.
+
+### Upstream Sync Rules (Mandatory)
+
+Follow [.claude/rules/upstream-sync.md](.claude/rules/upstream-sync.md): pull/cherry-pick new commits from `upstream` (`komikku-app/komikku`) **ONLY** when they fix bugs, leaks, crashes, or complement ours — **NEVER** when they break, revert, or override our custom design, `Kmk*` components, `haze` dock, Pure Dark default, no-sharp-corners rule, or sponsor removal. Always push only to our fork (`origin` = `asmodeus-oos/komikku`).
+
 ### Formatting & build verification
 
 **“Build passes” is not enough.** After Kotlin/XML edits, run **in this order** before marking work complete:
