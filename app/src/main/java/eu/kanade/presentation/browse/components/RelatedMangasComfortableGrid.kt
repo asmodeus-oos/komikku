@@ -4,15 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.browse.RelatedMangaTitle
 import eu.kanade.presentation.browse.RelatedMangasLoadingItem
@@ -56,7 +58,7 @@ fun RelatedMangasComfortableGrid(
                                 .fillMaxWidth()
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
-                            HorizontalDivider()
+                            Spacer(modifier = Modifier.height(8.dp))
                             RelatedMangaTitle(
                                 title = stringResource(MR.strings.loading),
                                 subtitle = null,
@@ -80,7 +82,7 @@ fun RelatedMangasComfortableGrid(
                                 .fillMaxWidth()
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
-                            HorizontalDivider()
+                            Spacer(modifier = Modifier.height(8.dp))
                             RelatedMangaTitle(
                                 title = if (hasKeyword) {
                                     stringResource(KMR.strings.related_mangas_more)
