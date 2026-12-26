@@ -370,12 +370,7 @@ private fun MangaGridCover(
     content: @Composable (BoxScope.() -> Unit)? = null,
 ) {
     // KMK -->
-    val badgeGlassModifier = remember {
-        Modifier
-            .clip(KmkShapeTokens.Badge)
-            .background(Color(0xFF101014).copy(alpha = 0.60f))
-            .border(0.5.dp, Color.White.copy(alpha = 0.26f), KmkShapeTokens.Badge)
-    }
+    // Each badge pill renders its own frosted glass capsule & luminous rim with clean spacing
     // KMK <--
     Box(
         modifier = modifier
@@ -413,8 +408,7 @@ private fun MangaGridCover(
             BadgeGroup(
                 modifier = Modifier
                     .padding(6.dp)
-                    .align(Alignment.TopStart)
-                    .then(badgeGlassModifier),
+                    .align(Alignment.TopStart),
                 content = badgesStart,
             )
         }
@@ -423,8 +417,7 @@ private fun MangaGridCover(
             BadgeGroup(
                 modifier = Modifier
                     .padding(6.dp)
-                    .align(Alignment.TopEnd)
-                    .then(badgeGlassModifier),
+                    .align(Alignment.TopEnd),
                 content = badgesEnd,
             )
         }

@@ -1,13 +1,15 @@
 package tachiyomi.presentation.core.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
@@ -37,18 +39,19 @@ import tachiyomi.presentation.core.theme.tabular
 fun BadgeGroup(
     modifier: Modifier = Modifier,
     // KMK -->
-    shape: Shape = KmkShapeTokens.Badge,
+    @Suppress("UNUSED_PARAMETER") shape: Shape = KmkShapeTokens.Pill,
     // KMK <--
     content: @Composable RowScope.() -> Unit,
 ) {
+    // KMK -->
     Row(
-        modifier = modifier.clip(shape)
-            // KMK -->
-            .height(20.dp),
-        // KMK <--
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         content()
     }
+    // KMK <--
 }
 
 @Composable
@@ -58,24 +61,29 @@ fun Badge(
     // KMK -->
     color: Color = KmkTheme.colors.inkPill,
     textColor: Color = KmkTheme.colors.onInkPill,
-    shape: Shape = KmkShapeTokens.Badge,
+    shape: Shape = KmkShapeTokens.Pill,
+    border: BorderStroke? = null,
     // KMK <--
 ) {
-    Text(
-        text = text,
+    // KMK -->
+    Box(
         modifier = modifier
+            .height(22.dp)
             .clip(shape)
             .background(color)
-            // KMK -->
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-        // KMK <--
-        color = textColor,
-        fontWeight = FontWeight.Bold,
-        maxLines = 1,
-        // KMK -->
-        style = MaterialTheme.typography.labelSmall.tabular(),
-        // KMK <--
-    )
+            .then(if (border != null) Modifier.border(border, shape) else Modifier)
+            .padding(horizontal = 7.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = textColor,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            style = MaterialTheme.typography.labelSmall.tabular(),
+        )
+    }
+    // KMK <--
 }
 
 @Composable
@@ -85,9 +93,11 @@ fun Badge(
     color: Color = MaterialTheme.colorScheme.secondary,
     iconColor: Color = MaterialTheme.colorScheme.onSecondary,
     // KMK -->
-    shape: Shape = KmkShapeTokens.Badge,
+    shape: Shape = KmkShapeTokens.Pill,
+    border: BorderStroke? = null,
     // KMK <--
 ) {
+    // KMK -->
     val iconContentPlaceholder = "[icon]"
     val text = buildAnnotatedString {
         appendInlineContent(iconContentPlaceholder)
@@ -97,8 +107,8 @@ fun Badge(
             iconContentPlaceholder,
             InlineTextContent(
                 Placeholder(
-                    width = MaterialTheme.typography.bodySmall.fontSize,
-                    height = MaterialTheme.typography.bodySmall.fontSize,
+                    width = MaterialTheme.typography.labelSmall.fontSize,
+                    height = MaterialTheme.typography.labelSmall.fontSize,
                     placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
                 ),
             ) {
@@ -111,18 +121,25 @@ fun Badge(
         ),
     )
 
-    Text(
-        text = text,
-        inlineContent = inlineContent,
+    Box(
         modifier = modifier
+            .height(22.dp)
             .clip(shape)
             .background(color)
-            .padding(horizontal = 3.dp, vertical = 1.dp),
-        color = iconColor,
-        fontWeight = FontWeight.Medium,
-        maxLines = 1,
-        style = MaterialTheme.typography.bodySmall,
-    )
+            .then(if (border != null) Modifier.border(border, shape) else Modifier)
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            inlineContent = inlineContent,
+            color = iconColor,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+    // KMK <--
 }
 
 // KMK -->
@@ -132,13 +149,17 @@ fun Badge(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondary,
     tint: Color = Color.Unspecified,
-    shape: Shape = KmkShapeTokens.Badge,
+    shape: Shape = KmkShapeTokens.Pill,
+    border: BorderStroke? = null,
 ) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .height(22.dp)
             .clip(shape)
-            .background(color),
+            .background(color)
+            .then(if (border != null) Modifier.border(border, shape) else Modifier)
+            .padding(horizontal = 4.dp),
     ) {
         Icon(
             painter = painter,
@@ -155,13 +176,16 @@ fun Badge(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondary,
     tint: Color? = null,
-    shape: Shape = KmkShapeTokens.Badge,
+    shape: Shape = KmkShapeTokens.Pill,
+    border: BorderStroke? = null,
 ) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .height(22.dp)
             .clip(shape)
-            .background(color),
+            .background(color)
+            .then(if (border != null) Modifier.border(border, shape) else Modifier),
     ) {
         Image(
             bitmap = imageBitmap,
