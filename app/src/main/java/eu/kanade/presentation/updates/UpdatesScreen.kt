@@ -1,6 +1,7 @@
 package eu.kanade.presentation.updates
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -41,6 +42,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.active
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.seconds
@@ -82,7 +84,7 @@ fun UpdateScreen(
 
     Scaffold(
         // KMK -->
-        containerColor = tachiyomi.presentation.core.theme.KmkTheme.colors.canvas,
+        containerColor = KmkTheme.colors.canvas,
         // KMK <--
         topBar = { scrollBehavior ->
             UpdatesAppBar(
@@ -108,70 +110,98 @@ fun UpdateScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
-        when {
-            state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
-            state.items.isEmpty() -> EmptyScreen(
-                stringRes = MR.strings.information_no_recent,
-                modifier = Modifier.padding(contentPadding),
-            )
-            else -> {
-                val scope = rememberCoroutineScope()
-                var isRefreshing by remember { mutableStateOf(false) }
-                // KMK -->
-                // Filter collapsed non-leader items out before LazyColumn so invisible rows never compose
-                val visibleUiModels = remember(state.uiModels, state.expandedState) {
-                    state.uiModels.filter { model ->
-                        when (model) {
-                            is UpdatesUiModel.Header -> true
-                            is UpdatesUiModel.Leader -> true
-                            is UpdatesUiModel.Item -> model.groupKey in state.expandedState
-                        }
+        // KMK -->
+        UpdatesContent(
+            state = state,
+            lastUpdated = lastUpdated,
+            contentPadding = contentPadding,
+            preserveReadingPosition = preserveReadingPosition,
+            onClickCover = onClickCover,
+            onUpdateLibrary = onUpdateLibrary,
+            onDownloadChapter = onDownloadChapter,
+            updateSwipeStartAction = updateSwipeStartAction,
+            updateSwipeEndAction = updateSwipeEndAction,
+            onUpdateSwipe = onUpdateSwipe,
+            onUpdateSelected = onUpdateSelected,
+            onOpenChapter = onOpenChapter,
+            usePanoramaCover = usePanoramaCover,
+            collapseToggle = collapseToggle,
+        )
+        // KMK <--
+    }
+}
+
+// KMK -->
+@Composable
+fun UpdatesContent(
+    state: UpdatesScreenModel.State,
+    lastUpdated: Long,
+    contentPadding: PaddingValues,
+    preserveReadingPosition: Boolean,
+    onClickCover: (UpdatesItem) -> Unit,
+    onUpdateLibrary: () -> Boolean,
+    onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
+    updateSwipeStartAction: LibraryPreferences.ChapterSwipeAction,
+    updateSwipeEndAction: LibraryPreferences.ChapterSwipeAction,
+    onUpdateSwipe: (UpdatesItem, LibraryPreferences.ChapterSwipeAction) -> Unit,
+    onUpdateSelected: (UpdatesItem, UpdatesScreenModel.UpdateSelectionOptions) -> Unit,
+    onOpenChapter: (UpdatesItem) -> Unit,
+    usePanoramaCover: Boolean,
+    collapseToggle: (key: String) -> Unit,
+) {
+    when {
+        state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
+        state.items.isEmpty() -> EmptyScreen(
+            stringRes = MR.strings.information_no_recent,
+            modifier = Modifier.padding(contentPadding),
+        )
+        else -> {
+            val scope = rememberCoroutineScope()
+            var isRefreshing by remember { mutableStateOf(false) }
+            val visibleUiModels = remember(state.uiModels, state.expandedState) {
+                state.uiModels.filter { model ->
+                    when (model) {
+                        is UpdatesUiModel.Header -> true
+                        is UpdatesUiModel.Leader -> true
+                        is UpdatesUiModel.Item -> model.groupKey in state.expandedState
                     }
                 }
-                // KMK <--
+            }
 
-                PullRefresh(
-                    refreshing = isRefreshing,
-                    onRefresh = {
-                        val started = onUpdateLibrary()
-                        if (!started) return@PullRefresh
-                        scope.launch {
-                            // Fake refresh status but hide it after a second as it's a long running task
-                            isRefreshing = true
-                            delay(1.seconds)
-                            isRefreshing = false
-                        }
-                    },
-                    enabled = !state.selectionMode,
-                    indicatorPadding = contentPadding,
-                ) {
-                    FastScrollLazyColumn(
-                        contentPadding = contentPadding,
-                    ) {
-                        updatesLastUpdatedItem(lastUpdated)
-
-                        updatesUiItems(
-                            // KMK -->
-                            uiModels = visibleUiModels,
-                            expandedState = state.expandedState,
-                            collapseToggle = collapseToggle,
-                            usePanoramaCover = usePanoramaCover,
-                            // KMK <--
-                            selectionMode = state.selectionMode,
-                            // SY -->
-                            preserveReadingPosition = preserveReadingPosition,
-                            // SY <--
-                            onUpdateSelected = onUpdateSelected,
-                            onClickCover = onClickCover,
-                            onClickUpdate = onOpenChapter,
-                            onDownloadChapter = onDownloadChapter,
-                            // KMK -->
-                            updateSwipeStartAction = updateSwipeStartAction,
-                            updateSwipeEndAction = updateSwipeEndAction,
-                            onUpdateSwipe = onUpdateSwipe,
-                            // KMK <--
-                        )
+            PullRefresh(
+                refreshing = isRefreshing,
+                onRefresh = {
+                    val started = onUpdateLibrary()
+                    if (!started) return@PullRefresh
+                    scope.launch {
+                        isRefreshing = true
+                        delay(1.seconds)
+                        isRefreshing = false
                     }
+                },
+                enabled = !state.selectionMode,
+                indicatorPadding = contentPadding,
+            ) {
+                FastScrollLazyColumn(
+                    contentPadding = contentPadding,
+                ) {
+                    updatesLastUpdatedItem(lastUpdated)
+
+                    updatesUiItems(
+                        uiModels = visibleUiModels,
+                        expandedState = state.expandedState,
+                        collapseToggle = collapseToggle,
+                        usePanoramaCover = usePanoramaCover,
+                        selectionMode = state.selectionMode,
+                        preserveReadingPosition = preserveReadingPosition,
+                        onUpdateSelected = onUpdateSelected,
+                        onClickCover = onClickCover,
+                        onClickUpdate = onOpenChapter,
+                        onDownloadChapter = onDownloadChapter,
+                        updateSwipeStartAction = updateSwipeStartAction,
+                        updateSwipeEndAction = updateSwipeEndAction,
+                        onUpdateSwipe = onUpdateSwipe,
+                    )
                 }
             }
         }
@@ -179,7 +209,7 @@ fun UpdateScreen(
 }
 
 @Composable
-private fun UpdatesAppBar(
+fun UpdatesAppBar(
     onCalendarClicked: () -> Unit,
     onUpdateLibrary: () -> Unit,
     onFilterClicked: () -> Unit,
@@ -191,10 +221,11 @@ private fun UpdatesAppBar(
     onCancelActionMode: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
     modifier: Modifier = Modifier,
+    title: String = stringResource(MR.strings.label_recent_updates),
 ) {
     AppBar(
         modifier = modifier,
-        title = stringResource(MR.strings.label_recent_updates),
+        title = title,
         actions = {
             AppBarActions(
                 persistentListOf(
@@ -240,13 +271,14 @@ private fun UpdatesAppBar(
 }
 
 @Composable
-private fun UpdatesBottomBar(
+fun UpdatesBottomBar(
     selected: List<UpdatesItem>,
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
     onMultiBookmarkClicked: (List<UpdatesItem>, bookmark: Boolean) -> Unit,
     onMultiMarkAsReadClicked: (List<UpdatesItem>, read: Boolean) -> Unit,
     onMultiDeleteClicked: (List<UpdatesItem>) -> Unit,
 ) {
+    // KMK <--
     MangaBottomActionMenu(
         visible = selected.isNotEmpty(),
         modifier = Modifier.fillMaxWidth(),

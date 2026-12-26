@@ -111,45 +111,64 @@ fun HistoryScreen(
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
-        state.list.let {
-            // KMK -->
-            if (state.isLoading) {
-                // KMK <--
-                LoadingScreen(Modifier.padding(contentPadding))
-            } else if (it.isEmpty()) {
-                val msg = if (!state.searchQuery.isNullOrEmpty()) {
-                    MR.strings.no_results_found
-                } else {
-                    MR.strings.information_no_recent_manga
-                }
-                EmptyScreen(
-                    stringRes = msg,
-                    modifier = Modifier.padding(contentPadding),
-                )
+        // KMK -->
+        HistoryContent(
+            state = state,
+            contentPadding = contentPadding,
+            onClickCover = onClickCover,
+            onClickResume = onClickResume,
+            onClickFavorite = onClickFavorite,
+            onDialogChange = onDialogChange,
+            onHistorySelected = onHistorySelected,
+            usePanoramaCover = usePanoramaCover,
+        )
+        // KMK <--
+    }
+}
+
+// KMK -->
+@Composable
+fun HistoryContent(
+    state: HistoryScreenModel.State,
+    contentPadding: PaddingValues,
+    onClickCover: (mangaId: Long) -> Unit,
+    onClickResume: (mangaId: Long, chapterId: Long) -> Unit,
+    onClickFavorite: (mangaId: Long) -> Unit,
+    onDialogChange: (HistoryScreenModel.Dialog?) -> Unit,
+    onHistorySelected: (HistoryWithRelations, HistorySelectionOptions) -> Unit,
+    usePanoramaCover: Boolean,
+) {
+    state.list.let {
+        if (state.isLoading) {
+            LoadingScreen(Modifier.padding(contentPadding))
+        } else if (it.isEmpty()) {
+            val msg = if (!state.searchQuery.isNullOrEmpty()) {
+                MR.strings.no_results_found
             } else {
-                // KMK -->
-                val uiModels = remember(state.list) { state.getUiModel() }
-                // KMK <--
-                HistoryScreenContent(
-                    // KMK -->
-                    state = state,
-                    history = uiModels,
-                    // KMK <--
-                    contentPadding = contentPadding,
-                    onClickCover = { history -> onClickCover(history.mangaId) },
-                    onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
-                    onClickDelete = { item -> onDialogChange(HistoryScreenModel.Dialog.Delete(item)) },
-                    onClickFavorite = { history -> onClickFavorite(history.mangaId) },
-                    // KMK -->
-                    selectionMode = state.selectionMode,
-                    onHistorySelected = onHistorySelected,
-                    usePanoramaCover = usePanoramaCover,
-                    // KMK <--
-                )
+                MR.strings.information_no_recent_manga
             }
+            EmptyScreen(
+                stringRes = msg,
+                modifier = Modifier.padding(contentPadding),
+            )
+        } else {
+            val uiModels = remember(state.list) { state.getUiModel() }
+            HistoryScreenContent(
+                state = state,
+                history = uiModels,
+                contentPadding = contentPadding,
+                onClickCover = { history -> onClickCover(history.mangaId) },
+                onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
+                onClickDelete = { item -> onDialogChange(HistoryScreenModel.Dialog.Delete(item)) },
+                onClickFavorite = { history -> onClickFavorite(history.mangaId) },
+                selectionMode = state.selectionMode,
+                onHistorySelected = onHistorySelected,
+                usePanoramaCover = usePanoramaCover,
+            )
         }
     }
 }
+// KMK <--
 
 @Composable
 private fun HistoryScreenContent(
@@ -251,7 +270,7 @@ sealed interface HistoryUiModel {
 
 // KMK -->
 @Composable
-private fun HistorySelectionToolbar(
+fun HistorySelectionToolbar(
     selectedCount: Int,
     onCancelActionMode: () -> Unit,
     onClickSelectAll: () -> Unit,

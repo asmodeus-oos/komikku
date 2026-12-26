@@ -85,6 +85,8 @@ class UiPreferences(
 
     // KMK -->
     val hideBottomBarLabels: Preference<Boolean> = preferenceStore.getBoolean("pref_hide_bottom_bar_labels", false)
+
+    val mergeUpdatesAndHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_merge_updates_and_history", false)
     // KMK <--
 
     val showNavUpdates: Preference<Boolean> = preferenceStore.getBoolean("pref_show_updates_button", true)

@@ -330,17 +330,31 @@ object SettingsAppearanceScreen : SearchableSettings {
     fun getNavbarGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
         // KMK -->
         val hideBottomBarLabels by uiPreferences.hideBottomBarLabels.collectAsState()
+        val mergeUpdatesAndHistory by uiPreferences.mergeUpdatesAndHistory.collectAsState()
         // KMK <--
         return Preference.PreferenceGroup(
             stringResource(SYMR.strings.pref_category_navbar),
             preferenceItems = persistentListOf(
+                // KMK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.mergeUpdatesAndHistory,
+                    title = stringResource(KMR.strings.pref_merge_updates_and_history),
+                    subtitle = stringResource(KMR.strings.pref_merge_updates_and_history_summary),
+                ),
+                // KMK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.showNavUpdates,
                     title = stringResource(SYMR.strings.pref_hide_updates_button),
+                    // KMK -->
+                    enabled = !mergeUpdatesAndHistory,
+                    // KMK <--
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.showNavHistory,
                     title = stringResource(SYMR.strings.pref_hide_history_button),
+                    // KMK -->
+                    enabled = !mergeUpdatesAndHistory,
+                    // KMK <--
                 ),
                 // KMK -->
                 Preference.PreferenceItem.SwitchPreference(

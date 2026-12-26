@@ -5,15 +5,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
@@ -52,12 +53,12 @@ import tachiyomi.presentation.core.components.KmkCircleIconButton
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.tabular
 import tachiyomi.presentation.core.util.selectedBackground
 
-private val HistoryItemHeight = 96.dp
+private val HistoryItemHeight = 92.dp
 
 @Composable
 fun HistoryItem(
@@ -83,12 +84,12 @@ fun HistoryItem(
     val kmk = KmkTheme.colors
     val titleColor = if (history.read) kmk.textTertiary else kmk.textPrimary
     val subtitleColor = if (history.read) kmk.textTertiary else kmk.textSecondary
-    val cardShape = RoundedCornerShape(KmkRadii.Card)
+    val cardShape = KmkShapeTokens.Card
     // KMK <--
     Row(
         modifier = modifier
             // KMK -->
-            .padding(horizontal = 16.dp, vertical = 5.dp)
+            .padding(horizontal = 16.dp, vertical = 4.dp)
             .clip(cardShape)
             .background(if (selected) kmk.accentSoft else kmk.card)
             .border(
@@ -103,10 +104,18 @@ fun HistoryItem(
                 },
             )
             .height(HistoryItemHeight)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // KMK -->
+        Box(
+            modifier = Modifier
+                .padding(end = 10.dp)
+                .width(3.dp)
+                .height(38.dp)
+                .clip(KmkShapeTokens.Pill)
+                .background(if (hasUnread) kmk.accent else Color.Transparent),
+        )
         val mangaCover = history.coverData
         val coverIsWide = coverRatio.floatValue <= RatioSwitchToPanorama
         val bgColor = mangaCover.dominantCoverColors?.first?.let { Color(it) }
@@ -189,19 +198,9 @@ fun HistoryItem(
             // KMK -->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(top = 5.dp),
             ) {
-                if (hasUnread) {
-                    Icon(
-                        imageVector = Icons.Filled.Circle,
-                        contentDescription = stringResource(KMR.strings.action_filter_unfinished_manga),
-                        modifier = Modifier
-                            .height(8.dp)
-                            .padding(end = 4.dp),
-                        tint = kmk.accent,
-                    )
-                }
-                // KMK <--
                 Text(
                     text = if (history.chapterNumber > -1) {
                         stringResource(
@@ -212,52 +211,69 @@ fun HistoryItem(
                     } else {
                         readAt
                     },
-                    // KMK -->
                     color = subtitleColor,
                     style = MaterialTheme.typography.bodySmall.tabular(),
-                    // KMK <--
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                // KMK -->
                 if (readProgress != null) {
-                    DotSeparatorText()
                     Text(
                         text = readProgress,
                         maxLines = 1,
-                        color = kmk.textTertiary,
-                        style = MaterialTheme.typography.bodySmall.tabular(),
+                        color = kmk.accent,
+                        style = MaterialTheme.typography.labelSmall.tabular(),
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .clip(KmkShapeTokens.Pill)
+                            .background(kmk.accentSoft)
+                            .padding(horizontal = 7.dp, vertical = 1.dp),
                     )
                 }
-                // KMK <--
             }
         }
 
-        // KMK -->
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (!history.coverData.isMangaFavorite) {
                 KmkCircleIconButton(
                     onClick = onClickFavorite,
-                    size = 38.dp,
+                    size = 34.dp,
                     containerColor = kmk.well,
                     contentColor = kmk.textPrimary,
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.FavoriteBorder,
                         contentDescription = stringResource(MR.strings.add_to_library),
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                 }
             }
 
             KmkCircleIconButton(
                 onClick = onClickDelete,
-                size = 38.dp,
+                size = 34.dp,
                 containerColor = kmk.well,
-                contentColor = kmk.textPrimary,
+                contentColor = kmk.textSecondary,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Delete,
                     contentDescription = stringResource(MR.strings.action_delete),
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+
+            KmkCircleIconButton(
+                onClick = onClick,
+                size = 34.dp,
+                containerColor = kmk.inkPill,
+                contentColor = kmk.onInkPill,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.PlayArrow,
+                    contentDescription = stringResource(MR.strings.action_resume),
                     modifier = Modifier.size(18.dp),
                 )
             }

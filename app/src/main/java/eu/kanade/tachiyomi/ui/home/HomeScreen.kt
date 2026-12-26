@@ -64,9 +64,11 @@ import dev.chrisbanes.haze.hazeSource
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.activity.ActivitySegment
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.ui.activity.ActivityTab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
@@ -83,6 +85,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.KmkCountBadge
 import tachiyomi.presentation.core.components.material.NavigationBar
 import tachiyomi.presentation.core.components.material.NavigationRail
@@ -125,10 +128,15 @@ object HomeScreen : Screen() {
         val uiPreferences = remember { Injekt.get<UiPreferences>() }
         val alwaysShowLabel by remember { uiPreferences.bottomBarLabels.asState(scope) }
         val hideBottomBarLabels by remember { uiPreferences.hideBottomBarLabels.asState(scope) }
+        val mergeUpdatesAndHistory by remember { uiPreferences.mergeUpdatesAndHistory.asState(scope) }
         val showNavUpdates by remember { uiPreferences.showNavUpdates.asState(scope) }
         val showNavHistory by remember { uiPreferences.showNavHistory.asState(scope) }
 
-        val enabledTabs = TABS.fastFilter { it.isEnabled() }
+        val enabledTabs = if (mergeUpdatesAndHistory) {
+            listOf(LibraryTab, ActivityTab, BrowseTab, MoreTab)
+        } else {
+            TABS.fastFilter { it.isEnabled() }
+        }
 
         // Hoist badge counters once so tapping or swiping tabs never hits Injekt or restarts flows
         val updatesCount by produceState(initialValue = 0) {
@@ -221,7 +229,7 @@ object HomeScreen : Screen() {
                                         alwaysShowLabel = alwaysShowLabel,
                                         hideAllLabels = hideBottomBarLabels,
                                         badgeCount = when {
-                                            tab is UpdatesTab -> updatesCount
+                                            tab is UpdatesTab || tab is ActivityTab -> updatesCount
                                             BrowseTab::class.isInstance(tab) -> extensionUpdatesCount
                                             else -> 0
                                         },
@@ -249,7 +257,7 @@ object HomeScreen : Screen() {
                                             alwaysShowLabel = alwaysShowLabel,
                                             hideAllLabels = hideBottomBarLabels,
                                             badgeCount = when {
-                                                tab is UpdatesTab -> updatesCount
+                                                tab is UpdatesTab || tab is ActivityTab -> updatesCount
                                                 BrowseTab::class.isInstance(tab) -> extensionUpdatesCount
                                                 else -> 0
                                             },
@@ -307,8 +315,22 @@ object HomeScreen : Screen() {
                     openTabEvent.receiveAsFlow().collectLatest {
                         val dest = when (it) {
                             is Tab.Library -> LibraryTab
-                            Tab.Updates -> UpdatesTab
-                            Tab.History -> HistoryTab
+                            Tab.Updates -> {
+                                if (mergeUpdatesAndHistory) {
+                                    ActivityTab.selectSegment(ActivitySegment.Updates)
+                                    ActivityTab
+                                } else {
+                                    UpdatesTab
+                                }
+                            }
+                            Tab.History -> {
+                                if (mergeUpdatesAndHistory) {
+                                    ActivityTab.selectSegment(ActivitySegment.History)
+                                    ActivityTab
+                                } else {
+                                    HistoryTab
+                                }
+                            }
                             is Tab.Browse -> {
                                 if (it.toExtensions) {
                                     BrowseTab.showExtension()
@@ -464,6 +486,7 @@ object HomeScreen : Screen() {
         LibraryTab -> stringResource(MR.strings.label_library)
         UpdatesTab -> stringResource(MR.strings.label_recent_updates)
         HistoryTab -> stringResource(MR.strings.label_recent_manga)
+        ActivityTab -> stringResource(KMR.strings.label_activity)
         BrowseTab -> stringResource(MR.strings.browse)
         MoreTab -> stringResource(MR.strings.label_more)
         else -> tab.options.title
@@ -481,7 +504,7 @@ object HomeScreen : Screen() {
         val iconRes = remember(tab) {
             when (tab) {
                 LibraryTab -> R.drawable.anim_library_enter
-                UpdatesTab -> R.drawable.anim_updates_enter
+                UpdatesTab, ActivityTab -> R.drawable.anim_updates_enter
                 HistoryTab -> R.drawable.anim_history_enter
                 BrowseTab -> R.drawable.anim_browse_enter
                 MoreTab -> R.drawable.anim_more_enter
@@ -498,7 +521,7 @@ object HomeScreen : Screen() {
             badge = {
                 if (badgeCount > 0) {
                     val desc = when {
-                        tab is UpdatesTab -> pluralStringResource(
+                        tab is UpdatesTab || tab is ActivityTab -> pluralStringResource(
                             MR.plurals.notification_chapters_generic,
                             count = badgeCount,
                             badgeCount,

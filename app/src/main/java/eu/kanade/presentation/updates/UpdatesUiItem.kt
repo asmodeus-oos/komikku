@@ -11,6 +11,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,40 +19,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Circle
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableFloatState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadIndicator
-import eu.kanade.presentation.manga.components.DotSeparatorText
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.manga.components.MangaCoverHide
 import eu.kanade.presentation.manga.components.RatioSwitchToPanorama
@@ -71,28 +63,44 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.KmkCircleIconButton
-import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.KmkRadii
+import tachiyomi.presentation.core.theme.KmkShapeTokens
 import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.theme.tabular
-import tachiyomi.presentation.core.util.selectedBackground
 
 internal fun LazyListScope.updatesLastUpdatedItem(
     lastUpdated: Long,
 ) {
     item(key = "updates-lastUpdated") {
-        Box(
+        // KMK -->
+        val kmk = KmkTheme.colors
+        Row(
             modifier = Modifier
                 .animateItemFastScroll()
-                .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(KmkShapeTokens.Pill)
+                .background(kmk.well)
+                .border(KmkTheme.borderStroke, KmkShapeTokens.Pill)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            Icon(
+                imageVector = Icons.Outlined.Schedule,
+                contentDescription = null,
+                tint = kmk.accent,
+                modifier = Modifier.size(14.dp),
+            )
             Text(
                 text = stringResource(MR.strings.updates_last_update_info, relativeTimeSpanString(lastUpdated)),
-                fontStyle = FontStyle.Italic,
+                style = MaterialTheme.typography.labelSmall,
+                color = kmk.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        // KMK <--
     }
 }
 
@@ -267,9 +275,18 @@ private fun UpdatesUiItem(
                         onLongClick()
                     },
                 )
-                .padding(horizontal = 12.dp, vertical = if (isLeader) 10.dp else 8.dp),
+                .padding(start = 10.dp, end = 8.dp, top = if (isLeader) 10.dp else 8.dp, bottom = if (isLeader) 10.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Unread vertical accent bar for crisp scannability
+            Box(
+                modifier = Modifier
+                    .padding(end = 10.dp)
+                    .width(3.dp)
+                    .height(if (isLeader) 38.dp else 20.dp)
+                    .clip(KmkShapeTokens.Pill)
+                    .background(if (!update.read) kmk.accent else Color.Transparent),
+            )
             val mangaCover = update.coverData
             val coverIsWide = usePanoramaCover && coverRatio.floatValue <= RatioSwitchToPanorama
             val bgColor = mangaCover.dominantCoverColors?.first?.let { Color(it) }
@@ -278,14 +295,18 @@ private fun UpdatesUiItem(
                 if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
                     MangaCoverHide.Book(
                         modifier = Modifier.width(UpdateItemWidth),
+                        shape = KmkShapeTokens.CoverSmall,
                         bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { selected },
                         tint = onBgColor,
                         size = MangaCover.Size.Medium,
                     )
                 } else if (coverIsWide) {
                     MangaCover.Panorama(
-                        modifier = Modifier.width(UpdateItemPanoramaWidth),
+                        modifier = Modifier
+                            .width(UpdateItemPanoramaWidth)
+                            .border(KmkTheme.borderStroke, KmkShapeTokens.CoverSmall),
                         data = mangaCover,
+                        shape = KmkShapeTokens.CoverSmall,
                         onClick = onClickCover,
                         bgColor = bgColor,
                         tint = onBgColor,
@@ -297,8 +318,11 @@ private fun UpdatesUiItem(
                     )
                 } else {
                     MangaCover.Book(
-                        modifier = Modifier.width(UpdateItemWidth),
+                        modifier = Modifier
+                            .width(UpdateItemWidth)
+                            .border(KmkTheme.borderStroke, KmkShapeTokens.CoverSmall),
                         data = mangaCover,
+                        shape = KmkShapeTokens.CoverSmall,
                         onClick = onClickCover,
                         bgColor = bgColor,
                         tint = onBgColor,
@@ -321,38 +345,32 @@ private fun UpdatesUiItem(
 
             Column(
                 modifier = Modifier
-                    .padding(horizontal = MaterialTheme.padding.medium)
+                    .padding(horizontal = 12.dp)
                     .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (isLeader) {
                     Text(
                         text = update.mangaTitle,
                         maxLines = 1,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleSmall,
                         color = titleColor,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!update.read) {
-                        Icon(
-                            imageVector = Icons.Filled.Circle,
-                            contentDescription = stringResource(MR.strings.unread),
-                            modifier = Modifier
-                                .height(8.dp)
-                                .padding(end = 4.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
                     if (update.bookmark) {
                         Icon(
                             imageVector = Icons.Filled.Bookmark,
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
-                            modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(13.dp),
+                            tint = kmk.accent,
                         )
-                        Spacer(modifier = Modifier.width(2.dp))
                     }
                     Text(
                         text = update.chapterName,
@@ -363,13 +381,16 @@ private fun UpdatesUiItem(
                         modifier = Modifier.weight(weight = 1f, fill = false),
                     )
                     if (readProgress != null) {
-                        DotSeparatorText()
                         Text(
                             text = readProgress,
                             maxLines = 1,
-                            style = MaterialTheme.typography.bodySmall.tabular(),
-                            color = kmk.textTertiary,
+                            style = MaterialTheme.typography.labelSmall.tabular(),
+                            color = kmk.accent,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .clip(KmkShapeTokens.Pill)
+                                .background(kmk.accentSoft)
+                                .padding(horizontal = 7.dp, vertical = 1.dp),
                         )
                     }
                 }
