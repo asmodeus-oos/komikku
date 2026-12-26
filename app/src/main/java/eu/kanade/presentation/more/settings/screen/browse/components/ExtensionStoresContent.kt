@@ -5,21 +5,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -43,10 +44,16 @@ import mihon.domain.extension.model.KOMIKKU_SIGNATURE
 import mihon.domain.extension.model.REPO_SIGNATURE
 import mihon.domain.extension.model.githubAvatarUrl
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkCard
+import tachiyomi.presentation.core.components.KmkCircleIconButton
+import tachiyomi.presentation.core.components.KmkHairlineDivider
+import tachiyomi.presentation.core.components.KmkStatusPill
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.icons.CustomIcons
 import tachiyomi.presentation.core.icons.Discord
+import tachiyomi.presentation.core.theme.KmkShapeTokens
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun ExtensionStoresContent(
@@ -67,25 +74,27 @@ fun ExtensionStoresContent(
     LazyColumn(
         state = lazyListState,
         contentPadding = paddingValues,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = modifier,
     ) {
-        repos.forEach {
-            item {
-                ExtensionStoresListItem(
-                    modifier = Modifier.animateItem(),
-                    store = it,
-                    onOpenWebsite = { onOpenWebsite(it) },
-                    onOpenDiscord = { onOpenDiscord(it) },
-                    onCopy = { onCopy(it) },
-                    onDelete = { onClickDelete(it) },
-                    // KMK -->
-                    onEnable = { onClickEnable(it) },
-                    onDisable = { onClickDisable(it) },
-                    isDisabled = it.indexUrl in disabledRepos,
-                    // KMK <--
-                )
-            }
+        items(
+            items = repos,
+            key = { it.indexUrl },
+            contentType = { "extension_store" },
+        ) { store ->
+            ExtensionStoresListItem(
+                modifier = Modifier.animateItem(),
+                store = store,
+                onOpenWebsite = { onOpenWebsite(store) },
+                onOpenDiscord = { onOpenDiscord(store) },
+                onCopy = { onCopy(store) },
+                onDelete = { onClickDelete(store) },
+                // KMK -->
+                onEnable = { onClickEnable(store) },
+                onDisable = { onClickDisable(store) },
+                isDisabled = store.indexUrl in disabledRepos,
+                // KMK <--
+            )
         }
     }
 }
@@ -104,91 +113,133 @@ private fun ExtensionStoresListItem(
     onDisable: () -> Unit,
     // KMK <--
 ) {
-    ElevatedCard(
-        modifier = modifier,
+    // KMK -->
+    val kmk = KmkTheme.colors
+    KmkCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = KmkShapeTokens.CardLarge,
     ) {
-        // KMK -->
         Row(
             modifier = Modifier
-                .padding(start = MaterialTheme.padding.medium),
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             ExtensionStoreIcon(
                 store = store,
                 isDisabled = isDisabled,
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(MaterialTheme.shapes.extraSmall)
-                    .align(Alignment.CenterVertically),
+                    .size(44.dp)
+                    .clip(KmkShapeTokens.Cover),
             )
-            Column {
-                // KMK <--
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            start = MaterialTheme.padding.medium,
-                            top = MaterialTheme.padding.medium,
-                            end = MaterialTheme.padding.medium,
-                        ),
-                    verticalAlignment = Alignment.CenterVertically,
+            Spacer(Modifier.width(14.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = store.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (isDisabled) kmk.textTertiary else kmk.textPrimary,
+                    textDecoration = TextDecoration.LineThrough.takeIf { isDisabled },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = store.indexUrl,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = kmk.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (isDisabled) {
+                Spacer(Modifier.width(8.dp))
+                KmkStatusPill(
+                    text = stringResource(MR.strings.disabled),
+                    containerColor = kmk.well,
+                    contentColor = kmk.textSecondary,
+                )
+            }
+        }
+        KmkHairlineDivider(horizontalInset = 16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            KmkCircleIconButton(
+                onClick = onOpenWebsite,
+                size = 36.dp,
+                containerColor = kmk.well,
+                border = null,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Public,
+                    contentDescription = stringResource(MR.strings.action_open_in_browser),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+
+            if (store.contact.discord != null) {
+                KmkCircleIconButton(
+                    onClick = onOpenDiscord,
+                    size = 36.dp,
+                    containerColor = kmk.well,
+                    border = null,
                 ) {
-                    Text(
-                        text = store.name,
-                        // KMK: modifier = Modifier.padding(start = MaterialTheme.padding.medium),
-                        style = MaterialTheme.typography.titleMedium,
-                        // KMK -->
-                        color = LocalContentColor.current.let { if (isDisabled) it.copy(alpha = 0.6f) else it },
-                        textDecoration = TextDecoration.LineThrough.takeIf { isDisabled },
-                        // KMK <--
+                    Icon(
+                        imageVector = CustomIcons.Discord,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
+            }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    IconButton(onClick = onOpenWebsite) {
-                        Icon(
-                            imageVector = Icons.Outlined.Public,
-                            contentDescription = stringResource(MR.strings.action_open_in_browser),
-                        )
-                    }
+            KmkCircleIconButton(
+                onClick = onCopy,
+                size = 36.dp,
+                containerColor = kmk.well,
+                border = null,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(MR.strings.action_copy_to_clipboard),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
 
-                    if (store.contact.discord != null) {
-                        IconButton(onClick = onOpenDiscord) {
-                            Icon(
-                                imageVector = CustomIcons.Discord,
-                                contentDescription = null,
-                            )
-                        }
-                    }
+            KmkCircleIconButton(
+                onClick = if (isDisabled) onEnable else onDisable,
+                size = 36.dp,
+                containerColor = kmk.well,
+                border = null,
+            ) {
+                Icon(
+                    imageVector = if (isDisabled) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
+                    contentDescription = stringResource(MR.strings.action_disable),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
 
-                    IconButton(onClick = onCopy) {
-                        Icon(
-                            imageVector = Icons.Outlined.ContentCopy,
-                            contentDescription = stringResource(MR.strings.action_copy_to_clipboard),
-                        )
-                    }
-
-                    // KMK -->
-                    IconButton(onClick = if (isDisabled) onEnable else onDisable) {
-                        Icon(
-                            imageVector = if (isDisabled) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                            contentDescription = stringResource(MR.strings.action_disable),
-                        )
-                    }
-                    // KMK <--
-
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            imageVector = Icons.Outlined.Delete,
-                            contentDescription = stringResource(MR.strings.action_delete),
-                        )
-                    }
-                }
+            KmkCircleIconButton(
+                onClick = onDelete,
+                size = 36.dp,
+                containerColor = kmk.accentSoft,
+                contentColor = kmk.accent,
+                border = null,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = stringResource(MR.strings.action_delete),
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
     }
+    // KMK <--
 }
 
 // KMK -->
@@ -202,13 +253,13 @@ private fun ExtensionStoreIcon(
     isDisabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val alpha = if (isDisabled) 0.4f else 1f
+    val alpha = if (isDisabled) 0.45f else 1f
     val knownResId = repoResId(store.signingKey)
     val avatarUrl = if (knownResId == null) store.githubAvatarUrl else null
 
     if (avatarUrl != null) {
         val fallback = painterResource(id = R.mipmap.extension)
-        val placeholderColor = MaterialTheme.colorScheme.surfaceVariant
+        val placeholderColor = KmkTheme.colors.well
         val placeholder = remember(placeholderColor) { ColorPainter(placeholderColor) }
         AsyncImage(
             model = avatarUrl,
@@ -254,11 +305,11 @@ fun ExtensionReposContentPreview() {
         ),
     )
     TachiyomiPreviewTheme {
-        Surface {
+        Surface(color = KmkTheme.colors.canvas) {
             ExtensionStoresContent(
                 repos = repos,
                 lazyListState = LazyListState(),
-                paddingValues = PaddingValues(),
+                paddingValues = PaddingValues(16.dp),
                 onCopy = {},
                 onOpenWebsite = {},
                 onOpenDiscord = {},

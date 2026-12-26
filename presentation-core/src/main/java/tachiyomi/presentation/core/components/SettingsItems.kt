@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.rounded.DisabledByDefault
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -29,8 +28,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -59,9 +56,10 @@ import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.theme.KmkTheme
+import tachiyomi.presentation.core.theme.sectionOverline
+import tachiyomi.presentation.core.theme.tabular
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 object SettingsItemsPaddings {
     val Horizontal = 24.dp
@@ -75,9 +73,11 @@ fun HeadingItem(labelRes: StringResource) {
 
 @Composable
 fun HeadingItem(text: String) {
+    // KMK -->
     Text(
-        text = text,
-        style = MaterialTheme.typography.header,
+        text = text.uppercase(),
+        style = MaterialTheme.typography.sectionOverline,
+        color = KmkTheme.colors.textSecondary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -85,6 +85,7 @@ fun HeadingItem(text: String) {
                 vertical = SettingsItemsPaddings.Vertical,
             ),
     )
+    // KMK <--
 }
 
 @Composable
@@ -151,10 +152,12 @@ fun CheckboxItem(label: String, checked: Boolean, onClick: () -> Unit) {
     BaseSettingsItem(
         label = label,
         widget = {
-            Checkbox(
+            // KMK -->
+            KmkCheckbox(
                 checked = checked,
                 onCheckedChange = null,
             )
+            // KMK <--
         },
         onClick = onClick,
     )
@@ -165,10 +168,12 @@ fun RadioItem(label: String, selected: Boolean, onClick: () -> Unit) {
     BaseSettingsItem(
         label = label,
         widget = {
-            RadioButton(
+            // KMK -->
+            KmkRadioButton(
                 selected = selected,
                 onClick = null,
             )
+            // KMK <--
         },
         onClick = onClick,
     )
@@ -183,7 +188,9 @@ fun SliderItem(
     steps: Int = with(valueRange) { (last - first) - 1 },
     valueString: String = value.toString(),
     labelStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-    pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    // KMK -->
+    pillColor: Color = KmkTheme.colors.well,
+    // KMK <--
 ) {
     BaseSliderItem(
         value = value,
@@ -213,7 +220,9 @@ fun BaseSliderItem(
     valueString: String = value.toString(),
     titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
     subtitleStyle: TextStyle = MaterialTheme.typography.bodySmall,
-    pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    // KMK -->
+    pillColor: Color = KmkTheme.colors.well,
+    // KMK <--
 ) {
     val haptic = LocalHapticFeedback.current
     Column(
@@ -235,13 +244,17 @@ fun BaseSliderItem(
                     Text(
                         text = subtitle,
                         style = subtitleStyle,
-                        modifier = Modifier.secondaryItemAlpha(),
+                        // KMK -->
+                        color = KmkTheme.colors.textSecondary,
+                        // KMK <--
                     )
                 }
             }
             Pill(
                 text = valueString,
-                style = MaterialTheme.typography.bodyMedium,
+                // KMK -->
+                style = MaterialTheme.typography.labelMedium.tabular(),
+                // KMK <--
                 color = pillColor,
             )
         }
@@ -292,7 +305,8 @@ fun SelectItem(
         expanded = expanded,
         onExpandedChange = { expanded = !expanded },
     ) {
-        OutlinedTextField(
+        // KMK -->
+        KmkTextField(
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                 .fillMaxWidth()
@@ -300,10 +314,9 @@ fun SelectItem(
                     horizontal = SettingsItemsPaddings.Horizontal,
                     vertical = SettingsItemsPaddings.Vertical,
                 ),
-            label = { Text(text = label) },
+            label = label,
             value = options.getOrNull(selectedIndex)?.toString().orEmpty(),
             onValueChange = {},
-            enabled = false,
             readOnly = true,
             singleLine = true,
             trailingIcon = {
@@ -311,19 +324,24 @@ fun SelectItem(
                     expanded = expanded,
                 )
             },
-            colors = ExposedDropdownMenuDefaults.textFieldColors(
-                disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            ),
         )
+        // KMK <--
 
         ExposedDropdownMenu(
             modifier = Modifier.exposedDropdownSize(),
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            // KMK -->
+            shape = tachiyomi.presentation.core.theme.KmkShapeTokens.Tile,
+            containerColor = KmkTheme.colors.cardElevated,
+            border = KmkTheme.borderStroke,
+            shadowElevation = 0.dp,
+            tonalElevation = 0.dp,
+            // KMK <--
         ) {
             options.forEachIndexed { index, text ->
                 DropdownMenuItem(
-                    text = { Text(text.toString()) },
+                    text = { Text(text.toString(), color = KmkTheme.colors.textPrimary) },
                     onClick = {
                         onSelect(index)
                         expanded = false
@@ -362,7 +380,9 @@ fun TriStateItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.large),
     ) {
-        val stateAlpha = if (enabled && onClick != null) 1f else DISABLED_ALPHA
+        // KMK -->
+        val kmk = KmkTheme.colors
+        val isInteractive = enabled && onClick != null
 
         Icon(
             imageVector = when (state) {
@@ -371,34 +391,35 @@ fun TriStateItem(
                 TriState.ENABLED_NOT -> Icons.Rounded.DisabledByDefault
             },
             contentDescription = null,
-            tint = if (!enabled || state == TriState.DISABLED) {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = stateAlpha)
-            } else {
-                when (onClick) {
-                    null -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
-                    else -> MaterialTheme.colorScheme.primary
-                }
+            tint = when {
+                !enabled -> kmk.textTertiary
+                state == TriState.DISABLED -> kmk.textSecondary
+                onClick == null -> kmk.textTertiary
+                else -> kmk.inkPill
             },
         )
         Text(
             text = label,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = stateAlpha),
+            color = if (isInteractive) kmk.textPrimary else kmk.textTertiary,
             style = MaterialTheme.typography.bodyMedium,
         )
+        // KMK <--
     }
 }
 
 @Composable
 fun TextItem(label: String, value: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
+    // KMK -->
+    KmkTextField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 4.dp),
-        label = { Text(text = label) },
+        label = label,
         value = value,
         onValueChange = onChange,
         singleLine = true,
     )
+    // KMK <--
 }
 
 // SY -->

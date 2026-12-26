@@ -1,10 +1,10 @@
 package mihon.feature.migration.list.components
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -16,7 +16,7 @@ fun MigrationMangaDialog(
     skippedCount: Int,
     onMigrate: () -> Unit,
 ) {
-    AlertDialog(
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(

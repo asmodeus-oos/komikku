@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,7 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.KmkShapeTokens
+import tachiyomi.presentation.core.theme.KmkTheme
 
 @Composable
 fun LabeledCheckbox(
@@ -24,28 +25,33 @@ fun LabeledCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    // KMK -->
+    val kmk = KmkTheme.colors
     Row(
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(KmkShapeTokens.TileInner)
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(
+                enabled = enabled,
                 role = Role.Checkbox,
-                onClick = {
-                    if (enabled) {
-                        onCheckedChange(!checked)
-                    }
-                },
-            ),
+                onClick = { onCheckedChange(!checked) },
+            )
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Checkbox(
+        KmkCheckbox(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,
         )
 
-        Text(text = label)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (enabled) kmk.textPrimary else kmk.textTertiary,
+        )
     }
+    // KMK <--
 }

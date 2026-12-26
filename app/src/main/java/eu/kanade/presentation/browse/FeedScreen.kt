@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,6 +46,8 @@ import tachiyomi.domain.source.model.FeedSavedSearch
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkRadioButton
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
@@ -218,7 +218,7 @@ fun FeedAddDialog(
         }
     // KMK <--
     var selected by remember { mutableStateOf<Int?>(null) }
-    AlertDialog(
+    KmkAlertDialog(
         title = {
             Text(text = stringResource(SYMR.strings.feed))
         },
@@ -253,7 +253,7 @@ fun FeedAddSearchDialog(
     onClickAdd: (Source, SavedSearch?) -> Unit,
 ) {
     var selected by remember { mutableStateOf<Int?>(null) }
-    AlertDialog(
+    KmkAlertDialog(
         title = {
             Text(text = source.name)
         },
@@ -311,7 +311,7 @@ fun <T> RadioSelectorSearchable(
                     .clickable { onSelectOption(index) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected == index, onClick = null)
+                KmkRadioButton(selected == index, onClick = null)
                 Spacer(Modifier.width(MaterialTheme.padding.extraSmall))
                 Text(option, maxLines = 1)
             }
@@ -348,7 +348,7 @@ fun RadioSelectorSearchable(
                     .clickable { onSelectOption(index) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(selected == index, onClick = null)
+                KmkRadioButton(selected == index, onClick = null)
                 Spacer(Modifier.width(MaterialTheme.padding.extraSmall))
                 option()
             }

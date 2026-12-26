@@ -9,15 +9,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Help
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreScreenState
@@ -29,11 +28,14 @@ import mihon.domain.extension.model.KOMIKKU_SIGNATURE
 import mihon.domain.extension.model.REPO_HELP
 import mihon.domain.extension.model.REPO_SIGNATURE
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkCircleIconButton
+import tachiyomi.presentation.core.components.KmkTonalButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.theme.KmkTheme
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -52,14 +54,16 @@ fun ExtensionStoresScreen(
     navigateUp: () -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
+    // KMK -->
     Scaffold(
+        containerColor = KmkTheme.colors.canvas,
         topBar = { scrollBehavior ->
             AppBar(
                 navigateUp = navigateUp,
                 title = stringResource(MR.strings.extensionStores),
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    IconButton(onClick = onClickRefresh) {
+                    KmkCircleIconButton(onClick = onClickRefresh) {
                         Icon(
                             imageVector = Icons.Outlined.Refresh,
                             contentDescription = stringResource(resource = MR.strings.action_webview_refresh),
@@ -80,18 +84,16 @@ fun ExtensionStoresScreen(
             EmptyScreen(
                 MR.strings.extensionStoresScreen_emptyLabel,
                 modifier = Modifier.padding(paddingValues),
-                // KMK -->
                 help = {
-                    TextButton(
+                    KmkTonalButton(
                         onClick = { context.openInBrowser(REPO_HELP) },
-                        modifier = Modifier.padding(top = MaterialTheme.padding.small),
+                        modifier = Modifier.padding(top = 12.dp),
                     ) {
                         Icon(imageVector = Icons.AutoMirrored.Outlined.Help, contentDescription = null)
-                        Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(text = stringResource(MR.strings.label_help))
                     }
                 },
-                // KMK <--
             )
             return@Scaffold
         }
@@ -100,18 +102,17 @@ fun ExtensionStoresScreen(
             repos = state.stores,
             lazyListState = lazyListState,
             paddingValues = paddingValues + topSmallPaddingValues +
-                PaddingValues(horizontal = MaterialTheme.padding.medium),
+                PaddingValues(horizontal = 16.dp),
             onCopy = onCopy,
             onOpenWebsite = onOpenWebsite,
             onOpenDiscord = onOpenDiscord,
             onClickDelete = onClickDelete,
-            // KMK -->
             onClickEnable = onClickEnable,
             onClickDisable = onClickDisable,
             disabledRepos = state.disabledRepos,
-            // KMK <--
         )
     }
+    // KMK <--
 }
 
 // KMK -->

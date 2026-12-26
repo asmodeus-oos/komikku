@@ -1,11 +1,11 @@
 package eu.kanade.presentation.library
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -13,7 +13,7 @@ fun ResetInfoMangaDialog(
     onDismissRequest: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    AlertDialog(
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         dismissButton = {
             TextButton(onClick = onDismissRequest) {

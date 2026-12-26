@@ -13,14 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +37,9 @@ import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.KmkFilterChip
+import tachiyomi.presentation.core.components.KmkSwitch
+import tachiyomi.presentation.core.components.KmkTextField
 import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -88,7 +88,7 @@ fun MigrationConfigScreenSheet(
                         .fastFilterNot { it == MigrationFlag.REMOVE_DOWNLOAD }
                         .fastForEach { flag ->
                             val selected = flag in migrationFlags
-                            FilterChip(
+                            KmkFilterChip(
                                 selected = selected,
                                 onClick = {
                                     preferences.migrationFlags.getAndSet { currentFlags ->
@@ -132,14 +132,14 @@ fun MigrationConfigScreenSheet(
                 // KMK -->
                 if (fullSettings) {
                     // KMK <--
-                    OutlinedTextField(
+                    // KMK -->
+                    KmkTextField(
                         value = extraSearchQuery,
                         onValueChange = { extraSearchQuery = it },
-                        label = { Text(stringResource(MR.strings.migrationConfigScreen_additionalSearchQueryLabel)) },
-                        supportingText = {
-                            Text(stringResource(MR.strings.migrationConfigScreen_additionalSearchQuerySupportingText))
-                        },
+                        label = stringResource(MR.strings.migrationConfigScreen_additionalSearchQueryLabel),
+                        supportingText = stringResource(MR.strings.migrationConfigScreen_additionalSearchQuerySupportingText),
                         singleLine = true,
+                        showClearButton = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
@@ -242,7 +242,7 @@ private fun MigrationSheetSwitchItem(
         headlineContent = { Text(text = title) },
         supportingContent = subtitle?.let { { Text(text = subtitle) } },
         trailingContent = {
-            Switch(
+            KmkSwitch(
                 checked = checked,
                 onCheckedChange = null,
             )

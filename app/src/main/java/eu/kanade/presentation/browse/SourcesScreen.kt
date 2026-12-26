@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -50,6 +49,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.KmkAlertDialog
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
@@ -265,7 +265,7 @@ fun SourceOptionsDialog(
     onClickSettings: (() -> Unit)? = null,
     // KMK <--
 ) {
-    AlertDialog(
+    KmkAlertDialog(
         title = {
             Text(text = source.visualName)
         },
@@ -349,7 +349,7 @@ fun SourceCategoriesDialog(
     val newCategories = remember(source) {
         mutableStateListOf<String>().also { it += source.categories }
     }
-    AlertDialog(
+    KmkAlertDialog(
         title = {
             Text(text = source.visualName)
         },

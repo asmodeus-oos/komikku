@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +37,7 @@ import androidx.compose.ui.util.fastForEach
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tachiyomi.presentation.core.components.KmkTextField
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 
@@ -139,22 +139,15 @@ fun AutoCompleteTextField(
         expanded = expanded,
         onExpandedChange = { expanded = it },
     ) {
-        OutlinedTextField(
-            value = value,
+        // KMK -->
+        KmkTextField(
+            value = value.text,
             onValueChange = {
-                value = it
-                expanded = true // todo remove if focus bug is fixed
+                value = TextFieldValue(it, TextRange(it.length))
+                expanded = true
             },
-            label = if (label != null) {
-                { Text(label) }
-            } else {
-                null
-            },
-            placeholder = if (placeholder != null) {
-                { Text(placeholder) }
-            } else {
-                null
-            },
+            label = label,
+            placeholder = placeholder,
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
                 .fillMaxWidth()
@@ -167,8 +160,8 @@ fun AutoCompleteTextField(
                     expanded = expanded,
                 )
             },
-            colors = ExposedDropdownMenuDefaults.textFieldColors(),
         )
+        // KMK <--
 
         val filteredValues by produceState(emptyList(), value) {
             withContext(Dispatchers.Default) {

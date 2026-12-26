@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddLink
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -22,9 +24,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkDialog
+import tachiyomi.presentation.core.components.KmkDialogIconBadge
+import tachiyomi.presentation.core.components.KmkInkButton
+import tachiyomi.presentation.core.components.KmkTextField
+import tachiyomi.presentation.core.components.KmkTonalButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.KmkTheme
 import kotlin.time.Duration.Companion.seconds
 
+// KMK -->
+/**
+ * Bespoke Tactile Studio Extension Store popups — ZERO Material 3 AlertDialog / OutlinedTextField.
+ */
 @Composable
 fun ExtensionStoreCreateDialog(
     onDismissRequest: () -> Unit,
@@ -33,6 +45,7 @@ fun ExtensionStoreCreateDialog(
     processing: Boolean,
     errorMessage: String?,
 ) {
+    val kmk = KmkTheme.colors
     val state = rememberTextFieldState()
     val storeAlreadyExists by remember(storeIndexUrls) {
         derivedStateOf {
@@ -40,38 +53,32 @@ fun ExtensionStoreCreateDialog(
             storeIndexUrls.contains(indexUrl)
         }
     }
-
     val focusRequester = remember { FocusRequester() }
+    val supportMessage = errorMessage ?: stringResource(
+        if (storeAlreadyExists) {
+            MR.strings.extensionStoresScreen_addStore_alreadyExists
+        } else {
+            MR.strings.information_required_plain
+        },
+    )
 
-    AlertDialog(
+    KmkDialog(
         onDismissRequest = onDismissRequest,
+        icon = {
+            KmkDialogIconBadge(
+                icon = Icons.Outlined.Storefront,
+                tint = kmk.inkPill,
+                containerColor = kmk.well,
+            )
+        },
         title = {
             Text(text = stringResource(MR.strings.extensionStoresScreen_addStore_title))
         },
-        text = {
-            OutlinedTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester),
-                state = state,
-                label = {
-                    Text(text = stringResource(MR.strings.extensionStoresScreen_addStoreInput_inputLabel))
-                },
-                supportingText = {
-                    val msgRes = if (storeAlreadyExists) {
-                        MR.strings.extensionStoresScreen_addStore_alreadyExists
-                    } else {
-                        MR.strings.information_required_plain
-                    }
-                    Text(text = errorMessage ?: stringResource(msgRes))
-                },
-                isError = errorMessage != null || storeAlreadyExists,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-        },
-        confirmButton = {
-            TextButton(
+        buttons = {
+            KmkTonalButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+            KmkInkButton(
                 onClick = { onCreate(state.text.toString()) },
                 enabled = !processing && state.text.isNotEmpty() && !storeAlreadyExists,
             ) {
@@ -86,12 +93,20 @@ fun ExtensionStoreCreateDialog(
                 )
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-    )
+    ) {
+        KmkTextField(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester),
+            state = state,
+            label = stringResource(MR.strings.extensionStoresScreen_addStoreInput_inputLabel),
+            placeholder = "https://.../index.min.json",
+            supportingText = supportMessage,
+            isError = errorMessage != null || storeAlreadyExists,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            lineLimits = TextFieldLineLimits.SingleLine,
+        )
+    }
 
     LaunchedEffect(focusRequester) {
         // TODO: https://issuetracker.google.com/issues/204502668
@@ -107,28 +122,39 @@ fun ExtensionStoreDeleteDialog(
     storeName: String,
     storeIndexUrl: String,
 ) {
-    AlertDialog(
+    val kmk = KmkTheme.colors
+    KmkDialog(
         onDismissRequest = onDismissRequest,
+        icon = {
+            KmkDialogIconBadge(
+                icon = Icons.Outlined.DeleteOutline,
+                tint = kmk.accent,
+                containerColor = kmk.accentSoft,
+            )
+        },
         title = {
             Text(text = stringResource(MR.strings.extensionStoresScreen_deleteStore_title))
         },
-        text = {
-            Text(text = stringResource(MR.strings.extensionStoresScreen_deleteStore_body, storeName, storeIndexUrl))
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onDelete()
-                onDismissRequest()
-            }) {
+        buttons = {
+            KmkTonalButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+            KmkInkButton(
+                onClick = {
+                    onDelete()
+                    onDismissRequest()
+                },
+            ) {
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-    )
+    ) {
+        Text(
+            text = stringResource(MR.strings.extensionStoresScreen_deleteStore_body, storeName, storeIndexUrl),
+            style = MaterialTheme.typography.bodyMedium,
+            color = kmk.textSecondary,
+        )
+    }
 }
 
 @Composable
@@ -140,38 +166,33 @@ fun ExtensionStoreConfirmDialog(
     processing: Boolean,
     errorMessage: String?,
 ) {
+    val kmk = KmkTheme.colors
     val state = rememberTextFieldState(initialText = storeIndexUrl)
-    AlertDialog(
+    val supportMessage = when {
+        storeAlreadyExists -> stringResource(MR.strings.extensionStoresScreen_addStore_alreadyExists)
+        errorMessage != null -> errorMessage
+        else -> null
+    }
+    KmkDialog(
         onDismissRequest = onDismissRequest,
+        icon = {
+            KmkDialogIconBadge(
+                icon = Icons.Outlined.AddLink,
+                tint = kmk.inkPill,
+                containerColor = kmk.well,
+            )
+        },
         title = {
             Text(text = stringResource(MR.strings.extensionStoresScreen_addStore_title))
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = stringResource(MR.strings.extensionStoresScreen_addStoreDeeplink_bodyText))
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = state,
-                    readOnly = true,
-                    supportingText = when {
-                        storeAlreadyExists -> {
-                            {
-                                Text(text = stringResource(MR.strings.extensionStoresScreen_addStore_alreadyExists))
-                            }
-                        }
-                        errorMessage != null -> {
-                            {
-                                Text(text = errorMessage)
-                            }
-                        }
-                        else -> null
-                    },
-                    isError = errorMessage != null || storeAlreadyExists,
-                )
+        buttons = {
+            KmkTonalButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onCreate, enabled = !storeAlreadyExists && !processing) {
+            KmkInkButton(
+                onClick = onCreate,
+                enabled = !storeAlreadyExists && !processing,
+            ) {
                 Text(
                     text = stringResource(
                         resource = if (processing) {
@@ -183,10 +204,22 @@ fun ExtensionStoreConfirmDialog(
                 )
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-    )
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(MR.strings.extensionStoresScreen_addStoreDeeplink_bodyText),
+                style = MaterialTheme.typography.bodyMedium,
+                color = kmk.textSecondary,
+            )
+            KmkTextField(
+                modifier = Modifier.fillMaxWidth(),
+                state = state,
+                readOnly = true,
+                showClearButton = false,
+                supportingText = supportMessage,
+                isError = errorMessage != null || storeAlreadyExists,
+            )
+        }
+    }
 }
+// KMK <--

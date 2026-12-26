@@ -8,13 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +30,10 @@ import kotlinx.coroutines.delay
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.KmkAlertDialog
+import tachiyomi.presentation.core.components.KmkCheckbox
+import tachiyomi.presentation.core.components.KmkTextField
+import tachiyomi.presentation.core.components.KmkTriStateCheckbox
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.seconds
@@ -54,7 +54,7 @@ fun CategoryCreateDialog(
     val focusRequester = remember { FocusRequester() }
     val nameAlreadyExists = remember(name) { categories.contains(name) }
 
-    AlertDialog(
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(
@@ -83,27 +83,26 @@ fun CategoryCreateDialog(
                 extraMessage?.let { Text(it) }
                 // SY <--
 
-                OutlinedTextField(
+                // KMK -->
+                KmkTextField(
                     modifier = Modifier
+                        .fillMaxWidth()
                         .focusRequester(focusRequester),
                     value = name,
                     onValueChange = { name = it },
-                    label = {
-                        Text(text = stringResource(MR.strings.name))
-                    },
-                    supportingText = {
-                        val msgRes = if (name.isNotEmpty() && nameAlreadyExists) {
-                            // SY -->
+                    label = stringResource(MR.strings.name),
+                    supportingText = stringResource(
+                        if (name.isNotEmpty() && nameAlreadyExists) {
                             alreadyExistsError
-                            // SY <--
                         } else {
                             MR.strings.information_required_plain
-                        }
-                        Text(text = stringResource(msgRes))
-                    },
+                        },
+                    ),
                     isError = name.isNotEmpty() && nameAlreadyExists,
                     singleLine = true,
+                    showClearButton = true,
                 )
+                // KMK <--
                 // SY -->
             }
             // SY <--
@@ -130,7 +129,7 @@ fun CategoryRenameDialog(
     val focusRequester = remember { FocusRequester() }
     val nameAlreadyExists = remember(name) { categories.contains(name) }
 
-    AlertDialog(
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(
@@ -152,25 +151,29 @@ fun CategoryRenameDialog(
             Text(text = stringResource(MR.strings.action_rename_category))
         },
         text = {
-            OutlinedTextField(
-                modifier = Modifier.focusRequester(focusRequester),
+            // KMK -->
+            KmkTextField(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
                 value = name,
                 onValueChange = {
                     valueHasChanged = name != it
                     name = it
                 },
-                label = { Text(text = stringResource(MR.strings.name)) },
-                supportingText = {
-                    val msgRes = if (valueHasChanged && nameAlreadyExists) {
+                label = stringResource(MR.strings.name),
+                supportingText = stringResource(
+                    if (valueHasChanged && nameAlreadyExists) {
                         MR.strings.error_category_exists
                     } else {
                         MR.strings.information_required_plain
-                    }
-                    Text(text = stringResource(msgRes))
-                },
+                    },
+                ),
                 isError = valueHasChanged && nameAlreadyExists,
                 singleLine = true,
+                showClearButton = true,
             )
+            // KMK <--
         },
     )
 
@@ -191,7 +194,7 @@ fun CategoryDeleteDialog(
     text: String = stringResource(MR.strings.delete_category_confirmation, category),
     // SY <--
 ) {
-    AlertDialog(
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             TextButton(onClick = {
@@ -227,7 +230,7 @@ fun ChangeCategoryDialog(
     onConfirm: (List<Long>, List<Long>) -> Unit,
 ) {
     if (initialSelection.isEmpty()) {
-        AlertDialog(
+        KmkAlertDialog(
             onDismissRequest = onDismissRequest,
             confirmButton = {
                 tachiyomi.presentation.core.components.material.TextButton(
@@ -249,7 +252,7 @@ fun ChangeCategoryDialog(
         return
     }
     var selection by remember { mutableStateOf(initialSelection) }
-    AlertDialog(
+    KmkAlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             Row {
@@ -304,13 +307,13 @@ fun ChangeCategoryDialog(
                     ) {
                         when (checkbox) {
                             is CheckboxState.TriState -> {
-                                TriStateCheckbox(
+                                KmkTriStateCheckbox(
                                     state = checkbox.asToggleableState(),
                                     onClick = { onChange(checkbox) },
                                 )
                             }
                             is CheckboxState.State -> {
-                                Checkbox(
+                                KmkCheckbox(
                                     checked = checkbox.isChecked,
                                     onCheckedChange = { onChange(checkbox) },
                                 )
