@@ -195,6 +195,7 @@ fun MangaInfoBox(
             backgroundColor = kmk.accentSoft,
             tint = HazeDefaults.tint(kmk.accentSoft.copy(alpha = if (kmk.isDark) 0.74f else 0.84f)),
             blurRadius = 18.dp,
+            noiseFactor = 0f,
         )
     }
 
@@ -365,7 +366,7 @@ fun MangaInfoBox(
                     .size(62.dp)
                     .clip(CircleShape)
                     .hazeEffect(state = heroHazeState, style = ctaHazeStyle) {
-                        inputScale = HazeInputScale.Fixed(0.35f)
+                        inputScale = HazeInputScale.Fixed(0.5f)
                     }
                     .border(
                         width = 1.5.dp,

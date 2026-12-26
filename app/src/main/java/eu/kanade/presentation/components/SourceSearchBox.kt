@@ -8,7 +8,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -29,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusManager
@@ -159,51 +163,52 @@ fun SourcesSearchBox(
         cursorBrush = SolidColor(kmk.accent),
         // KMK <--
         interactionSource = interactionSource,
-        decorator = TextFieldDefaults.decorator(
-            state = textFieldState,
-            enabled = true,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            outputTransformation = null,
-            interactionSource = interactionSource,
-            placeholder = {
-                Text(
-                    // KMK -->
-                    color = kmk.textTertiary,
-                    // KMK <--
-                    text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            },
-            leadingIcon = {
-                SearchBoxLeadingIcon(
-                    isSearching = isFocused || textFieldState.text.isNotBlank(),
-                    onClickCloseSearch = onClickCloseSearch,
-                )
-            },
-            trailingIcon = {
+        decorator = { innerTextField ->
+            // KMK -->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(46.dp)
+                    .clip(pillShape)
+                    .background(kmk.card)
+                    .border(
+                        if (isFocused) KmkTheme.strongBorderStroke else KmkTheme.borderStroke,
+                        pillShape,
+                    )
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SearchBoxLeadingIcon(
+                        isSearching = isFocused || textFieldState.text.isNotBlank(),
+                        onClickCloseSearch = onClickCloseSearch,
+                    )
+                }
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (isEmpty) {
+                        Text(
+                            color = kmk.textTertiary,
+                            text = placeholderText ?: stringResource(MR.strings.action_search_hint),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    innerTextField()
+                }
                 SearchBoxTrailingIcon(
                     isEmpty = isEmpty,
                     onClickClearSearch = onClickClearSearch,
                 )
-            },
-            colors = colors,
-            contentPadding = PaddingValues(MaterialTheme.padding.small),
-            container = {
-                // KMK -->
-                Box(
-                    modifier = Modifier
-                        .clip(pillShape)
-                        .background(kmk.card)
-                        .border(
-                            if (isFocused) KmkTheme.strongBorderStroke else KmkTheme.borderStroke,
-                            pillShape,
-                        ),
-                )
-                // KMK <--
-            },
-        ),
+            }
+            // KMK <--
+        },
     )
 }
 

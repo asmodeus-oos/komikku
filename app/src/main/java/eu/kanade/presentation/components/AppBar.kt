@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -186,7 +187,7 @@ fun AppBar(
         modifier = modifier.then(
             if (useHaze) {
                 Modifier.hazeEffect(state = topBarHazeState, style = hazeStyle) {
-                    inputScale = HazeInputScale.Fixed(0.35f)
+                    inputScale = HazeInputScale.Fixed(0.5f)
                 }
             } else {
                 Modifier
@@ -521,23 +522,23 @@ fun SearchToolbar(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 cursorBrush = SolidColor(kmk.accent),
                 interactionSource = interactionSource,
-                decorator = TextFieldDefaults.decorator(
-                    state = searchFieldState,
-                    enabled = true,
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    outputTransformation = null,
-                    interactionSource = interactionSource,
-                    placeholder = {
-                        Text(
-                            text = (placeholderText ?: stringResource(MR.strings.action_search_hint)),
-                            color = kmk.textTertiary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    container = {},
-                ),
+                decorator = { innerTextField ->
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (searchFieldState.text.isEmpty()) {
+                            Text(
+                                text = placeholderText ?: stringResource(MR.strings.action_search_hint),
+                                color = kmk.textTertiary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
             )
             // KMK <--
         },

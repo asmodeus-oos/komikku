@@ -28,7 +28,7 @@ import tachiyomi.presentation.core.theme.KmkTheme
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
 
 // KMK -->
-val DefaultDropdownMenuOffset = DpOffset(8.dp, (-56).dp)
+val DefaultDropdownMenuOffset = DpOffset(0.dp, 8.dp)
 // KMK <--
 
 /**
@@ -51,8 +51,8 @@ fun DropdownMenu(
         // KMK -->
         modifier = modifier.sizeIn(minWidth = 212.dp, maxWidth = 232.dp),
         shape = RoundedCornerShape(20.dp),
-        containerColor = KmkTheme.colors.card,
-        border = KmkTheme.borderStroke,
+        containerColor = KmkTheme.colors.cardElevated,
+        border = KmkTheme.strongBorderStroke,
         shadowElevation = 0.dp,
         tonalElevation = 0.dp,
         // KMK <--

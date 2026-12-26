@@ -598,7 +598,8 @@ class MangaScreen(
                                     HazeStyle(
                                         backgroundColor = canvasColor,
                                         tint = HazeDefaults.tint(fullCoverBackground),
-                                        blurRadius = 18.dp,
+                                        blurRadius = 20.dp,
+                                        noiseFactor = 0f,
                                     )
                                 },
                             ),

@@ -190,11 +190,14 @@ fun AdaptiveSheet(
                         flingBehavior = flingBehavior,
                     )
                     .navigationBarsPadding()
-                    .statusBarsPadding(),
-                shape = RoundedCornerShape(topStart = KmkRadii.Sheet, topEnd = KmkRadii.Sheet),
+                    .statusBarsPadding()
+                    // KMK -->
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                shape = RoundedCornerShape(KmkRadii.Sheet),
                 color = KmkTheme.colors.card,
                 contentColor = KmkTheme.colors.textPrimary,
-                border = KmkTheme.borderStroke,
+                border = KmkTheme.strongBorderStroke,
+                // KMK <--
                 shadowElevation = 0.dp,
                 tonalElevation = 0.dp,
                 content = {

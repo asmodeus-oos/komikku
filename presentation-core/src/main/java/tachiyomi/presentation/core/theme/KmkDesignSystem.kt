@@ -405,15 +405,17 @@ val LocalBottomBarPadding = staticCompositionLocalOf { 0.dp }
 
 /**
  * Balanced frosted haze style for floating chrome with crisp fallback on API < 31.
+ * noiseFactor = 0f removes coarse grain artifacts completely.
  */
 fun kmkHazeStyle(
     kmk: KmkColors,
-    blurRadius: Dp = 16.dp,
+    blurRadius: Dp = 18.dp,
     alpha: Float = if (kmk.isDark) 0.78f else 0.82f,
 ): HazeStyle = HazeStyle(
     backgroundColor = kmk.card,
     tint = HazeDefaults.tint(kmk.card.copy(alpha = alpha)),
     blurRadius = blurRadius,
+    noiseFactor = 0f,
 )
 
 /**
@@ -424,8 +426,9 @@ fun kmkTopBarHazeStyle(
     blurRadius: Dp = 18.dp,
 ): HazeStyle = HazeStyle(
     backgroundColor = kmk.canvas,
-    tint = HazeDefaults.tint(kmk.canvas.copy(alpha = if (kmk.isDark) 0.72f else 0.78f)),
+    tint = HazeDefaults.tint(kmk.canvas.copy(alpha = if (kmk.isDark) 0.74f else 0.80f)),
     blurRadius = blurRadius,
+    noiseFactor = 0f,
 )
 
 /**
@@ -434,11 +437,12 @@ fun kmkTopBarHazeStyle(
  */
 fun kmkCoverTitleHazeStyle(
     isDark: Boolean,
-    blurRadius: Dp = 14.dp,
+    blurRadius: Dp = 16.dp,
 ): HazeStyle = HazeStyle(
     backgroundColor = if (isDark) Color(0xFF121216) else Color(0xFF1A1A20),
     tint = HazeDefaults.tint(Color(0xFF101014).copy(alpha = 0.56f)),
     blurRadius = blurRadius,
+    noiseFactor = 0f,
 )
 
 /**
@@ -446,11 +450,12 @@ fun kmkCoverTitleHazeStyle(
  */
 fun kmkBadgeHazeStyle(
     accentTint: Color,
-    blurRadius: Dp = 10.dp,
+    blurRadius: Dp = 12.dp,
 ): HazeStyle = HazeStyle(
     backgroundColor = accentTint.copy(alpha = 1f),
     tint = HazeDefaults.tint(accentTint),
     blurRadius = blurRadius,
+    noiseFactor = 0f,
 )
 
 /**
@@ -458,11 +463,38 @@ fun kmkBadgeHazeStyle(
  */
 fun kmkFloatingActionBarHazeStyle(
     kmk: KmkColors,
-    blurRadius: Dp = 16.dp,
+    blurRadius: Dp = 18.dp,
 ): HazeStyle = HazeStyle(
     backgroundColor = kmk.card,
-    tint = HazeDefaults.tint(kmk.card.copy(alpha = if (kmk.isDark) 0.80f else 0.86f)),
+    tint = HazeDefaults.tint(kmk.card.copy(alpha = if (kmk.isDark) 0.82f else 0.86f)),
     blurRadius = blurRadius,
+    noiseFactor = 0f,
+)
+
+/**
+ * Smooth grain-free frosted glass style for tags, chips, and action banners over ambient backdrops.
+ */
+fun kmkGlassChipHazeStyle(
+    kmk: KmkColors,
+    blurRadius: Dp = 14.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = kmk.card,
+    tint = HazeDefaults.tint(kmk.card.copy(alpha = if (kmk.isDark) 0.56f else 0.72f)),
+    blurRadius = blurRadius,
+    noiseFactor = 0f,
+)
+
+/**
+ * Smooth grain-free accent-tinted frosted glass style for floating primary CTAs (Start/Resume).
+ */
+fun kmkAccentGlassHazeStyle(
+    kmk: KmkColors,
+    blurRadius: Dp = 18.dp,
+): HazeStyle = HazeStyle(
+    backgroundColor = kmk.accentSoft,
+    tint = HazeDefaults.tint(kmk.accent.copy(alpha = if (kmk.isDark) 0.30f else 0.22f)),
+    blurRadius = blurRadius,
+    noiseFactor = 0f,
 )
 
 object KmkTheme {

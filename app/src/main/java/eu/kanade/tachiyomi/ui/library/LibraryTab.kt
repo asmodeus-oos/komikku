@@ -230,7 +230,7 @@ data object LibraryTab : Tab {
                                 .then(
                                     if (topBarHazeState != null) {
                                         Modifier.hazeEffect(state = topBarHazeState, style = tabsHazeStyle) {
-                                            inputScale = HazeInputScale.Fixed(0.35f)
+                                            inputScale = HazeInputScale.Fixed(0.5f)
                                         }
                                     } else {
                                         Modifier

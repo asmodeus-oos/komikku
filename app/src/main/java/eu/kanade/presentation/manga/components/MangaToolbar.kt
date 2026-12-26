@@ -97,7 +97,7 @@ fun MangaToolbar(
     val toolbarModifier = if (!isActionMode && bgAlpha > 0.02f && topBarHazeState != null) {
         modifier.hazeEffect(state = topBarHazeState, style = hazeStyle) {
             alpha = bgAlpha
-            inputScale = HazeInputScale.Fixed(0.35f)
+            inputScale = HazeInputScale.Fixed(0.5f)
         }
     } else {
         modifier
